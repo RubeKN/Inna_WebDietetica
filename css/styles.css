@@ -1486,3 +1486,7 @@ html { font-size: 16px; }
   .promo__mid { padding: 1.75rem 1rem; }
   .promo__slide--text::before, .promo__slide--text::after { width: 35%; }
 }
+
+/* Banners: mismo ancho que las filas de productos */
+.promo.container { width: auto; margin-inline: 0; padding-inline: clamp(1rem, 4vw, 4rem); margin-top: 1.5rem; }
+@media (max-width: 640px) { .promo.container { padding-inline: 1rem; } }
