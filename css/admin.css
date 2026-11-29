@@ -665,3 +665,6 @@ html { font-size: 16px; }
 }
 .movs li.muted { display: block; }
 @media (max-width: 760px) { .vrow { grid-template-columns: minmax(0, 1fr) 7rem 4.25rem; } .vrow .vtag { justify-self: start; } }
+
+#modeNote { margin: -0.25rem 0 0.875rem; }
+#modeNote[hidden] { display: none; }

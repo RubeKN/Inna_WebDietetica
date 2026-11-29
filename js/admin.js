@@ -430,7 +430,9 @@
     let rows = (d.variants || [{ label: "Unidad", mult: 1 }]).map((v, i) => ({ label: v.label, price: i === 0 ? d.price : Bulk.unit(d, i) }));
     // Productos sueltos: el precio se carga por kg y las presentaciones se calculan solas
     const catBulk = (catId) => !!cats.find((c) => c.id === catId)?.bulk;
-    let kgMode = !!(d.bulk ?? catBulk(d.cat));
+    // Precio por kg: productos fraccionables (se pueden armar en distintos pesos).
+    // Los que se venden sueltos siempre son por kg; el resto puede elegir (ej. frasco de mermelada = por unidad).
+    let kgMode = d.perKg ?? !!(d.bulk ?? catBulk(d.cat));
     const g0 = () => Bulk.grams(rows[0]?.label);
     const kgStart = d.perKg ? d.kgPrice : (g0() && d.price ? round10(d.price * 1000 / g0()) : 0);
     const kgOldStart = d.perKg ? d.kgOld : (g0() && d.oldPrice ? round10(d.oldPrice * 1000 / g0()) : 0);
@@ -463,6 +465,10 @@
 
           <section class="card">
             <h3 class="card__title">Precio</h3>
+            <label class="f">¿Cómo se cobra?<select name="priceMode" class="select">
+              <option value="kg" ${kgMode ? "selected" : ""}>Por kg: se fracciona en distintos pesos (250 g, 500 g, 1 kg…)</option>
+              <option value="unit" ${kgMode ? "" : "selected"}>Por unidad: producto envasado (frasco, pote, paquete cerrado)</option></select></label>
+            <p class="hint" id="modeNote"></p>
             <div class="f-row">
               <label class="f"><span id="lblPrice">${kgMode ? "Precio por kg" : "Precio"}</span><span class="money"><i>$</i><input name="price" type="number" min="0" step="10" value="${(kgMode ? kgStart : d.price) || ""}" placeholder="0" required></span></label>
               <label class="f"><span id="lblOld">${kgMode ? "Precio anterior por kg" : "Precio anterior"}</span> <small>(si está en oferta)</small><span class="money"><i>$</i><input name="oldPrice" type="number" min="0" step="10" value="${(kgMode ? kgOldStart : d.oldPrice) || ""}" placeholder="Opcional"></span></label>
@@ -543,11 +549,19 @@
       rows[0].price = d.price;
     };
     // Cambio de modo (suelto <-> por unidad): convierte los precios para no perder lo cargado
+    const bulkOn = () => !!((f.bulk.value === "" ? null : f.bulk.value === "1") ?? catBulk(f.cat.value));
+    const modeUI = () => {
+      const forced = bulkOn();
+      f.priceMode.disabled = forced;
+      f.priceMode.value = kgMode ? "kg" : "unit";
+      $("#modeNote").textContent = forced ? "Se vende suelto, así que se cobra por kg." : "";
+      $("#modeNote").hidden = !forced;
+    };
     const setMode = () => {
-      const on = !!((f.bulk.value === "" ? null : f.bulk.value === "1") ?? catBulk(f.cat.value));
-      if (on === kgMode) return;
+      const on = bulkOn() || f.priceMode.value === "kg";
+      if (on === kgMode) return modeUI();
       const g = g0(); const p = Number(f.price.value) || 0, o = Number(f.oldPrice.value) || 0;
-      if (on && !g) { toast("Para venderlo suelto, la primera presentación tiene que estar en g o kg"); }
+      if (on && !g) { toast("Para cobrar por kg, la primera presentación tiene que estar en g o kg (ej: 250 g)"); }
       if (on && g) { f.price.value = p ? round10(p * 1000 / g) : ""; f.oldPrice.value = o ? round10(o * 1000 / g) : ""; }
       if (!on && kgMode) {
         rows = rows.map((r) => ({ ...r, price: Bulk.grams(r.label) ? round10(p * Bulk.grams(r.label) / 1000) : r.price }));
@@ -556,14 +570,14 @@
       kgMode = on && !!g;
       $("#lblPrice").textContent = kgMode ? "Precio por kg" : "Precio";
       $("#lblOld").textContent = kgMode ? "Precio anterior por kg" : "Precio anterior";
-      readForm(); drawRows();
+      readForm(); drawRows(); modeUI();
     };
     // Venta suelta: textos según la categoría y ejemplo de precio
     const drawBulk = () => {
       const cat = cats.find((c) => c.id === f.cat.value);
       $("#bulkInherit").textContent = `Según la categoría (${cat?.bulk ? "sí" : "no"})`;
       const kg = kgMode ? d.kgPrice : 0;
-      const on = kgMode;
+      const on = bulkOn();
       $$(".bulk-f", f).forEach((x) => x.classList.toggle("is-off", !on));
       const ex = Math.max(d.bulkMin, 350 - (350 % d.bulkStep));
       $("#bulkHint").innerHTML = !on ? "El cliente solo puede elegir las presentaciones."
@@ -612,6 +626,8 @@
         : d.price ? `Con transferencia (${Math.round((store.transferDiscount || 0) * 100)}% OFF): <b>${money(transfer)}</b>.` : "";
     };
     drawRows(); readForm(); drawPreview(); drawBulk();
+    modeUI();
+    f.priceMode.addEventListener("change", setMode);
     f.bulk.addEventListener("change", setMode);
     f.cat.addEventListener("change", setMode);
 
@@ -690,7 +706,7 @@
       d.variants = kgMode
         ? rows.map((r) => ({ label: r.label.trim(), mult: Math.round(Bulk.grams(r.label) / g0() * 10000) / 10000 }))
         : rows.map((r, i) => ({ label: r.label.trim(), mult: i === 0 ? 1 : Math.round((r.price / d.price) * 10000) / 10000 }));
-      if (!kgMode) { delete d.kgPrice; delete d.kgOld; }
+      if (!kgMode) { d.kgPrice = null; d.kgOld = null; }
       if (isNew) d.id = Math.max(0, ...products.map((x) => x.id)) + 1;
       // Un cambio de stock a mano queda registrado como movimiento
       const stockDelta = isNew ? 0 : d.stock - (Number(found.stock) || 0);
