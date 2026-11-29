@@ -1361,3 +1361,21 @@ html { font-size: 16px; }
 .bulkbox__quick button:hover { border-color: var(--green); }
 .bulkbox__quick button.on { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
 .bulkbox__hint { margin: 0.5rem 0 0; font-size: .84rem; color: var(--muted); }
+
+/* Novedades en computadora: banner grande, a lo ancho (estilo campaña) */
+@media (min-width: 1024px) {
+  .carousel--bold .slide { min-height: clamp(30rem, 64vh, 46rem); }
+  .carousel--bold .nv { width: min(86rem, 100% - 9rem); padding-block: 3.5rem 4.25rem; grid-template-columns: 1.35fr 1fr; }
+  .nv__left { padding-right: 4.5rem; }
+  .nv__right { padding-left: 5rem; gap: 1.75rem; }
+  .nv__brand { font-size: .9rem; margin-bottom: 2rem; }
+  .nv__title { font-size: min(6.6rem, calc(100cqi / (var(--len, 8) * .7))); margin-bottom: 1.25rem; }
+  .nv__desc { font-size: 1.4rem; max-width: 38rem; margin-bottom: 2.25rem; }
+  .nv__btn { font-size: 1.15rem; padding: 1.0625rem 2.5rem; }
+  .nv__link { font-size: 1.1rem; }
+  .nv__photo { width: 12.5rem; border-radius: 0.75rem; }
+  .nv__price small { font-size: .9rem; }
+  .nv__price b { font-size: clamp(4.5rem, 7.6vw, 8.5rem); }
+  .nv__price span { font-size: 1.3rem; }
+  .carousel--bold .carousel__dots { left: max(4.5rem, calc((100% - 86rem) / 2)); bottom: 2rem; }
+}
