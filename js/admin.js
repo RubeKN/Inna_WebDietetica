@@ -1582,6 +1582,13 @@
      ======================================================================= */
   const PRESETS = [["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
 
+  // Acepta "@usuario", "usuario" o el link completo
+  const fixUrl = (v, host) => {
+    v = String(v || "").trim(); if (!v) return "";
+    if (/^https?:\/\//i.test(v)) return v;
+    if (v.includes(host)) return "https://" + v.replace(/^\/+/, "");
+    return `https://www.${host}/${v.replace(/^@/, "")}`;
+  };
   async function renderConfig() {
     const s = await DB.getStore();
     const d = { ...s };
@@ -1616,6 +1623,9 @@
               <label class="f">Ciudad o zona de envío<input name="city" value="${esc(d.city)}"></label></div>
             <label class="f">Dirección del local<input name="address" value="${esc(d.address)}"></label>
             <label class="f">Horarios<input name="hours" value="${esc(d.hours)}"></label>
+            <div class="f-row"><label class="f">Instagram <small>(link del perfil)</small><input name="instagram" value="${esc(d.instagram)}" placeholder="https://www.instagram.com/tudietetica"></label>
+              <label class="f">Facebook <small>(link de la página)</small><input name="facebook" value="${esc(d.facebook)}" placeholder="https://www.facebook.com/tudietetica"></label></div>
+            <p class="muted small">Se muestran como íconos en el pie de la tienda, junto al de WhatsApp. Si dejás uno vacío, no aparece.</p>
           </section>
           <section class="card">
             <h3 class="card__title">Pedidos sin confirmar</h3>
@@ -1651,7 +1661,7 @@
     };
     drawMini();
     const read = () => {
-      ["name", "shortName", "tagline", "whatsapp", "city", "address", "hours", "colorBrand", "colorDark"].forEach((k) => { d[k] = f[k].value.trim(); });
+      ["name", "shortName", "tagline", "whatsapp", "city", "address", "hours", "instagram", "facebook", "colorBrand", "colorDark"].forEach((k) => { d[k] = f[k].value.trim(); });
       d.whatsapp = d.whatsapp.replace(/\D/g, "");
       d.shippingCost = Math.max(0, Math.round(Number(f.shippingCost.value) || 0));
       d.freeShippingFrom = Math.max(0, Math.round(Number(f.freeShippingFrom.value) || 0));
@@ -1677,7 +1687,7 @@
       if (!d.name || !d.shortName) return toast("Completá el nombre de la tienda");
       if (d.whatsapp && d.whatsapp.length < 10) return toast("Revisá el número de WhatsApp");
       await DB.saveStore({ name: d.name, shortName: d.shortName, tagline: d.tagline, logo: d.logo, colorBrand: d.colorBrand, colorDark: d.colorDark,
-        whatsapp: d.whatsapp, city: d.city, address: d.address, hours: d.hours, shippingCost: d.shippingCost, freeShippingFrom: d.freeShippingFrom, autoCancelHours: d.autoCancelHours });
+        whatsapp: d.whatsapp, city: d.city, address: d.address, hours: d.hours, instagram: fixUrl(d.instagram, "instagram.com"), facebook: fixUrl(d.facebook, "facebook.com"), shippingCost: d.shippingCost, freeShippingFrom: d.freeShippingFrom, autoCancelHours: d.autoCancelHours });
       paintBrand();
       toast("Configuración guardada. Recargá la tienda para verla.");
     });

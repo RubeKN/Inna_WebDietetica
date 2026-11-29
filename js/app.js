@@ -1356,6 +1356,9 @@
     // Cada vez que se abre el menú, arranca en la vista principal
     $("#menuBtn").addEventListener("click", () => setMenuView("main"));
     $$(".js-wa").forEach((a) => { a.href = waLink("Hola! Quería hacer una consulta"); });
+    // Redes: si no hay link cargado, el ícono queda oculto
+    const social = (cls, url) => $$(cls).forEach((a) => { if (url) { a.href = url; a.hidden = false; } else a.hidden = true; });
+    social(".js-ig", STORE.instagram); social(".js-fb", STORE.facebook);
     $("#waFloat").href = waLink("Hola! Quería hacer una consulta");
     // Volver arriba: visible solo después de bajar un poco
     const toTop = $("#toTop");
