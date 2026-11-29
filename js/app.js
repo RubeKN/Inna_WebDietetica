@@ -545,6 +545,11 @@
             </div>
           </div>
           <div class="nv__right">
+            <a class="nv__stage" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">
+              <span class="nv__glow"></span><span class="nv__disc"></span>
+              <span class="nv__prod">${p.image ? visual(p) : mono(p)}</span><span class="nv__floor"></span>
+              <span class="nv__tag">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : `<small>Nuevo</small>`}<b>${money(p.price)}</b><em>${esc(p.variants[0].label)}</em></span>
+            </a>
             <a class="nv__photo" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">${p.image ? visual(p) : mono(p)}</a>
             <div class="nv__price">
               <small>${esc(cat.name)}</small>

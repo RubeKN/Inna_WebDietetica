@@ -1379,3 +1379,62 @@ html { font-size: 16px; }
   .nv__price span { font-size: 1.3rem; }
   .carousel--bold .carousel__dots { left: max(4.5rem, calc((100% - 86rem) / 2)); bottom: 2rem; }
 }
+
+/* =========================================================
+   Novedades: "vitrina" del producto (computadora)
+   Disco claro con luz suave, el producto apoyado con sombra
+   y el precio como etiqueta circular.
+   ========================================================= */
+.nv__stage { display: none; }
+@media (min-width: 1024px) {
+  .carousel--bold .nv { grid-template-columns: 1.15fr 1fr; }
+  .nv__left { border-right: 0; padding-right: 2rem; }
+  .nv__right { padding-left: 0; align-items: center; justify-content: center; }
+  .nv__right .nv__photo, .nv__right .nv__price { display: none; }
+  .nv__stage { display: block; position: relative; width: min(30rem, 100%); aspect-ratio: 1; isolation: isolate; }
+  .nv__glow { position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(circle, rgba(201, 213, 139, .28), rgba(201, 213, 139, 0) 62%); z-index: -2; }
+  .nv__disc { position: absolute; inset: 6%; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #fffdf7 0%, #f6f1e4 48%, #e9e2cf 100%);
+    box-shadow: 0 2.5rem 4rem rgba(0, 0, 0, .35), inset 0 -1.25rem 2.5rem rgba(120, 100, 60, .12); z-index: -1; }
+  .nv__prod { position: absolute; inset: 18% 18% 21%; display: grid; place-items: center; z-index: 1; mix-blend-mode: multiply; clip-path: ellipse(68.75% 72.1% at 50% 52.5%); }   /* el blanco de la foto se funde con el disco (y no sale del círculo) */
+  .nv__prod img { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.08) contrast(1.03); }
+  .nv__prod .mono { font-size: 9rem; }
+  .nv__floor { position: absolute; left: 24%; right: 24%; bottom: 17%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse, rgba(60, 45, 20, .32), rgba(60, 45, 20, 0) 70%); z-index: 0; filter: blur(2px); }
+  .nv__tag { position: absolute; right: -2%; top: 8%; width: 9.5rem; aspect-ratio: 1; border-radius: 50%; z-index: 2;
+    display: grid; place-content: center; text-align: center; gap: 0.125rem;
+    background: var(--pistachio); color: #14221a; transform: rotate(-8deg);
+    box-shadow: 0 0.875rem 1.75rem rgba(0, 0, 0, .3); border: 0.1875rem solid rgba(255, 255, 255, .55); }
+  .nv__tag small { font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+  .nv__tag s { font-size: .9rem; font-weight: 700; opacity: .65; }
+  .nv__tag b { font-size: 2.1rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .nv__tag em { font-style: normal; font-size: .85rem; font-weight: 700; opacity: .8; }
+
+  /* entrada suave de la vitrina */
+  .carousel--bold .nv__stage .nv__prod { transform: translateY(1.25rem) scale(.94); opacity: 0; transition: transform .8s cubic-bezier(.22,.61,.36,1) .15s, opacity .6s ease .15s; }
+  .carousel--bold .nv__stage .nv__tag { transform: rotate(-8deg) scale(.6); opacity: 0; transition: transform .6s cubic-bezier(.34,1.56,.64,1) .45s, opacity .4s ease .45s; }
+  .carousel--bold .slide.is-active .nv__stage .nv__prod { transform: none; opacity: 1; }
+  .carousel--bold .slide.is-active .nv__stage .nv__tag { transform: rotate(-8deg); opacity: 1; }
+  .nv__stage:hover .nv__prod img { transform: scale(1.03); }
+  .nv__prod img { transition: transform .5s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel--bold .nv__stage .nv__prod, .carousel--bold .nv__stage .nv__tag { transition: none; }
+}
+
+/* Novedades en computadora: proporción tipo banner (~3 de ancho por 1 de alto) */
+@media (min-width: 1024px) {
+  .carousel--bold .slide { min-height: 0; height: max(29rem, 33vw); }
+  .carousel--bold .nv { padding-block: 1.625rem 2.5rem; }
+  .nv__brand { margin-bottom: 1rem; }
+  .nv__title { font-size: min(4.9rem, calc(100cqi / (var(--len, 8) * .7))); margin-bottom: 0.875rem; }
+  .nv__desc { font-size: 1.2rem; margin-bottom: 1.5rem; }
+  .nv__btn { font-size: 1.05rem; padding: 0.9375rem 2.125rem; }
+  .nv__stage { width: min(25rem, 100%, calc(max(29rem, 33vw) - 5.5rem)); }
+  .nv__tag { width: 8rem; }
+  .nv__tag b { font-size: 1.75rem; }
+  .carousel--bold .carousel__dots { bottom: 1.25rem; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nv__title { font-size: min(4rem, calc(100cqi / (var(--len, 8) * .7))); }
+  .nv__desc { font-size: 1.05rem; }
+}
