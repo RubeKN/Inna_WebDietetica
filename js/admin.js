@@ -596,7 +596,7 @@
     };
     const drawCalc = () => { if (kgMode) $$(".vrow").forEach((row) => { row.querySelector(".vcalc").outerHTML = calcHTML(rows[Number(row.dataset.i)]); }); };
     // Descuento de una presentación (envasados): precio anterior vs precio
-    const offTxt = (r) => r.old && r.price ? (r.old > r.price ? `<b>${Math.round((1 - r.price / r.old) * 100)}% OFF</b><small>se muestra ${money(r.price)}</small>` : `<em>Antes ≤ precio</em>`) : "";
+    const offTxt = (r) => r.old && r.price ? (r.old > r.price ? `<b>${Math.round((1 - r.price / r.old) * 100)}% OFF</b>` : `<em>Antes ≤ precio</em>`) : "";
     const drawRows = () => {
       $("#vhelp").textContent = kgMode ? "Los precios se calculan solos con el precio por kg. Escribí el peso: 250 g, 500 g, 1 kg…"
         : "Cada presentación tiene su propio precio. Si está en oferta, poné el precio anterior en \"Antes\".";
