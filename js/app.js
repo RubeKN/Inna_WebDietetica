@@ -880,7 +880,7 @@
       const old = v === -1 ? Bulk.price(p, grams, true) : variantOld(p, v);
       $("#pdpPrice").innerHTML = `
         <div class="price-top" style="justify-content:flex-start;gap:10px">
-          ${old ? `<span class="off">${offPct(p)}% OFF</span><span class="old" style="margin:0">${money(old)}</span>` : ""}
+          ${old && old > now ? `<span class="off">${Math.round((1 - now / old) * 100)}% OFF</span><span class="old" style="margin:0">${money(old)}</span>` : ""}
         </div>
         <div class="now ${old ? "" : "now--plain"}">${money(now)}</div>
         <div class="pdp__transfer">${money(now * (1 - STORE.transferDiscount))} pagando con transferencia (${STORE.transferDiscount * 100}% OFF)</div>`;

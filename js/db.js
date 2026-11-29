@@ -144,10 +144,31 @@
       variants: p.variants.map((v, i) => ({ ...v, mult: Math.round(gs[i] / g0 * 10000) / 10000 })) };
     return Bulk.derive(out);
   }
+  // Envasados con precio por presentación: si otra herramienta cambia el precio principal
+  // (aumento, oferta, edición rápida), cada presentación se ajusta en la misma proporción.
+  function syncUnit(p, prev) {
+    const vs = p.variants || [];
+    if (!vs.length || vs[0].price == null) return p;
+    const same = prev && !prev.perKg && JSON.stringify(prev.variants) === JSON.stringify(vs);
+    if (same) {
+      const pv = prev.variants;
+      if (p.price !== prev.price) {
+        p.variants = vs.map((v, i) => ({ ...v, price: p.price === prev.oldPrice && pv[i].old ? pv[i].old : round10(pv[i].price * p.price / (prev.price || p.price)) }));
+      }
+      if (p.oldPrice !== prev.oldPrice) {
+        p.variants = p.variants.map((v, i) => ({ ...v, old: !p.oldPrice ? null
+          : p.oldPrice === prev.price ? pv[i].price
+          : pv[i].old ? round10(pv[i].old * p.oldPrice / (prev.oldPrice || p.oldPrice)) : round10(pv[i].price * p.oldPrice / (prev.price || p.oldPrice)) }));
+      }
+    }
+    p.price = p.variants[0].price; p.oldPrice = p.variants[0].old || null;
+    return p;
+  }
   // Mantiene coherentes precio por kg y precio principal cuando otra herramienta cambia el precio
   // (aumento masivo, ofertas, edición rápida): se respeta lo que haya cambiado.
   function syncPerKg(p, prev) {
-    if (!p.perKg || !Bulk.grams(p.variants?.[0]?.label)) return p;
+    if (!p.perKg) return syncUnit(p, prev);
+    if (!Bulk.grams(p.variants?.[0]?.label)) return p;
     // Solo si la presentación principal es la misma: si cambió, el precio por kg cargado manda
     if (prev && prev.perKg && Bulk.grams(prev.variants?.[0]?.label) === Bulk.grams(p.variants[0].label)) {
       const known = new Map([[prev.price, prev.kgPrice], [prev.oldPrice, prev.kgOld]]);
@@ -269,6 +290,9 @@
     unit(p, v = 0, old = false) {
       const g = p.perKg ? Bulk.grams(p.variants?.[v]?.label) : 0;
       if (g) { const kg = old ? p.kgOld : p.kgPrice; return kg ? round10(kg * g / 1000) : null; }
+      // Envasados: cada presentación con su propio precio (y precio anterior opcional)
+      const vv = p.variants?.[v];
+      if (!p.perKg && vv && vv.price != null) return old ? (vv.old || null) : vv.price;
       const base = old ? p.oldPrice : p.price;
       return base ? round10(base * (p.variants?.[v]?.mult ?? 1)) : (old ? null : 0);
     },

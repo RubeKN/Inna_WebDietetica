@@ -427,7 +427,7 @@
       ? { name: "", cat: cats[0]?.id || "", desc: "", price: 0, oldPrice: null, stock: 0, tags: [], image: "", paused: false, isNew: true, featured: false, variants: [{ label: "250 g", mult: 1 }] }
       : JSON.parse(JSON.stringify(found));
     // Presentaciones con precio propio (en los datos se guardan como multiplicador del precio base)
-    let rows = (d.variants || [{ label: "Unidad", mult: 1 }]).map((v, i) => ({ label: v.label, price: i === 0 ? d.price : Bulk.unit(d, i) }));
+    let rows = (d.variants || [{ label: "Unidad", mult: 1 }]).map((v, i) => ({ label: v.label, price: Bulk.unit(d, i) || (i === 0 ? d.price : 0), old: Bulk.unit(d, i, true) || null }));
     // Productos sueltos: el precio se carga por kg y las presentaciones se calculan solas
     const catBulk = (catId) => !!cats.find((c) => c.id === catId)?.bulk;
     // Precio por kg: productos fraccionables (se pueden armar en distintos pesos).
@@ -469,7 +469,7 @@
               <option value="kg" ${kgMode ? "selected" : ""}>Por kg: se fracciona en distintos pesos (250 g, 500 g, 1 kg…)</option>
               <option value="unit" ${kgMode ? "" : "selected"}>Por unidad: producto envasado (frasco, pote, paquete cerrado)</option></select></label>
             <p class="hint" id="modeNote"></p>
-            <div class="f-row">
+            <div class="f-row" id="priceRow" ${kgMode ? "" : "hidden"}>
               <label class="f"><span id="lblPrice">${kgMode ? "Precio por kg" : "Precio"}</span><span class="money"><i>$</i><input name="price" type="number" min="0" step="10" value="${(kgMode ? kgStart : d.price) || ""}" placeholder="0" required></span></label>
               <label class="f"><span id="lblOld">${kgMode ? "Precio anterior por kg" : "Precio anterior"}</span> <small>(si está en oferta)</small><span class="money"><i>$</i><input name="oldPrice" type="number" min="0" step="10" value="${(kgMode ? kgOldStart : d.oldPrice) || ""}" placeholder="Opcional"></span></label>
             </div>
@@ -540,13 +540,13 @@
       if (kgMode) {
         d.perKg = true; d.kgPrice = main; d.kgOld = old > 0 ? old : null;
         const g = g0(); d.price = g ? round10(main * g / 1000) : 0; d.oldPrice = g && old > 0 ? round10(old * g / 1000) : null;
-      } else { d.perKg = false; d.kgPrice = null; d.kgOld = null; d.price = main; d.oldPrice = old > 0 ? old : null; }
+      } else { d.perKg = false; d.kgPrice = null; d.kgOld = null; d.price = rows[0]?.price || 0; d.oldPrice = rows[0]?.old || null; }
       d.stock = Math.max(0, Math.round(Number(f.stock.value) || 0));
       d.tags = $$("input[name=tag]:checked", f).map((x) => x.value);
       d.paused = !f.visible.checked; d.isNew = f.isNew.checked; d.featured = f.featured.checked;
       d.bulk = f.bulk.value === "" ? null : f.bulk.value === "1";
       d.bulkMin = Number(f.bulkMin.value); d.bulkStep = Number(f.bulkStep.value);
-      rows[0].price = d.price;
+      if (kgMode) rows[0].price = d.price;
     };
     // Cambio de modo (suelto <-> por unidad): convierte los precios para no perder lo cargado
     const bulkOn = () => !!((f.bulk.value === "" ? null : f.bulk.value === "1") ?? catBulk(f.cat.value));
@@ -560,14 +560,18 @@
     const setMode = () => {
       const on = bulkOn() || f.priceMode.value === "kg";
       if (on === kgMode) return modeUI();
-      const g = g0(); const p = Number(f.price.value) || 0, o = Number(f.oldPrice.value) || 0;
+      const g = g0();
       if (on && !g) { toast("Para cobrar por kg, la primera presentación tiene que estar en g o kg (ej: 250 g)"); }
-      if (on && g) { f.price.value = p ? round10(p * 1000 / g) : ""; f.oldPrice.value = o ? round10(o * 1000 / g) : ""; }
-      if (!on && kgMode) {
-        rows = rows.map((r) => ({ ...r, price: Bulk.grams(r.label) ? round10(p * Bulk.grams(r.label) / 1000) : r.price }));
-        f.price.value = g ? round10(p * g / 1000) : ""; f.oldPrice.value = g && o ? round10(o * g / 1000) : "";
+      if (on && g) {   // por unidad -> por kg: se toma el precio de la primera presentación
+        const p = rows[0]?.price || 0, o = rows[0]?.old || 0;
+        f.price.value = p ? round10(p * 1000 / g) : ""; f.oldPrice.value = o ? round10(o * 1000 / g) : "";
+      }
+      if (!on && kgMode) {   // por kg -> por unidad: cada presentación queda con su precio calculado
+        const p = Number(f.price.value) || 0, o = Number(f.oldPrice.value) || 0;
+        rows = rows.map((r) => { const gr = Bulk.grams(r.label); return { ...r, price: gr ? round10(p * gr / 1000) : r.price, old: gr && o ? round10(o * gr / 1000) : null }; });
       }
       kgMode = on && !!g;
+      $("#priceRow").hidden = !kgMode;
       $("#lblPrice").textContent = kgMode ? "Precio por kg" : "Precio";
       $("#lblOld").textContent = kgMode ? "Precio anterior por kg" : "Precio anterior";
       readForm(); drawRows(); modeUI();
@@ -588,17 +592,22 @@
     const calcHTML = (r) => {
       const g = Bulk.grams(r.label);
       if (!g) return `<span class="vcalc vcalc--warn">Poné g o kg</span>`;
-      const now = round10((d.kgPrice || 0) * g / 1000), old = d.kgOld ? round10(d.kgOld * g / 1000) : 0;
-      return `<span class="vcalc">${old > now ? `<s>${money(old)}</s>` : ""}<b>${money(now)}</b></span>`;
+      return `<span class="vcalc"><b>${money(round10((d.kgPrice || 0) * g / 1000))}</b></span>`;
     };
     const drawCalc = () => { if (kgMode) $$(".vrow").forEach((row) => { row.querySelector(".vcalc").outerHTML = calcHTML(rows[Number(row.dataset.i)]); }); };
+    // Descuento de una presentación (envasados): precio anterior vs precio
+    const offTxt = (r) => r.old && r.price ? (r.old > r.price ? `<b>${Math.round((1 - r.price / r.old) * 100)}% OFF</b><small>se muestra ${money(r.price)}</small>` : `<em>Antes ≤ precio</em>`) : "";
     const drawRows = () => {
-      $("#vhelp").textContent = kgMode ? "Los precios se calculan solos con el precio por kg (y el precio anterior, si está en oferta). Escribí el peso: 250 g, 500 g, 1 kg…"
-        : "La primera usa el precio de arriba. Agregá otras (por ejemplo 500 g o 1 kg) con su propio precio.";
-      $("#vrows").innerHTML = rows.map((r, i) => `<div class="vrow" data-i="${i}">
+      $("#vhelp").textContent = kgMode ? "Los precios se calculan solos con el precio por kg. Escribí el peso: 250 g, 500 g, 1 kg…"
+        : "Cada presentación tiene su propio precio. Si está en oferta, poné el precio anterior en \"Antes\".";
+      $("#vrows").classList.toggle("vrows--unit", !kgMode);
+      $("#vrows").innerHTML = (kgMode ? "" : `<div class="vrow vrow--head"><span>Presentación</span><span>Precio</span><span>Antes <small>(oferta)</small></span><span>Descuento</span><span></span></div>`) +
+        rows.map((r, i) => `<div class="vrow" data-i="${i}">
         <input class="vlabel" value="${esc(r.label)}" placeholder="Ej: 500 g" aria-label="Presentación">
-        ${kgMode ? calcHTML(r) : `<span class="money"><i>$</i><input class="vprice" type="number" min="0" step="10" value="${i === 0 ? d.price || "" : r.price || ""}" ${i === 0 ? "disabled title='Usa el precio principal'" : ""} aria-label="Precio"></span>`}
-        ${i === 0 ? `<span class="vtag">Principal</span>` : `<button type="button" class="icon-btn icon-btn--danger" data-vdel="${i}" aria-label="Quitar">${icon("trash", 16)}</button>`}
+        ${kgMode ? calcHTML(r) : `<span class="money"><i>$</i><input class="vprice" type="number" min="0" step="10" value="${r.price || ""}" placeholder="0" aria-label="Precio"></span>
+        <span class="money"><i>$</i><input class="vold" type="number" min="0" step="10" value="${r.old || ""}" placeholder="Antes" aria-label="Precio anterior"></span>
+        <span class="voff">${offTxt(r)}</span>`}
+        <button type="button" class="icon-btn icon-btn--danger" data-vdel="${i}" aria-label="Quitar" ${rows.length === 1 ? "disabled title='Tiene que quedar al menos una presentación'" : ""}>${icon("trash", 16)}</button>
       </div>`).join("");
     };
     const drawPreview = () => {
@@ -615,6 +624,14 @@
         ${d.paused ? `<span class="pv__paused">Pausado: no se muestra en la tienda</span>` : ""}
       </div>`;
       const hint = $("#priceHint");
+      if (!kgMode) {
+        const bad = rows.find((r) => r.old && r.old <= r.price);
+        const offs = rows.filter((r) => r.old > r.price && r.price);
+        hint.innerHTML = bad ? `<span class="warn">En "${esc(bad.label)}" el precio anterior tiene que ser mayor al precio para mostrarse como oferta.</span>`
+          : offs.length ? `En oferta: ${offs.map((r) => `${esc(r.label)} <b>${Math.round((1 - r.price / r.old) * 100)}% OFF</b>`).join(", ")}.`
+          : "Cargá el precio de cada presentación abajo.";
+        return;
+      }
       if (kgMode) {
         const kOff = d.kgOld && d.kgOld > d.kgPrice ? Math.round((1 - d.kgPrice / d.kgOld) * 100) : 0;
         hint.innerHTML = d.kgOld && d.kgOld <= d.kgPrice ? `<span class="warn">El precio anterior tiene que ser mayor al precio actual para mostrarse como oferta.</span>`
@@ -636,13 +653,15 @@
         const i = Number(e.target.closest(".vrow").dataset.i);
         if (e.target.classList.contains("vlabel")) rows[i].label = e.target.value;
         if (e.target.classList.contains("vprice")) rows[i].price = Math.round(Number(e.target.value) || 0);
+        if (e.target.classList.contains("vold")) rows[i].old = Math.round(Number(e.target.value) || 0) || null;
+        const off = e.target.closest(".vrow").querySelector(".voff"); if (off) off.innerHTML = offTxt(rows[i]);
       }
       readForm(); drawPreview(); drawBulk(); drawCalc();
-      if (e.target.name === "price") { const first = $(".vrow[data-i='0'] .vprice"); if (first) first.value = d.price || ""; }
+
     });
     f.addEventListener("change", () => { readForm(); drawPreview(); drawBulk(); });
-    $("#vadd").addEventListener("click", () => { rows.push({ label: "", price: d.price ? round10(d.price * 2) : 0 }); drawRows(); $(`.vrow[data-i='${rows.length - 1}'] .vlabel`).focus(); });
-    $("#vrows").addEventListener("click", (e) => { const b = e.target.closest("[data-vdel]"); if (!b) return; rows.splice(Number(b.dataset.vdel), 1); drawRows(); drawPreview(); });
+    $("#vadd").addEventListener("click", () => { rows.push({ label: "", price: 0, old: null }); drawRows(); $(`.vrow[data-i='${rows.length - 1}'] .vlabel`).focus(); });
+    $("#vrows").addEventListener("click", (e) => { const b = e.target.closest("[data-vdel]"); if (!b) return; if (rows.length === 1) return; rows.splice(Number(b.dataset.vdel), 1); drawRows(); readForm(); drawPreview(); drawBulk(); });
 
     // Foto: se reduce a 800 px y se guarda optimizada
     const setPhoto = async (file) => {
@@ -686,26 +705,21 @@
       e.preventDefault(); readForm();
       const errors = [];
       if (!d.name) errors.push(["name", "Poné un nombre"]);
-      if (!d.price) errors.push(["price", "Poné un precio"]);
+      if (kgMode && !d.kgPrice) errors.push(["price", "Poné el precio por kg"]);
       if (rows.some((r) => !r.label.trim())) errors.push([null, "Completá el nombre de cada presentación"]);
-      if (!kgMode && rows.slice(1).some((r) => !r.price)) errors.push([null, "Poné el precio de cada presentación"]);
+      if (!kgMode && rows.some((r) => !r.price)) errors.push([null, "Poné el precio de cada presentación"]);
       if (kgMode && rows.some((r) => !Bulk.grams(r.label))) errors.push([null, "Escribí cada presentación en g o kg (ej: 500 g)"]);
       if (errors.length) { if (errors[0][0]) f[errors[0][0]].focus(); return toast(errors[0][1]); }
       // Presentaciones ordenadas de menor a mayor (si todas tienen peso); la más chica queda como principal
       if (rows.every((r) => Bulk.grams(r.label))) {
-        const firstBefore = rows[0];
         rows = [...rows].sort((x, y) => Bulk.grams(x.label) - Bulk.grams(y.label));
-        if (rows[0] !== firstBefore) {
-          if (kgMode) { readForm(); }
-          else if (rows[0].price && firstBefore.price) {
-            if (d.oldPrice) d.oldPrice = round10(d.oldPrice * rows[0].price / firstBefore.price);
-            d.price = rows[0].price;
-          }
-        }
+        readForm();
       }
       d.variants = kgMode
         ? rows.map((r) => ({ label: r.label.trim(), mult: Math.round(Bulk.grams(r.label) / g0() * 10000) / 10000 }))
-        : rows.map((r, i) => ({ label: r.label.trim(), mult: i === 0 ? 1 : Math.round((r.price / d.price) * 10000) / 10000 }));
+        : rows.map((r) => ({ label: r.label.trim(), price: r.price, old: r.old > r.price ? r.old : null,
+            mult: rows.every((x) => Bulk.grams(x.label)) ? Math.round(Bulk.grams(r.label) / Bulk.grams(rows[0].label) * 10000) / 10000 : Math.round(r.price / rows[0].price * 10000) / 10000 }));
+      if (!kgMode) { d.price = d.variants[0].price; d.oldPrice = d.variants[0].old; }
       if (!kgMode) { d.kgPrice = null; d.kgOld = null; }
       if (isNew) d.id = Math.max(0, ...products.map((x) => x.id)) + 1;
       // Un cambio de stock a mano queda registrado como movimiento
@@ -816,7 +830,7 @@
       const list = affected();
       const label = `${pr.dir === "up" ? "Aumento" : "Baja"} de ${pr.pct}% — ${pr.scope === "todas" ? "toda la tienda" : pr.cats.map(catName).join(", ")}`;
       if (!confirm(`${label}\nSe van a actualizar ${list.length} productos. ¿Aplicar?`)) return;
-      const before = list.map((p) => ({ id: p.id, price: p.price, oldPrice: p.oldPrice ?? null, kgPrice: p.kgPrice ?? null, kgOld: p.kgOld ?? null }));
+      const before = list.map((p) => ({ id: p.id, price: p.price, oldPrice: p.oldPrice ?? null, kgPrice: p.kgPrice ?? null, kgOld: p.kgOld ?? null, variants: p.variants }));
       const ids = new Set(list.map((p) => p.id));
       const updated = products.map((p) => ids.has(p.id) ? { ...p, price: newPrice(p), oldPrice: newOld(p) } : p);
       await DB.saveProducts(updated);
@@ -828,7 +842,7 @@
       const h = history.find((x) => x.id === e.currentTarget.dataset.undo);
       if (!h || !confirm(`¿Deshacer "${h.desc}"? Los ${h.before.length} productos vuelven a su precio anterior.`)) return;
       const map = new Map(h.before.map((b) => [b.id, b]));
-      const restored = (await DB.getProducts()).map((p) => { const h = map.get(p.id); if (!h) return p; return { ...p, price: h.price, oldPrice: h.oldPrice, ...(p.perKg && h.kgPrice ? { kgPrice: h.kgPrice, kgOld: h.kgOld } : {}) }; });
+      const restored = (await DB.getProducts()).map((p) => { const h = map.get(p.id); if (!h) return p; return { ...p, price: h.price, oldPrice: h.oldPrice, ...(p.perKg && h.kgPrice ? { kgPrice: h.kgPrice, kgOld: h.kgOld } : {}), ...(h.variants ? { variants: h.variants } : {}) }; });
       await DB.saveProducts(restored); await DB.removePriceHistory(h.id);
       toast("Cambio deshecho: precios restaurados"); renderPrices();
     });
