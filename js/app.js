@@ -839,7 +839,7 @@
           <div id="pdpPrice"></div>
           <p class="pdp__desc">${esc(p.desc)}</p>
           <div class="label">Presentación</div>
-          <div class="variants">${p.variants.map((x, i) => `<button class="variant ${i === 0 ? "active" : ""}" data-v="${i}">${esc(x.label)}</button>`).join("")}${bulk ? `<button class="variant variant--bulk" data-v="-1">Suelto: elegí los gramos</button>` : ""}</div>
+          <div class="variants">${p.variants.map((x, i) => ({ x, i })).sort((a, b) => (Bulk.grams(a.x.label) || 1e9 + a.i) - (Bulk.grams(b.x.label) || 1e9 + b.i)).map(({ x, i }) => `<button class="variant ${i === 0 ? "active" : ""}" data-v="${i}">${esc(x.label)}</button>`).join("")}${bulk ? `<button class="variant variant--bulk" data-v="-1">Suelto: elegí los gramos</button>` : ""}</div>
           ${bulk ? `<div class="bulkbox" id="bulkBox" hidden>
             <div class="label">¿Cuánto querés?</div>
             <div class="bulkbox__row">

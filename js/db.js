@@ -148,7 +148,8 @@
   // (aumento masivo, ofertas, edición rápida): se respeta lo que haya cambiado.
   function syncPerKg(p, prev) {
     if (!p.perKg || !Bulk.grams(p.variants?.[0]?.label)) return p;
-    if (prev && prev.perKg) {
+    // Solo si la presentación principal es la misma: si cambió, el precio por kg cargado manda
+    if (prev && prev.perKg && Bulk.grams(prev.variants?.[0]?.label) === Bulk.grams(p.variants[0].label)) {
       const known = new Map([[prev.price, prev.kgPrice], [prev.oldPrice, prev.kgOld]]);
       if (p.price !== prev.price && p.kgPrice === prev.kgPrice) p.kgPrice = known.get(p.price) ?? round10(prev.kgPrice * p.price / prev.price);
       if (p.oldPrice !== prev.oldPrice && p.kgOld === prev.kgOld) p.kgOld = p.oldPrice ? (known.get(p.oldPrice) ?? round10(p.oldPrice * 1000 / Bulk.grams(p.variants[0].label))) : null;

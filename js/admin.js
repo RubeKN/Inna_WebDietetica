@@ -675,6 +675,18 @@
       if (!kgMode && rows.slice(1).some((r) => !r.price)) errors.push([null, "Poné el precio de cada presentación"]);
       if (kgMode && rows.some((r) => !Bulk.grams(r.label))) errors.push([null, "Escribí cada presentación en g o kg (ej: 500 g)"]);
       if (errors.length) { if (errors[0][0]) f[errors[0][0]].focus(); return toast(errors[0][1]); }
+      // Presentaciones ordenadas de menor a mayor (si todas tienen peso); la más chica queda como principal
+      if (rows.every((r) => Bulk.grams(r.label))) {
+        const firstBefore = rows[0];
+        rows = [...rows].sort((x, y) => Bulk.grams(x.label) - Bulk.grams(y.label));
+        if (rows[0] !== firstBefore) {
+          if (kgMode) { readForm(); }
+          else if (rows[0].price && firstBefore.price) {
+            if (d.oldPrice) d.oldPrice = round10(d.oldPrice * rows[0].price / firstBefore.price);
+            d.price = rows[0].price;
+          }
+        }
+      }
       d.variants = kgMode
         ? rows.map((r) => ({ label: r.label.trim(), mult: Math.round(Bulk.grams(r.label) / g0() * 10000) / 10000 }))
         : rows.map((r, i) => ({ label: r.label.trim(), mult: i === 0 ? 1 : Math.round((r.price / d.price) * 10000) / 10000 }));
