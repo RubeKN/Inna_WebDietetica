@@ -505,9 +505,16 @@
 
   /* ---------------- Countdown ---------------- */
   let cdTimer;
+  // Fin de las ofertas de la semana: si la fecha cargada ya pasó, se renueva cada 7 días
+  const promoEnd = () => {
+    let end = new Date(STORE.promoEndsAt).getTime();
+    if (!isFinite(end)) end = Date.now() + 3 * 864e5;
+    while (end <= Date.now()) end += 7 * 864e5;
+    return end;
+  };
   function startCountdown() {
     clearInterval(cdTimer);
-    const end = new Date(STORE.promoEndsAt).getTime();
+    const end = promoEnd();
     const tick = () => {
       const el = $("#countdown");
       if (!el) return clearInterval(cdTimer);
@@ -773,7 +780,7 @@
     renderCatbar(null);
     const off = offers();
     const nuevos = novedades();
-    const endDate = new Date(STORE.promoEndsAt);
+    const endDate = new Date(promoEnd());
     // Más vendidos: destacados sin oferta; se completa hasta 8 con otros productos con stock.
     const destacados = PRODUCTS.filter((p) => p.featured && !isOffer(p));
     const relleno = PRODUCTS.filter((p) => !p.featured && !isOffer(p) && !p.isNew && p.stock > 0);
