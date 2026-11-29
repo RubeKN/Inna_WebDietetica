@@ -30,7 +30,9 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
     receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',
-    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1"/>'
   };
   const icon = (k, w = 20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[k] || ""}</svg>`;
   const paintIcons = (root = document) => $$("[data-ico]", root).forEach((el) => { el.innerHTML = icon(el.dataset.ico); });
@@ -42,6 +44,7 @@
     { id: "precios", label: "Aumento de precios", ico: "trend", ready: true, desc: "Subí o bajá precios en bloque por porcentaje, a toda la tienda o por categoría, con vista previa y redondeo." },
     { id: "ofertas", label: "Ofertas", ico: "tag", ready: true, desc: "Marcá productos en oferta, definí la fecha de fin de la promo semanal y el descuento por transferencia." },
     { id: "pedidos", label: "Pedidos", ico: "bag", ready: true, desc: "Todos los pedidos de la tienda con su estado (nuevo, preparando, listo, entregado), detalle para armar y contacto por WhatsApp." },
+    { id: "clientes", label: "Clientes", ico: "users", ready: true, desc: "Todos los que te compraron: cuántas veces, cuánto gastaron, qué les gusta y su última compra." },
     { id: "categorias", label: "Categorías", ico: "grid", ready: true, desc: "Creá, renombrá y ordená las categorías de la tienda." },
     { id: "portada", label: "Portada", ico: "image", ready: true, desc: "Elegí qué productos aparecen en el carrusel de novedades y en qué orden." },
     { id: "resenas", label: "Reseñas", ico: "star", ready: true, desc: "Cargá, ocultá y ordená los comentarios de clientes que se muestran en el inicio." },
@@ -124,6 +127,7 @@
     else if (sec.id === "pedidos") parts[1] ? renderOrder(decodeURIComponent(parts[1])) : renderOrders();
     else if (sec.id === "ofertas") renderOffers();
     else if (sec.id === "portada") renderHero();
+    else if (sec.id === "clientes") parts[1] ? renderClient(decodeURIComponent(parts[1])) : renderClients();
     else if (sec.id === "categorias") renderCategories();
     else if (sec.id === "resenas") renderReviews();
     else if (sec.id === "config") renderConfig();
@@ -1053,6 +1057,7 @@
             <h3 class="card__title">${icon("user", 18)} Cliente</h3>
             <p class="kv"><span>Nombre</span><b>${esc(o.customer?.name)}</b></p>
             <p class="kv"><span>Teléfono</span><b>${esc(o.customer?.phone)}</b></p>
+            ${clientKey(o.customer?.phone) ? `<a class="btn btn--ghost btn--sm" href="#/clientes/${clientKey(o.customer.phone)}">${icon("users", 16)} Ver cliente</a>` : ""}
           </section>
           <section class="card">
             <h3 class="card__title">${o.delivery === "retiro" ? icon("store", 18) : icon("truck", 18)} ${deliveryLabel(o)}</h3>
@@ -1322,6 +1327,162 @@
       if (!b.image && !b.title && !b.highlight) return toast("Subí una imagen o escribí un título");
       save(idx >= 0 ? list.map((x, j) => j === idx ? b : x) : [...list, b], idx >= 0 ? "Banner guardado" : "Banner agregado");
     });
+  }
+
+  /* =======================================================================
+     Clientes (se arman solos con los pedidos; se identifican por teléfono)
+     ======================================================================= */
+  const clientKey = (phone) => { const d = String(phone || "").replace(/\D/g, ""); return d.length >= 8 ? d.slice(-10) : ""; };
+  function buildClients(orders, products) {
+    const map = new Map();
+    [...orders].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).forEach((o) => {
+      const key = clientKey(o.customer?.phone); if (!key) return;
+      const c = map.get(key) || { key, name: "", phone: "", address: "", orders: [], valid: 0, spent: 0, first: o.createdAt, last: o.createdAt, items: {} };
+      c.name = o.customer?.name || c.name; c.phone = o.customer?.phone || c.phone;
+      if (o.customer?.address) c.address = o.customer.address;
+      c.orders.push(o);
+      if (o.status !== "cancelado") {
+        c.valid++; c.spent += o.total; c.last = o.createdAt;
+        o.items.forEach((it) => { const k = it.name; c.items[k] = c.items[k] || { name: it.name, id: it.id, qty: 0 }; c.items[k].qty += it.grams ? 1 : it.qty; });
+      }
+      map.set(key, c);
+    });
+    const now = Date.now();
+    const list = [...map.values()].map((c) => {
+      const days = Math.floor((now - new Date(c.last)) / DAY);
+      const fav = Object.values(c.items).sort((a, b) => b.qty - a.qty).slice(0, 3);
+      return { ...c, days, avg: c.valid ? c.spent / c.valid : 0, fav, img: (id) => products.find((p) => p.id === id) };
+    });
+    const top = [...list].sort((a, b) => b.spent - a.spent);
+    const vipMin = top[Math.max(0, Math.ceil(top.length * .2) - 1)]?.spent || Infinity;
+    list.forEach((c) => {
+      c.tags = [];
+      if (c.valid >= 3 && c.spent >= vipMin) c.tags.push("vip");
+      if (c.valid >= 3) c.tags.push("frecuente");
+      if (c.valid <= 1 && c.days <= 30) c.tags.push("nuevo");
+      if (c.days > 14 && c.valid > 0) c.tags.push("inactivo");
+    });
+    return list;
+  }
+  const CTAGS = { vip: ["VIP", "ct--vip"], frecuente: ["Frecuente", "ct--freq"], nuevo: ["Nuevo", "ct--new"], inactivo: ["Más de 2 semanas sin comprar", "ct--idle"] };
+  const ctag = (t) => `<span class="ct ${CTAGS[t][1]}">${CTAGS[t][0]}</span>`;
+  const agoTxt = (d) => d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`;
+  const cState = { q: "", f: "todos", sort: "last" };
+
+  async function renderClients() {
+    const [orders, products] = await Promise.all([DB.listOrders(), DB.getProducts()]);
+    const all = buildClients(orders, products);
+    const nuevos = all.filter((c) => c.tags.includes("nuevo")).length;
+    const recurrentes = all.filter((c) => c.valid >= 2).length;
+    const ticket = all.reduce((a, c) => a + c.spent, 0) / Math.max(1, all.reduce((a, c) => a + c.valid, 0));
+    const FIL = [["todos", "Todos"], ["frecuente", "Frecuentes"], ["vip", "VIP"], ["nuevo", "Nuevos"], ["inactivo", "Para reactivar"]];
+    const n = (f) => f === "todos" ? all.length : all.filter((c) => c.tags.includes(f)).length;
+    view.innerHTML = `
+      <div class="page-head"><div><h2>Clientes</h2><p class="muted">Se arman solos con los pedidos de la tienda. Cada cliente se reconoce por su WhatsApp.</p></div>
+        <button class="btn btn--ghost" type="button" id="cExport">${icon("download", 18)} Descargar Excel</button></div>
+      <section class="kpis">
+        ${kpi("users", "Clientes", all.length, "que compraron alguna vez")}
+        ${kpi("plus", "Nuevos", nuevos, "una sola compra, en los últimos 30 días")}
+        ${kpi("reset", "Vuelven a comprar", `${all.length ? Math.round(recurrentes / all.length * 100) : 0}%`, `${recurrentes} compraron 2 veces o más`)}
+        ${kpi("receipt", "Gasto promedio", money(ticket), "por pedido")}
+      </section>
+      <div class="otabs" id="ctabs">${FIL.map(([k, l]) => `<button type="button" data-f="${k}" class="${cState.f === k ? "on" : ""}">${l}<span>${n(k)}</span></button>`).join("")}</div>
+      <div class="filters">
+        <label class="searchbox">${icon("search", 18)}<input id="cq" type="text" placeholder="Buscar por nombre o teléfono…" value="${esc(cState.q)}" autocomplete="off"></label>
+        <select id="csort" class="select">${[["last", "Compra más reciente"], ["spent", "Los que más gastaron"], ["orders", "Los que más compraron"], ["name", "Nombre (A-Z)"]].map(([v, l]) => `<option value="${v}" ${cState.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      </div>
+      <div class="card card--flush"><div id="clist"></div></div>`;
+    let shown = [];
+    const draw = () => {
+      const q = cState.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+      shown = all.filter((c) => (cState.f === "todos" || c.tags.includes(cState.f)) &&
+        (!q || c.name.toLowerCase().includes(q) || (qd.length >= 3 && c.key.includes(qd))));
+      const S = { last: (a, b) => b.last.localeCompare(a.last), spent: (a, b) => b.spent - a.spent, orders: (a, b) => b.valid - a.valid || b.spent - a.spent, name: (a, b) => a.name.localeCompare(b.name, "es") };
+      shown.sort(S[cState.sort]);
+      $("#clist").innerHTML = shown.length ? `
+        <div class="clist-head"><span>Cliente</span><span class="num">Pedidos</span><span class="num">Gastó</span><span>Última compra</span><span></span></div>
+        ${shown.map((c) => `<div class="citem" data-key="${c.key}">
+          <a class="citem__who" href="#/clientes/${c.key}"><span class="cavatar">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><small>${esc(c.phone)}${c.tags.length ? " " : ""}${c.tags.filter((t) => t !== "frecuente" || !c.tags.includes("vip")).map(ctag).join(" ")}</small></span></a>
+          <b class="num">${c.valid}</b>
+          <b class="num">${money(c.spent)}</b>
+          <span class="citem__last">${agoTxt(c.days)}<small>${fmtDate(c.last, { day: "2-digit", month: "2-digit" })}</small></span>
+          <div class="citem__act"><a class="btn btn--wa btn--sm" href="https://wa.me/${waPhone(c.phone)}" target="_blank" rel="noopener" title="Escribir por WhatsApp">${waIcon(16)}</a><a class="btn btn--ghost btn--sm" href="#/clientes/${c.key}">Ver</a></div>
+        </div>`).join("")}
+        <div class="olist-foot">${shown.length} cliente${shown.length === 1 ? "" : "s"} · ${money(shown.reduce((a, c) => a + c.spent, 0))} en compras</div>`
+        : `<div class="empty">No hay clientes con esos filtros.</div>`;
+    };
+    draw();
+    $("#ctabs").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; cState.f = b.dataset.f; $$("#ctabs button").forEach((x) => x.classList.toggle("on", x === b)); draw(); });
+    $("#cq").addEventListener("input", (e) => { cState.q = e.target.value; draw(); });
+    $("#csort").addEventListener("change", (e) => { cState.sort = e.target.value; draw(); });
+    $("#clist").addEventListener("click", (e) => { const row = e.target.closest(".citem"); if (row && !e.target.closest("a, button")) location.hash = `#/clientes/${row.dataset.key}`; });
+    $("#cExport").addEventListener("click", () => {
+      const rows = [["Nombre", "Teléfono", "Dirección", "Pedidos", "Total gastado", "Gasto promedio", "Primera compra", "Última compra", "Etiquetas"],
+        ...shown.map((c) => [c.name, c.phone, c.address, c.valid, Math.round(c.spent), Math.round(c.avg), fmtDate(c.first, { day: "2-digit", month: "2-digit", year: "numeric" }), fmtDate(c.last, { day: "2-digit", month: "2-digit", year: "numeric" }), c.tags.map((t) => CTAGS[t][0]).join(", ")])];
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = `clientes-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+      toast(`Descargando ${shown.length} cliente${shown.length === 1 ? "" : "s"}`);
+    });
+  }
+  const initials = (name) => String(name || "?").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+
+  async function renderClient(key) {
+    const [orders, products, store, meta] = await Promise.all([DB.listOrders(), DB.getProducts(), DB.getStore(), DB.getCustomerMeta()]);
+    const c = buildClients(orders, products).find((x) => x.key === key);
+    if (!c) { view.innerHTML = `<div class="soon"><h2>Cliente no encontrado</h2><a class="btn btn--ghost" href="#/clientes">Volver a clientes</a></div>`; return; }
+    $("#pageTitle").textContent = c.name;
+    const m = meta[key] || {};
+    const first = c.name.split(" ")[0];
+    const shop = store.name || "la tienda";
+    const msgs = [
+      ["Saludo", `Hola ${first}! Te escribimos de ${shop}.`],
+      ["Ofertas", `Hola ${first}! Esta semana tenemos ofertas en ${shop}. Mirá todo en la tienda y armá tu pedido.`],
+      ["Te extrañamos", `Hola ${first}! Hace un tiempo que no te vemos por ${shop}. ¿Te preparamos tu pedido de siempre?`]
+    ];
+    const orders2 = [...c.orders].reverse();
+    view.innerHTML = `
+      <a class="back" href="#/clientes">${icon("back", 16)} Clientes</a>
+      <div class="ohead">
+        <div class="chead"><span class="cavatar cavatar--lg">${esc(initials(c.name))}</span>
+          <div><h2>${esc(c.name)} ${c.tags.map(ctag).join(" ")}</h2><p class="muted">Cliente desde ${fmtDate(c.first, { day: "numeric", month: "long", year: "numeric" })} · última compra ${agoTxt(c.days)}</p></div></div>
+        <div class="ohead__actions"><a class="btn btn--wa" href="https://wa.me/${waPhone(c.phone)}" target="_blank" rel="noopener">${waIcon(20)} WhatsApp</a></div>
+      </div>
+      <section class="kpis">
+        ${kpi("bag", "Pedidos", c.valid, c.orders.length > c.valid ? `${c.orders.length - c.valid} cancelado${c.orders.length - c.valid === 1 ? "" : "s"}` : "todos concretados")}
+        ${kpi("cash", "Gastó en total", money(c.spent), "sin contar cancelados")}
+        ${kpi("receipt", "Gasto promedio", money(c.avg), "por pedido")}
+        ${kpi("clock", "Compra cada", c.valid >= 2 ? `${Math.max(1, Math.round((new Date(c.last) - new Date(c.first)) / DAY / (c.valid - 1)))} días` : "—", c.valid >= 2 ? "en promedio" : "todavía compró una vez")}
+      </section>
+      <div class="odetail">
+        <section class="card card--flush">
+          <div class="card__head card__head--pad"><h3>Historial de pedidos</h3><span class="muted">${c.orders.length}</span></div>
+          ${orders2.map((o) => `<a class="chist" href="#/pedidos/${esc(o.id)}">
+            <span><b>${esc(o.id)}</b><small>${fmtDate(o.createdAt)}</small></span>
+            <span class="chist__items">${o.items.map((it) => esc(it.grams ? `${it.variant} ${it.name}` : `${it.qty}× ${it.name}`)).join(", ")}</span>
+            <b class="num">${money(o.total)}</b><span>${chip(o.status)}</span></a>`).join("")}
+        </section>
+        <div class="odetail__side">
+          <section class="card">
+            <h3 class="card__title">${icon("user", 18)} Datos</h3>
+            <p class="kv"><span>WhatsApp</span><b>${esc(c.phone)}</b></p>
+            ${c.address ? `<p class="kv"><span>Última dirección de envío</span><b>${esc(c.address)}</b></p>` : ""}
+          </section>
+          <section class="card">
+            <h3 class="card__title">${icon("star", 18)} Lo que más compra</h3>
+            ${c.fav.length ? `<ul class="cfav">${c.fav.map((f) => { const p = c.img(f.id); return `<li><span class="pack__img">${p ? thumb(p) : ""}</span><span>${esc(f.name)}</span><b>${f.qty}×</b></li>`; }).join("")}</ul>` : `<p class="muted">Todavía no tiene compras concretadas.</p>`}
+          </section>
+          <section class="card">
+            <h3 class="card__title">${waIcon(18)} Mensajes rápidos</h3>
+            <div class="cmsgs">${msgs.map(([l, t]) => `<a class="btn btn--ghost btn--sm" href="https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" title="${esc(t)}">${esc(l)}</a>`).join("")}</div>
+          </section>
+          <section class="card">
+            <h3 class="card__title">Nota interna</h3>
+            <textarea class="note" id="cnote" rows="3" placeholder="Solo la ve tu equipo. Ej: celíaca, prefiere retirar a la tarde.">${esc(m.note || "")}</textarea>
+          </section>
+        </div>
+      </div>`;
+    let t; $("#cnote").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(async () => { await DB.saveCustomerMeta(key, { note: e.target.value }); toast("Nota guardada"); }, 600); });
   }
 
   /* =======================================================================
