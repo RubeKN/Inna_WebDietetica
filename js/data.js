@@ -18,12 +18,12 @@ window.STORE = {
 };
 
 window.CATEGORIES = [
-  { id: "frutos-secos", name: "Frutos secos", color: "#c98b4b", bulk: true },
-  { id: "semillas", name: "Semillas", color: "#d9b44a", bulk: true },
-  { id: "mixes", name: "Mixes y granolas", color: "#b5884f", bulk: true },
-  { id: "frutas-deshidratadas", name: "Frutas deshidratadas", color: "#d0763a", bulk: true },
-  { id: "harinas", name: "Harinas y premezclas", color: "#c7a873", bulk: true },
-  { id: "legumbres", name: "Legumbres", color: "#8f5f3a", bulk: true },
+  { id: "frutos-secos", name: "Frutos secos", color: "#c98b4b" },
+  { id: "semillas", name: "Semillas", color: "#d9b44a" },
+  { id: "mixes", name: "Mixes y granolas", color: "#b5884f" },
+  { id: "frutas-deshidratadas", name: "Frutas deshidratadas", color: "#d0763a" },
+  { id: "harinas", name: "Harinas y premezclas", color: "#c7a873" },
+  { id: "legumbres", name: "Legumbres", color: "#8f5f3a" },
   { id: "suplementos", name: "Suplementos", color: "#5f8c6a" },
   { id: "infusiones", name: "Infusiones y yerbas", color: "#6f9a52" },
   { id: "almacen", name: "Almacén natural", color: "#d08a2e" },
@@ -130,6 +130,13 @@ window.PRODUCTS = [
   { id: 34, image: "img/productos/budin-limon.webp", name: "Budín de Limón Sin TACC", cat: "sin-tacc", price: 3400, oldPrice: 3900, tags: ["sin-tacc"], variants: [{ label: "Unidad 300 g", mult: 1 }], stock: 15,
     desc: "Budín húmedo de limón con glaseado, elaborado en planta libre de gluten." }
 ];
+
+// Productos que se venden sueltos (por gramos) en la demo: frutos secos, semillas, mixes,
+// frutas deshidratadas, harinas y legumbres. Cada producto lo puede cambiar en el panel.
+(() => {
+  const sueltos = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
+  window.PRODUCTS.forEach((p) => { if (p.bulk == null) p.bulk = sueltos.includes(p.cat); });
+})();
 
 // Comentarios de clientes (sección antes del pie en el inicio).
 // IMPORTANTE: estos son EJEMPLOS para ver el diseño (source: "ejemplo").

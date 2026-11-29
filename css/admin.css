@@ -640,15 +640,6 @@ html { font-size: 16px; }
 
 /* Venta suelta (por peso) */
 .bulk-f.is-off { opacity: .45; pointer-events: none; }
-.cats li { grid-template-columns: 2.5rem minmax(0, 1fr) 6.875rem auto auto; }
-.cats__bulk { display: inline-flex; align-items: center; gap: 0.4375rem; font-size: .84rem; font-weight: 700; color: var(--ink); cursor: pointer; white-space: nowrap; user-select: none; }
-.cats__bulk input { width: 1.0625rem; height: 1.0625rem; accent-color: var(--forest); margin: 0; }
-.cats__help { margin: 0.25rem 0 0.75rem; }
-@media (max-width: 760px) {
-  .cats li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; }
-  .cats__bulk { grid-column: 2; grid-row: 3; }
-  .cats .slides__act { grid-row: 1 / span 3; }
-}
 .vcalc { display: flex; align-items: baseline; justify-content: flex-end; gap: 0.5rem; height: 100%; padding: 0 0.75rem; border: 1px dashed var(--border); border-radius: 0.5rem; background: #fafbf7; min-height: 2.75rem; align-items: center; font-variant-numeric: tabular-nums; }
 .vcalc b { color: var(--ink); font-size: 1rem; }
 .vcalc s { color: var(--muted); font-size: .86rem; }
@@ -692,3 +683,32 @@ html { font-size: 16px; }
   .vrows--unit .voff:empty { display: none; }
   .voff { display: flex; gap: 0.5rem; align-items: baseline; }
 }
+
+/* ===== Calculadora ===== */
+.top__calc { width: 2.375rem; height: 2.375rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 0.5rem; background: #fff; color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s; }
+.top__calc:hover { border-color: var(--forest); }
+.top__calc.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+.calc { position: fixed; z-index: 80; width: 16.5rem; background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 1.125rem 2.5rem rgba(20, 40, 28, .18), 0 0.125rem 0.5rem rgba(20, 40, 28, .08); overflow: hidden; user-select: none; }
+.calc[hidden] { display: none; }
+.calc.is-drag { box-shadow: 0 1.5rem 3rem rgba(20, 40, 28, .26); opacity: .97; }
+.calc__bar { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.5rem 0.5rem 0.875rem; background: var(--forest); color: #fff; cursor: grab; touch-action: none; }
+.calc.is-drag .calc__bar { cursor: grabbing; }
+.calc__title { display: inline-flex; align-items: center; gap: 0.4375rem; font-size: .84rem; font-weight: 700; }
+.calc__x { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border: 0; border-radius: 0.375rem; background: transparent; color: #fff; cursor: pointer; }
+.calc__x:hover { background: rgba(255, 255, 255, .15); }
+.calc__screen { padding: 0.75rem 0.875rem 0.625rem; text-align: right; background: #f6f7f2; border-bottom: 1px solid var(--border); }
+.calc__expr { min-height: 1.1rem; font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calc__val { font-size: 1.85rem; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calc__val.is-long { font-size: 1.3rem; }
+.calc__keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.375rem; padding: 0.625rem; }
+.calc__keys button { height: 2.625rem; border: 1px solid var(--border); border-radius: 0.5rem; background: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--ink); cursor: pointer; transition: background .1s; }
+.calc__keys button:hover { background: #f3f5ee; }
+.calc__keys button:active, .calc__keys button.is-hit { background: #e6ebdc; }
+.calc__keys .k-fn { color: var(--muted); font-size: .95rem; }
+.calc__keys .k-op { background: #eef3e4; color: var(--forest); border-color: #dfe6d2; font-size: 1.2rem; }
+.calc__keys .k-op:hover { background: #e4ecd6; }
+.calc__keys .k-eq { background: var(--forest); border-color: var(--forest); color: #fff; grid-column: 3 / 5; }
+.calc__keys .k-eq:hover { background: #1a3426; }
+.calc__keys .k-zero { grid-column: 1 / 2; }
+.calc__copy { display: block; width: calc(100% - 1.25rem); margin: 0 0.625rem 0.625rem; padding: 0.5rem; border: 1px dashed var(--border); border-radius: 0.5rem; background: transparent; font: inherit; font-size: .8rem; font-weight: 700; color: var(--forest); cursor: pointer; }
+.calc__copy:hover { border-color: var(--forest); }

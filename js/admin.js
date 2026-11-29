@@ -429,10 +429,9 @@
     // Presentaciones con precio propio (en los datos se guardan como multiplicador del precio base)
     let rows = (d.variants || [{ label: "Unidad", mult: 1 }]).map((v, i) => ({ label: v.label, price: Bulk.unit(d, i) || (i === 0 ? d.price : 0), old: Bulk.unit(d, i, true) || null }));
     // Productos sueltos: el precio se carga por kg y las presentaciones se calculan solas
-    const catBulk = (catId) => !!cats.find((c) => c.id === catId)?.bulk;
     // Precio por kg: productos fraccionables (se pueden armar en distintos pesos).
     // Los que se venden sueltos siempre son por kg; el resto puede elegir (ej. frasco de mermelada = por unidad).
-    let kgMode = d.perKg ?? !!(d.bulk ?? catBulk(d.cat));
+    let kgMode = d.perKg ?? !!d.bulk;
     const g0 = () => Bulk.grams(rows[0]?.label);
     const kgStart = d.perKg ? d.kgPrice : (g0() && d.price ? round10(d.price * 1000 / g0()) : 0);
     const kgOldStart = d.perKg ? d.kgOld : (g0() && d.oldPrice ? round10(d.oldPrice * 1000 / g0()) : 0);
@@ -488,9 +487,8 @@
             <p class="muted small">Además de las presentaciones, el cliente puede pedir los gramos que quiera.</p>
             <div class="f-row">
               <label class="f">¿Se vende suelto?<select name="bulk" class="select">
-                <option value="" ${d.bulk == null ? "selected" : ""} id="bulkInherit"></option>
-                <option value="1" ${d.bulk === true ? "selected" : ""}>Sí</option>
-                <option value="0" ${d.bulk === false ? "selected" : ""}>No</option></select></label>
+                <option value="1" ${d.bulk ? "selected" : ""}>Sí</option>
+                <option value="0" ${d.bulk ? "" : "selected"}>No</option></select></label>
               <label class="f bulk-f">Mínimo que puede pedir<select name="bulkMin" class="select">${[50, 100, 150, 200, 250, 300, 500, 1000].map((g) => `<option value="${g}" ${Bulk.min(d) === g ? "selected" : ""}>${Bulk.label(g)}</option>`).join("")}</select></label>
             </div>
             <div class="f-row bulk-f">
@@ -544,12 +542,12 @@
       d.stock = Math.max(0, Math.round(Number(f.stock.value) || 0));
       d.tags = $$("input[name=tag]:checked", f).map((x) => x.value);
       d.paused = !f.visible.checked; d.isNew = f.isNew.checked; d.featured = f.featured.checked;
-      d.bulk = f.bulk.value === "" ? null : f.bulk.value === "1";
+      d.bulk = f.bulk.value === "1";
       d.bulkMin = Number(f.bulkMin.value); d.bulkStep = Number(f.bulkStep.value);
       if (kgMode) rows[0].price = d.price;
     };
     // Cambio de modo (suelto <-> por unidad): convierte los precios para no perder lo cargado
-    const bulkOn = () => !!((f.bulk.value === "" ? null : f.bulk.value === "1") ?? catBulk(f.cat.value));
+    const bulkOn = () => f.bulk.value === "1";
     const modeUI = () => {
       const forced = bulkOn();
       f.priceMode.disabled = forced;
@@ -558,6 +556,7 @@
       $("#modeNote").hidden = !forced;
     };
     const setMode = () => {
+      if (bulkOn() && !g0()) { f.bulk.value = "0"; toast("Para venderlo suelto, las presentaciones tienen que estar en g o kg (ej: 250 g)"); readForm(); drawBulk(); }
       const on = bulkOn() || f.priceMode.value === "kg";
       if (on === kgMode) return modeUI();
       const g = g0();
@@ -576,10 +575,8 @@
       $("#lblOld").textContent = kgMode ? "Precio anterior por kg" : "Precio anterior";
       readForm(); drawRows(); modeUI();
     };
-    // Venta suelta: textos según la categoría y ejemplo de precio
+    // Venta suelta: ejemplo de precio
     const drawBulk = () => {
-      const cat = cats.find((c) => c.id === f.cat.value);
-      $("#bulkInherit").textContent = `Según la categoría (${cat?.bulk ? "sí" : "no"})`;
       const kg = kgMode ? d.kgPrice : 0;
       const on = bulkOn();
       $$(".bulk-f", f).forEach((x) => x.classList.toggle("is-off", !on));
@@ -646,7 +643,6 @@
     modeUI();
     f.priceMode.addEventListener("change", setMode);
     f.bulk.addEventListener("change", setMode);
-    f.cat.addEventListener("change", setMode);
 
     f.addEventListener("input", (e) => {
       if (e.target.closest(".vrow")) {
@@ -1255,14 +1251,11 @@
       <div class="page-head"><div><h2>Categorías</h2><p class="muted">El orden de esta lista es el de la barra de categorías y los menús de la tienda.</p></div></div>
       <section class="card">
         <form class="add-row" id="catAdd"><input class="input" name="name" placeholder="Nueva categoría (ej: Snacks saludables)" autocomplete="off">
-          <label class="cats__bulk" title="Sus productos se pueden pedir por gramos"><input type="checkbox" name="bulk"><span>Venta suelta (por peso)</span></label>
           <button class="btn btn--primary" type="submit">${icon("plus", 18)} Agregar</button></form>
-        <p class="muted small cats__help">Con <b>venta suelta</b>, los productos de la categoría se pueden pedir por gramos (desde un mínimo). Cada producto puede cambiarlo en su ficha.</p>
         <ul class="cats">${cats.map((c, i) => `<li data-i="${i}">
           <input type="color" class="cats__color" value="${esc(c.color || "#c9d58b")}" aria-label="Color de ${esc(c.name)}" title="Color del ícono">
           <input class="cats__name input" value="${esc(c.name)}" aria-label="Nombre">
           <a class="cats__count" href="#/productos" data-filter="${c.id}">${count(c.id)} producto${count(c.id) === 1 ? "" : "s"}</a>
-          <label class="cats__bulk" title="Sus productos se pueden pedir por gramos"><input type="checkbox" data-bulk ${c.bulk ? "checked" : ""}><span>Suelto</span></label>
           <div class="slides__act">
             <button class="icon-btn" type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">${icon("up", 18)}</button>
             <button class="icon-btn" type="button" data-mv="1" ${i === cats.length - 1 ? "disabled" : ""} aria-label="Bajar">${icon("down", 18)}</button>
@@ -1273,12 +1266,11 @@
     $("#catAdd").addEventListener("submit", async (e) => {
       e.preventDefault(); const name = e.target.name.value.trim(); if (!name) return;
       let id = slug(name); while (cats.some((c) => c.id === id)) id += "-2";
-      await save([...cats, { id, name, color: "#c9d58b", bulk: e.target.bulk.checked }], `Categoría "${name}" creada`); renderCategories();
+      await save([...cats, { id, name, color: "#c9d58b" }], `Categoría "${name}" creada`); renderCategories();
     });
     $$(".cats li").forEach((li) => {
       const i = Number(li.dataset.i);
       li.querySelector(".cats__name").addEventListener("change", async (e) => { const v = e.target.value.trim(); if (!v) { e.target.value = cats[i].name; return; } cats[i].name = v; await save(cats, "Nombre guardado"); });
-      li.querySelector("[data-bulk]").addEventListener("change", async (e) => { cats[i].bulk = e.target.checked; await save(cats, e.target.checked ? `${cats[i].name}: se puede pedir suelto` : `${cats[i].name}: solo presentaciones`); });
       li.querySelector(".cats__color").addEventListener("change", async (e) => { cats[i].color = e.target.value; await save(cats, "Color guardado"); });
       li.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", async () => { await save(moveItem(cats, i, Number(b.dataset.mv))); renderCategories(); }));
       li.querySelector("[data-del]").addEventListener("click", async () => { if (!confirm(`¿Eliminar la categoría "${cats[i].name}"?`)) return; await save(cats.filter((_, j) => j !== i), "Categoría eliminada"); renderCategories(); });

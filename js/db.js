@@ -31,7 +31,8 @@
   "use strict";
 
   const KEY = "sinter_demo_db";
-  const VERSION = 3;   // 2: venta suelta (por peso) · 3: precio por kg en productos sueltos
+  const VERSION = 4;   // 2: venta suelta · 3: precio por kg · 4: "suelto" es de cada producto (no de la categoría)
+  const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
   const DEMO_USER = { email: "demo@sinter.com", pass: "demo1234", name: "Administrador" };
@@ -121,13 +122,18 @@
   function migrate(saved) {
     if (!saved || !saved.version || saved.version >= VERSION) return saved;
     if (saved.version === 1) {
-      const seedCats = window.CATEGORIES || [];
-      saved.categories = (saved.categories || []).map((c) => ("bulk" in c ? c : { ...c, bulk: !!seedCats.find((x) => x.id === c.id)?.bulk }));
+      saved.categories = (saved.categories || []).map((c) => ("bulk" in c ? c : { ...c, bulk: SEED_BULK_CATS.includes(c.id) }));
       saved.version = 2;
     }
     if (saved.version === 2) {
       saved.products = (saved.products || []).map((p) => toPerKg(p, saved.categories));
       saved.version = 3;
+    }
+    if (saved.version === 3) {   // la categoría deja de definir si se vende suelto: queda en cada producto
+      const cats = saved.categories || [];
+      saved.products = (saved.products || []).map((p) => ({ ...p, bulk: p.bulk ?? !!cats.find((c) => c.id === p.cat)?.bulk }));
+      saved.categories = cats.map(({ bulk, ...c }) => c);
+      saved.version = 4;
     }
     ls.set(KEY, saved); return saved;
   }
@@ -272,8 +278,8 @@
   window.DB = DemoAdapter;
 
   /* ---------- Venta suelta (por peso) ----------
-     Un producto se vende suelto si lo dice el producto (bulk: true/false) o,
-     si no lo define, su categoría. El cliente elige los gramos desde un mínimo. */
+     Un producto se vende suelto si lo dice el producto (bulk: true/false).
+     El cliente elige los gramos desde un mínimo. */
   const Bulk = {
     grams(label) {
       const m = String(label || "").toLowerCase().replace(",", ".").match(/([\d.]+)\s*(kg|g)\b/);
@@ -304,8 +310,7 @@
       p.oldPrice = p.kgOld ? round10(p.kgOld * g0 / 1000) : null;
       return p;
     },
-    catOn(p, cats) { return !!(cats || []).find((c) => c.id === p.cat)?.bulk; },
-    enabled(p, cats) { return !!(p.bulk ?? Bulk.catOn(p, cats)) && Bulk.kgPrice(p) > 0; },
+    enabled(p) { return !!p.bulk && Bulk.kgPrice(p) > 0; },
     min(p) { return Number(p.bulkMin) || 100; },
     step(p) { return Number(p.bulkStep) || 50; },
     base(p) { return Bulk.grams(p.variants?.[0]?.label) || 250; },   // gramos de una unidad de stock
