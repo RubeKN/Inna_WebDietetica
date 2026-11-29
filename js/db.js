@@ -164,7 +164,7 @@
       });
       saved.version = 5;
     }
-    ls.set(KEY, saved); return saved;
+    return saved;   // lo guarda read() (si corresponde)
   }
 
   // Productos sueltos: el precio se carga por kg y cada presentación se calcula sola.
@@ -214,18 +214,46 @@
   }
 
   let memory = null;   // copia en memoria (si el navegador no permite guardar)
+  // Varias pestañas abiertas (tienda y panel) comparten los datos. Si una tiene una versión
+  // vieja de la página, no se pelean: la vieja se recarga sola y la nueva no reescribe nada
+  // cuando el cambio viene de otra pestaña.
+  let fromOtherTab = false;
+  function outdatedPage() {   // los datos son de una versión más nueva que esta página
+    try {
+      if (sessionStorage.getItem("sinter_reload") === String(VERSION)) return;
+      sessionStorage.setItem("sinter_reload", String(VERSION));
+    } catch { /* sin almacenamiento */ }
+    setTimeout(() => location.reload(), 0);
+  }
+  function oldTabNotice() {   // otra pestaña con una versión vieja escribió datos viejos
+    if (document.getElementById("sinterOldTab")) return;
+    const n = document.createElement("div"); n.id = "sinterOldTab";
+    n.style.cssText = "position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 2rem);background:#8a5a12;color:#fff;padding:.75rem 1rem;border-radius:.5rem;font:600 .9rem Manrope,system-ui,sans-serif;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.25)";
+    n.textContent = "Hay otra pestaña de la tienda o del panel con una versión anterior. Recargala o cerrala.";
+    document.body?.appendChild(n); setTimeout(() => n.remove(), 12000);
+  }
   function read() {
     if (memory) return memory;
-    const saved = migrate(ls.get(KEY));
-    memory = saved && saved.version === VERSION ? saved : seed();
-    if (!saved || saved.version !== VERSION) ls.set(KEY, memory);
+    const raw = ls.get(KEY);
+    const was = raw?.version;
+    const passive = fromOtherTab; fromOtherTab = false;
+    if (raw && was > VERSION) { memory = raw; outdatedPage(); return memory; }   // nunca pisar datos más nuevos
+    const saved = migrate(raw);
+    if (saved && saved.version === VERSION) {
+      memory = saved;
+      if (was !== VERSION) { if (passive) oldTabNotice(); else ls.set(KEY, memory); }
+    } else if (raw && passive) {
+      memory = seed();   // no se escribe: evita el ida y vuelta entre pestañas
+    } else {
+      memory = seed(); ls.set(KEY, memory);
+    }
     return memory;
   }
   function write(db) { memory = db; ls.set(KEY, db); return db; }
   const ok = (v) => Promise.resolve(clone(v));
 
   // Si otra pestaña (por ejemplo el panel) cambia datos, esta se entera.
-  window.addEventListener("storage", (e) => { if (e.key === KEY) memory = null; });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { memory = null; fromOtherTab = true; } });
 
   const DemoAdapter = {
     mode: "demo",
