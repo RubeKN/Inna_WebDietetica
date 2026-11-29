@@ -719,6 +719,56 @@
     });
   }
 
+  /* ---------------- Banners promocionales (después de Más vendidos) ---------------- */
+  const bannerHref = (link) => {
+    if (!link) return "#/productos";
+    if (link.startsWith("cat:")) return `#/categoria/${encodeURIComponent(link.slice(4))}`;
+    if (link.startsWith("prod:")) return `#/producto/${encodeURIComponent(link.slice(5))}`;
+    return `#/${link}`;
+  };
+  function bannerHTML(b) {
+    const href = bannerHref(b.link);
+    const label = esc([b.title, b.highlight].filter(Boolean).join(" ") || "Ver productos");
+    if (b.image) {
+      return `<a class="promo__slide promo__slide--img" href="${href}" aria-label="${label}">
+        <picture>${b.imageMobile ? `<source media="(max-width: 640px)" srcset="${b.imageMobile}">` : ""}<img src="${b.image}" alt="${label}" loading="lazy" decoding="async"></picture></a>`;
+    }
+    // Sin imagen: banner armado con texto y fotos de productos de la categoría o del enlace
+    const cat = b.link?.startsWith("cat:") ? b.link.slice(4) : null;
+    const pool = PRODUCTS.filter((p) => p.image && (!cat || p.cat === cat)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0));
+    const pics = pool.slice(0, 4);
+    const side = (list) => list.map((p, i) => `<span class="promo__pic promo__pic--${i}">${visual(p)}</span>`).join("");
+    const tags = String(b.tags || "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 4);
+    return `<a class="promo__slide promo__slide--text" href="${href}">
+      <span class="promo__side promo__side--l">${side(pics.slice(0, 2))}</span>
+      <span class="promo__mid">
+        ${b.title ? `<b class="promo__title">${esc(b.title)}</b>` : ""}
+        ${b.highlight ? `<b class="promo__hl"><span>${esc(b.highlight)}</span></b>` : ""}
+        ${b.subtitle ? `<span class="promo__sub">${esc(b.subtitle)}</span>` : ""}
+        ${tags.length ? `<span class="promo__tags">${tags.map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : ""}
+        <span class="promo__cta">Ver productos <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </span>
+      <span class="promo__side promo__side--r">${side(pics.slice(2, 4))}</span>
+    </a>`;
+  }
+  function promoHTML() {
+    const list = (STORE.banners || []).filter((b) => b.visible !== false && (b.image || b.title || b.highlight));
+    if (!list.length) return "";
+    return `<section class="container promo" aria-label="Promociones">
+      <div class="promo__track">${list.map((b, i) => `<div class="promo__item ${i === 0 ? "is-on" : ""}" data-i="${i}">${bannerHTML(b)}</div>`).join("")}</div>
+      ${list.length > 1 ? `<div class="promo__dots">${list.map((_, i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-pi="${i}" aria-label="Banner ${i + 1}"></button>`).join("")}</div>` : ""}
+    </section>`;
+  }
+  let promoTimer = null;
+  function initPromo() {
+    clearInterval(promoTimer);
+    const items = $$(".promo__item"); if (items.length < 2) return;
+    let cur = 0;
+    const go = (n) => { cur = (n + items.length) % items.length; items.forEach((x, i) => x.classList.toggle("is-on", i === cur)); $$(".promo__dots button").forEach((x, i) => x.classList.toggle("on", i === cur)); };
+    $$(".promo__dots button").forEach((d) => d.addEventListener("click", () => { go(Number(d.dataset.pi)); clearInterval(promoTimer); promoTimer = setInterval(() => go(cur + 1), 6500); }));
+    if (!reduceMotion) promoTimer = setInterval(() => { if (!document.querySelector(".promo")) return clearInterval(promoTimer); go(cur + 1); }, 6500);
+  }
+
   function viewHome() {
     renderCatbar(null);
     const off = offers();
@@ -743,6 +793,8 @@
     ${rowSection({ id: "rowBest", eyebrow: "Los favoritos de nuestros clientes", title: "Más vendidos",
       link: `<a class="prow__link" href="#/productos">Ver catálogo →</a>`, list: masVendidos })}
 
+    ${promoHTML()}
+
     ${rowSection({ id: "rowOffers", eyebrow: `Selección especial · ${off.length} productos`, eyebrowClass: "eyebrow--red", title: "Ofertas de la semana",
       extra: STORE.showCountdown === false ? "" : `<div class="countdown countdown--inline" title="Hasta el ${endDate.toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })} a las ${endDate.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })} (hora argentina)">
             <span class="countdown__title">Termina en</span>
@@ -755,6 +807,7 @@
     </div>`;
     initCarousel(nuevos.length);
     initRows();
+    initPromo();
     initReviews();
     startCountdown();
   }

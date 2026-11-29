@@ -82,6 +82,10 @@ dirección, horarios y envíos). La tienda toma esos datos al recargar.
 - Si el producto se vende suelto, en **Precio** se carga el **precio por kg** (y el precio anterior por kg si está en oferta). Las presentaciones (250 g, 500 g, 1 kg…) y la venta suelta se calculan solas con ese precio, así siempre son coherentes. Aumentos masivos y ofertas también actualizan el precio por kg.
 - En la tienda aparece la opción *Suelto: elegí los gramos*. Si el cliente pone un peso que ya es una presentación (ej. 250 g), queda elegida esa presentación. El carrito, el mensaje de WhatsApp y el pedido muestran los gramos. El stock se descuenta en paquetes de la primera presentación.
 
+## Banners del inicio
+
+En **Portada → Banners del inicio** se cargan banners que se muestran debajo de "Más vendidos" (si hay varios visibles, rotan). Cada uno puede llevar una imagen propia (compu 1600 × 450 px y, opcional, una para celular) o armarse solo con título, texto destacado, bajada y sellos, usando fotos de los productos de la categoría elegida. Se pueden ordenar, ocultar, editar y eliminar.
+
 ## Calculadora del panel
 
 En la barra de arriba del panel, al lado del perfil, hay una calculadora (suma, resta, multiplicación, división y %). Se abre flotando, se mueve arrastrando su barra, se cierra con la × o Esc y funciona con el teclado. *Copiar resultado* la deja lista para pegar en un precio.

@@ -45,6 +45,9 @@
     logo: "", colorBrand: "#c9d58b", colorDark: "#213f2f",
     address: "Av. Ejemplo 1234", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
     instagram: "", showCountdown: true, heroOrder: [],
+    // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
+    banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Frutos secos", highlight: "seleccionados y frescos",
+      subtitle: "Fraccionados en el día, sin conservantes", tags: "Sin TACC, Veganos, Fuente de proteínas", image: "", imageMobile: "" }],
     autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });

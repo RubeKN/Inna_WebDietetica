@@ -1202,8 +1202,9 @@
   /* =======================================================================
      Portada (carrusel de novedades)
      ======================================================================= */
+  let bnEdit = null;   // banner que se está editando ("new" o índice)
   async function renderHero() {
-    const [products, store] = await Promise.all([DB.getProducts(), DB.getStore()]);
+    const [products, store, cats] = await Promise.all([DB.getProducts(), DB.getStore(), DB.getCategories()]);
     const order = store.heroOrder || [];
     const pos = (p) => { const i = order.indexOf(p.id); return i < 0 ? 999 + p.id : i; };
     const slides = products.filter((p) => p.isNew).sort((a, b) => pos(a) - pos(b));
@@ -1223,7 +1224,9 @@
             <button class="icon-btn icon-btn--danger" type="button" data-rm aria-label="Quitar del carrusel">${icon("x", 18)}</button>
           </div></li>`).join("")}</ol>`
           : `<div class="empty">El carrusel está vacío. Agregá productos para mostrarlos en el inicio.</div>`}
-      </section>`;
+      </section>
+      ${bannersHTML(store.banners || [], cats)}`;
+    initBanners(store.banners || [], cats);
     const ids = slides.map((p) => p.id);
     $("#addSlide").addEventListener("click", async () => {
       const id = Number($("[data-pick]").value); if (!id) return toast("Elegí un producto");
@@ -1238,6 +1241,86 @@
         await DB.saveProduct({ ...p, isNew: false }); await DB.saveStore({ heroOrder: ids.filter((x) => x !== p.id) });
         toast(`${p.name} quitado del carrusel`); renderHero();
       });
+    });
+  }
+
+  /* ---------- Banners del inicio (después de "Más vendidos") ---------- */
+  const LINKS = (cats) => [["productos", "Todo el catálogo"], ["ofertas", "Ofertas"], ["novedades", "Novedades"], ...cats.map((c) => [`cat:${c.id}`, `Categoría: ${c.name}`])];
+  const linkLabel = (link, cats) => (LINKS(cats).find(([k]) => k === link) || [, "Catálogo"])[1];
+  function bannerPreview(b) {
+    if (b.image) return `<img src="${b.image}" alt="">`;
+    return `<span class="bn-mini"><b>${esc(b.title || "")}</b>${b.highlight ? `<i>${esc(b.highlight)}</i>` : ""}</span>`;
+  }
+  function bannersHTML(list, cats) {
+    const form = (b = {}, idx = "new") => `<form class="bn-form" data-idx="${idx}">
+      <div class="bn-imgs">
+        <div class="f"><span>Imagen para compu <small>(ideal 1600 × 450 px)</small></span>
+          <label class="drop bn-drop" data-drop="image">${b.image ? `<img src="${b.image}" alt="">` : `${icon("upload", 22)}<b>Subir imagen</b><span>Opcional. Si no subís una, el banner se arma con los textos y fotos de productos.</span>`}<input type="file" accept="image/*" hidden data-file="image"></label>
+          <button type="button" class="btn btn--ghost btn--sm" data-clear="image" ${b.image ? "" : "hidden"}>Quitar imagen</button></div>
+        <div class="f"><span>Imagen para celular <small>(opcional, 800 × 600 px)</small></span>
+          <label class="drop bn-drop bn-drop--m" data-drop="imageMobile">${b.imageMobile ? `<img src="${b.imageMobile}" alt="">` : `${icon("upload", 22)}<b>Subir</b><span>Si no, se usa la de compu.</span>`}<input type="file" accept="image/*" hidden data-file="imageMobile"></label>
+          <button type="button" class="btn btn--ghost btn--sm" data-clear="imageMobile" ${b.imageMobile ? "" : "hidden"}>Quitar imagen</button></div>
+      </div>
+      <label class="f">Al tocarlo lleva a<select name="link" class="select">${LINKS(cats).map(([k, l]) => `<option value="${esc(k)}" ${(b.link || "productos") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <div class="f-row"><label class="f">Título<input name="title" value="${esc(b.title || "")}" placeholder="Ej: Las bebidas vegetales"></label>
+        <label class="f">Texto destacado <small>(en recuadro oscuro)</small><input name="highlight" value="${esc(b.highlight || "")}" placeholder="Ej: más naturales del mercado"></label></div>
+      <div class="f-row"><label class="f">Bajada<input name="subtitle" value="${esc(b.subtitle || "")}" placeholder="Ej: Hechas con solo 3 ingredientes"></label>
+        <label class="f">Sellos <small>(separados por coma)</small><input name="tags" value="${esc(b.tags || "")}" placeholder="Ej: Sin TACC, Veganas, Sin azúcar"></label></div>
+      <p class="muted small">Si subís una imagen, los textos solo se usan como descripción (la imagen ya trae su diseño).</p>
+      <div class="rv-form__act"><button class="btn btn--primary" type="submit">${icon("check", 18)} ${idx === "new" ? "Agregar banner" : "Guardar"}</button><button class="btn btn--ghost" type="button" data-cancel>Cancelar</button></div>
+    </form>`;
+    return `<section class="card bn-card">
+      <div class="card__head"><div><h3>Banners del inicio</h3><p class="muted small">Se muestran debajo de "Más vendidos". Si hay más de uno visible, van rotando.</p></div>
+        ${bnEdit === null ? `<button class="btn btn--primary btn--sm" type="button" id="bnNew">${icon("plus", 16)} Nuevo banner</button>` : ""}</div>
+      ${bnEdit === "new" ? form() : ""}
+      ${list.length ? `<ol class="bn-list">${list.map((b, i) => bnEdit === i ? `<li class="is-editing">${form(b, i)}</li>` : `<li data-i="${i}" class="${b.visible === false ? "is-hidden" : ""}">
+        <span class="bn-thumb">${bannerPreview(b)}</span>
+        <div class="slides__info"><b>${esc([b.title, b.highlight].filter(Boolean).join(" ") || "Banner con imagen")}</b><span class="muted">${b.image ? "Imagen propia" : "Armado con fotos de productos"} · lleva a ${esc(linkLabel(b.link, cats))}${b.visible === false ? " · oculto" : ""}</span></div>
+        <div class="slides__act">
+          <button class="icon-btn" type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">${icon("up", 18)}</button>
+          <button class="icon-btn" type="button" data-mv="1" ${i === list.length - 1 ? "disabled" : ""} aria-label="Bajar">${icon("down", 18)}</button>
+          <button class="icon-btn" type="button" data-hide title="${b.visible === false ? "Mostrar" : "Ocultar"}" aria-label="${b.visible === false ? "Mostrar" : "Ocultar"}">${icon(b.visible === false ? "eye" : "eyeOff", 18)}</button>
+          <button class="icon-btn" type="button" data-edit aria-label="Editar">${icon("edit", 18)}</button>
+          <button class="icon-btn icon-btn--danger" type="button" data-del aria-label="Eliminar">${icon("trash", 18)}</button>
+        </div></li>`).join("")}</ol>` : (bnEdit === null ? `<div class="empty">No hay banners. Agregá uno para destacar un tipo de productos.</div>` : "")}
+    </section>`;
+  }
+  function initBanners(list, cats) {
+    const save = async (next, msg) => {
+      try { await DB.saveStore({ banners: next }); }
+      catch { return toast("No se pudo guardar (¿imagen muy pesada?)"); }
+      if (msg) toast(msg); bnEdit = null; renderHero();
+    };
+    $("#bnNew")?.addEventListener("click", () => { bnEdit = "new"; renderHero(); });
+    $$(".bn-list li[data-i]").forEach((li) => {
+      const i = Number(li.dataset.i);
+      li.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => save(moveItem(list, i, Number(b.dataset.mv)))));
+      li.querySelector("[data-hide]").addEventListener("click", () => save(list.map((b, j) => j === i ? { ...b, visible: b.visible === false } : b), list[i].visible === false ? "Banner visible" : "Banner oculto"));
+      li.querySelector("[data-edit]").addEventListener("click", () => { bnEdit = i; renderHero(); });
+      li.querySelector("[data-del]").addEventListener("click", () => { if (confirm("¿Eliminar este banner?")) save(list.filter((_, j) => j !== i), "Banner eliminado"); });
+    });
+    const f = $(".bn-form"); if (!f) return;
+    const idx = f.dataset.idx === "new" ? -1 : Number(f.dataset.idx);
+    const imgs = { image: idx >= 0 ? list[idx].image || "" : "", imageMobile: idx >= 0 ? list[idx].imageMobile || "" : "" };
+    const paintDrop = (k) => {
+      const drop = f.querySelector(`[data-drop="${k}"]`); const input = drop.querySelector("input");
+      drop.innerHTML = imgs[k] ? `<img src="${imgs[k]}" alt="">` : `${icon("upload", 22)}<b>Subir${k === "image" ? " imagen" : ""}</b>`;
+      drop.appendChild(input); f.querySelector(`[data-clear="${k}"]`).hidden = !imgs[k];
+    };
+    f.querySelectorAll("[data-file]").forEach((inp) => inp.addEventListener("change", async () => {
+      const file = inp.files[0]; if (!file) return;
+      if (!file.type.startsWith("image/")) return toast("Elegí un archivo de imagen");
+      try { imgs[inp.dataset.file] = await shrinkImage(file, inp.dataset.file === "image" ? 1800 : 900); paintDrop(inp.dataset.file); }
+      catch { toast("No se pudo leer la imagen"); }
+    }));
+    f.querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", () => { imgs[b.dataset.clear] = ""; paintDrop(b.dataset.clear); }));
+    f.querySelector("[data-cancel]").addEventListener("click", () => { bnEdit = null; renderHero(); });
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const b = { id: idx >= 0 ? list[idx].id : "b" + Date.now().toString(36), visible: idx >= 0 ? list[idx].visible !== false : true, link: f.elements.link.value,
+        title: f.elements.title.value.trim(), highlight: f.elements.highlight.value.trim(), subtitle: f.elements.subtitle.value.trim(), tags: f.elements.tags.value.trim(), image: imgs.image, imageMobile: imgs.imageMobile };
+      if (!b.image && !b.title && !b.highlight) return toast("Subí una imagen o escribí un título");
+      save(idx >= 0 ? list.map((x, j) => j === idx ? b : x) : [...list, b], idx >= 0 ? "Banner guardado" : "Banner agregado");
     });
   }
 

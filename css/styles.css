@@ -1438,3 +1438,51 @@ html { font-size: 16px; }
   .nv__title { font-size: min(4rem, calc(100cqi / (var(--len, 8) * .7))); }
   .nv__desc { font-size: 1.05rem; }
 }
+
+/* =========================================================
+   Banners promocionales (después de "Más vendidos")
+   ========================================================= */
+.promo { margin-block: 0.5rem 3.5rem; }
+.promo__track { display: grid; }
+.promo__item { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s; }
+.promo__item.is-on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+.promo__slide { display: block; overflow: hidden; border-radius: 0.5rem; color: var(--ink); }
+.promo__slide--img img { display: block; width: 100%; aspect-ratio: 3.6 / 1; object-fit: cover; }
+.promo__dots { display: flex; justify-content: center; gap: 0.375rem; margin-top: 0.875rem; }
+.promo__dots button { width: 1.75rem; height: 0.1875rem; padding: 0; border: 0; border-radius: 2px; background: rgba(33, 63, 47, .2); }
+.promo__dots button.on { background: var(--forest, #213f2f); }
+
+/* Banner armado con texto + fotos de productos */
+.promo__slide--text { position: relative; display: grid; grid-template-columns: 1fr 1.7fr 1fr; align-items: center; aspect-ratio: 3.6 / 1; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 40%, #fffdf8 0%, #f7f2e6 55%, #ece4d0 100%); border: 1px solid #e6dfcc; }
+.promo__slide--text::before, .promo__slide--text::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22%; z-index: -1; }
+.promo__slide--text::before { left: 0; background: linear-gradient(100deg, #e9dcc6, rgba(233, 220, 198, 0)); }
+.promo__slide--text::after { right: 0; background: linear-gradient(260deg, #dfe6c4, rgba(223, 230, 196, 0)); }
+.promo__mid { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 1.5rem 0; }
+.promo__title { font-size: clamp(1.6rem, 2.7vw, 2.6rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; color: #14221a; }
+.promo__hl { display: inline-block; }
+.promo__hl span { display: inline-block; background: #14221a; color: #fff; font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; padding: 0.125rem 0.875rem 0.25rem; }
+.promo__sub { font-size: clamp(.95rem, 1.35vw, 1.3rem); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: #2c2a24; margin-top: 0.25rem; }
+.promo__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.375rem; }
+.promo__tags i { font-style: normal; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #213f2f; border: 1.5px solid #213f2f; border-radius: 62rem; padding: 0.3125rem 0.75rem; }
+.promo__cta { display: inline-flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; font-weight: 800; font-size: .95rem; color: #213f2f; border-bottom: 2px solid var(--pistachio); padding-bottom: 2px; transition: gap .2s; }
+.promo__slide--text:hover .promo__cta { gap: 0.625rem; }
+.promo__side { position: relative; height: 100%; }
+.promo__pic { position: absolute; display: grid; place-items: center; mix-blend-mode: multiply; }
+.promo__pic img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s ease; }
+.promo__side--l .promo__pic--0 { left: 4%; top: 10%; width: 62%; height: 62%; transform: rotate(-10deg); }
+.promo__side--l .promo__pic--1 { left: 40%; bottom: 4%; width: 54%; height: 54%; transform: rotate(6deg); }
+.promo__side--r .promo__pic--0 { right: 40%; top: 6%; width: 54%; height: 54%; transform: rotate(-6deg); }
+.promo__side--r .promo__pic--1 { right: 4%; bottom: 8%; width: 62%; height: 62%; transform: rotate(10deg); }
+.promo__slide--text:hover .promo__pic img { transform: scale(1.04); }
+@media (max-width: 900px) {
+  .promo__slide--text { grid-template-columns: .8fr 2fr .8fr; aspect-ratio: auto; min-height: 15rem; }
+}
+@media (max-width: 640px) {
+  .promo { margin-block: 0 2.5rem; }
+  .promo__slide--img img { aspect-ratio: auto; }
+  .promo__slide--text { grid-template-columns: 1fr; min-height: 0; }
+  .promo__side { display: none; }
+  .promo__mid { padding: 1.75rem 1rem; }
+  .promo__slide--text::before, .promo__slide--text::after { width: 35%; }
+}
