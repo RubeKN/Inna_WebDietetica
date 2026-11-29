@@ -712,3 +712,11 @@ html { font-size: 16px; }
 .calc__keys .k-zero { grid-column: 1 / 2; }
 .calc__copy { display: block; width: calc(100% - 1.25rem); margin: 0 0.625rem 0.625rem; padding: 0.5rem; border: 1px dashed var(--border); border-radius: 0.5rem; background: transparent; font: inherit; font-size: .8rem; font-weight: 700; color: var(--forest); cursor: pointer; }
 .calc__copy:hover { border-color: var(--forest); }
+
+/* Por kg: recuadro de precio compacto y centrado */
+.vrows:not(.vrows--unit) .vrow { grid-template-columns: minmax(0, 1fr) 7.5rem 2.5rem; }
+.vcalc { justify-content: center; padding: 0 0.5rem; }
+@media (max-width: 760px) {
+  .vrows:not(.vrows--unit) .vrow { grid-template-columns: minmax(0, 1fr) 6.5rem 2.5rem; }
+  .vcalc { align-items: center; }
+}
