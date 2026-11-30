@@ -1544,3 +1544,8 @@ html { font-size: 16px; }
 .info__social--wa:hover { background: #25d366; }
 .info__social--fb:hover { background: #1877f2; }
 body.on-contacto .wa-float { display: none; }
+
+/* Contacto: botones de redes más chicos */
+.info__ctas { gap: 0.625rem; }
+.info__ctas .info__social { width: 2.75rem; height: 2.75rem; box-shadow: 0 0.375rem 0.875rem rgba(0, 0, 0, .22); }
+.info__ctas .info__social svg { width: 1.2rem; height: 1.2rem; }
