@@ -919,6 +919,24 @@
   }
   const stockMsg = (r) => !r ? "" : r.back ? ` · stock +${r.units} u. devuelto` : ` · stock −${r.units} u.${r.empty.length ? ` · Sin stock: ${r.empty.join(", ")}` : ""}`;
 
+  /* ---------- Pago del pedido ---------- */
+  const PAY_METHODS = ["Transferencia", "Efectivo", "Otro"];
+  const payChip = (o) => o.paid ? `<span class="pay-chip pay-chip--ok">${icon("check", 14)} Pagado</span>` : `<span class="pay-chip">Pago pendiente</span>`;
+  function payCard(o) {
+    if (o.paid) return `<section class="card pay-card pay-card--ok" id="payCard">
+      <h3 class="card__title">${icon("cash", 18)} Pago</h3>
+      <div class="pay-done"><span class="pay-done__ico">${icon("check", 18)}</span><div><b>Pagado con ${esc(o.paid.method)}</b><small>${fmtDate(o.paid.at)}</small></div></div>
+      <button class="btn btn--ghost btn--sm" type="button" id="payUndo">Desmarcar pago</button>
+    </section>`;
+    const pre = o.pay === "Transferencia" ? "Transferencia" : o.pay === "Efectivo" ? "Efectivo" : "";
+    return `<section class="card pay-card" id="payCard">
+      <h3 class="card__title">${icon("cash", 18)} Pago <span class="pay-chip">Pendiente</span></h3>
+      <p class="muted small">¿Cómo pagó? Tenés que marcarlo antes de entregar el pedido.</p>
+      <div class="pay-opts">${PAY_METHODS.map((m) => `<label class="pay-opt"><input type="radio" name="payMethod" value="${m}" ${pre === m ? "checked" : ""}><span>${m}</span></label>`).join("")}</div>
+      <button class="btn btn--primary btn--block" type="button" id="payBtn">${icon("check", 18)} Pagado · ${money(o.total)}</button>
+    </section>`;
+  }
+
   async function setStatus(o, status, extra = {}) {
     const history = [...(o.history || firstHistory(o)), { status, at: new Date().toISOString(), ...extra }];
     const r = await applyStock(o, status);
@@ -968,7 +986,7 @@
         <div class="olist-head"><span>Pedido</span><span>Cliente</span><span>Entrega</span><span class="num">Total</span><span>Estado</span><span></span></div>
         ${list.map((o) => `<div class="oitem" data-id="${esc(o.id)}">
           <a class="oitem__id" href="#/pedidos/${esc(o.id)}"><b>${esc(o.id)}</b><small>${fmtDate(o.createdAt)}</small></a>
-          <div class="oitem__client"><b>${esc(o.customer?.name)}</b><small>${itemsCount(o)} producto${itemsCount(o) === 1 ? "" : "s"} · ${esc(o.pay || "")}</small></div>
+          <div class="oitem__client"><b>${esc(o.customer?.name)}</b><small>${itemsCount(o)} producto${itemsCount(o) === 1 ? "" : "s"} · ${o.paid ? `<span class="paid-txt">Pagado (${esc(o.paid.method)})</span>` : esc(o.pay || "")}</small></div>
           <span class="oitem__del">${o.delivery === "retiro" ? icon("store", 16) : icon("truck", 16)} ${o.delivery === "retiro" ? "Retiro" : "Envío"}</span>
           <b class="num">${money(o.total)}</b>
           <span>${chip(o.status)}</span>
@@ -987,6 +1005,7 @@
       if (b) {
         const o = orders.find((x) => x.id === b.dataset.next);
         const next = FLOW[FLOW.indexOf(o.status) + 1];
+        if (next === "entregado" && !o.paid) { toast(`Primero marcá el pedido ${o.id} como pagado`); location.hash = `#/pedidos/${o.id}`; return; }
         const r = await setStatus(o, next); toast(`${o.id}: ${STATUS[next].label}${stockMsg(r)}`); renderOrders(); return;
       }
       const row = e.target.closest(".oitem");
@@ -1012,7 +1031,7 @@
     view.innerHTML = `
       <a class="back" href="#/pedidos">${icon("back", 16)} Pedidos</a>
       <div class="ohead">
-        <div><h2>Pedido ${esc(o.id)} ${chip(o.status)}</h2><p class="muted">${fmtDate(o.createdAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}${o.demo ? " · pedido de demostración" : ""}</p></div>
+        <div><h2>Pedido ${esc(o.id)} ${chip(o.status)} ${o.status !== "cancelado" ? payChip(o) : ""}</h2><p class="muted">${fmtDate(o.createdAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}${o.demo ? " · pedido de demostración" : ""}</p></div>
         <div class="ohead__actions">
           <a class="btn btn--wa" href="${waMsg(o, store)}" target="_blank" rel="noopener">${waIcon(20)} WhatsApp al cliente</a>
           <button class="btn btn--ghost" type="button" id="printBtn">${icon("print", 18)} Imprimir</button>
@@ -1053,6 +1072,7 @@
         </section>
 
         <div class="odetail__side">
+          ${o.status !== "cancelado" ? payCard(o) : ""}
           <section class="card">
             <h3 class="card__title">${icon("user", 18)} Cliente</h3>
             <p class="kv"><span>Nombre</span><b>${esc(o.customer?.name)}</b></p>
@@ -1063,7 +1083,7 @@
             <h3 class="card__title">${o.delivery === "retiro" ? icon("store", 18) : icon("truck", 18)} ${deliveryLabel(o)}</h3>
             ${o.delivery === "envio" ? `<p class="kv"><span>Dirección</span><b>${esc(o.customer?.address || "Sin dirección cargada")}</b></p>${o.customer?.ref ? `<p class="kv"><span>Referencia</span><b>${esc(o.customer.ref)}</b></p>` : ""}`
               : `<p class="muted">El cliente pasa a retirar por el local.</p>`}
-            <p class="kv"><span>Pago</span><b>${esc(o.pay || "—")}</b></p>
+            <p class="kv"><span>El cliente eligió pagar con</span><b>${esc(o.pay || "—")}</b></p>
             ${o.notes ? `<p class="kv"><span>Notas del cliente</span><b>${esc(o.notes)}</b></p>` : ""}
           </section>
           <section class="card">
@@ -1089,10 +1109,28 @@
     });
     $$("[data-set]").forEach((b) => b.addEventListener("click", async () => {
       const s = b.dataset.set;
+      if (s === "entregado" && !o.paid) return askPay();
       if (s === "cancelado" && !confirm(`¿Cancelar el pedido ${o.id}?`)) return;
       const r = await setStatus(o, s); toast(`${o.id}: ${STATUS[s].label}${stockMsg(r)}`); renderOrder(o.id);
     }));
     let t; $("#note").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(async () => { await DB.updateOrder(o.id, { internalNote: e.target.value }); toast("Nota guardada"); }, 600); });
+    // Pago
+    function askPay() {
+      toast("Primero marcá el pedido como pagado");
+      const c = $("#payCard"); if (!c) return;
+      c.scrollIntoView({ behavior: "smooth", block: "center" });
+      c.classList.remove("is-flash"); void c.offsetWidth; c.classList.add("is-flash");
+    }
+    $("#payBtn")?.addEventListener("click", async () => {
+      const method = $("input[name=payMethod]:checked")?.value;
+      if (!method) return toast("Elegí cómo pagó");
+      await DB.updateOrder(o.id, { paid: { method, at: new Date().toISOString() } });
+      toast(`${o.id}: pagado con ${method}`); renderOrder(o.id);
+    });
+    $("#payUndo")?.addEventListener("click", async () => {
+      if (o.status === "entregado") return toast('Para desmarcar el pago, primero volvé el pedido a "Listo"');
+      await DB.updateOrder(o.id, { paid: null }); toast("Pago desmarcado"); renderOrder(o.id);
+    });
     $("#printBtn").addEventListener("click", () => window.print());
   }
 

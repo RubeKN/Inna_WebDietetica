@@ -789,6 +789,28 @@ html { font-size: 16px; }
   .chist > span:last-child { grid-column: 2; grid-row: 3; justify-self: end; }
 }
 
+/* ===== Pago del pedido ===== */
+.pay-chip { display: inline-flex; align-items: center; gap: 0.25rem; vertical-align: middle; font-family: inherit; font-size: .72rem; font-weight: 800; letter-spacing: .02em; padding: 0.1875rem 0.625rem; border-radius: 62rem; background: #fbf0dc; color: #8a5a12; }
+.pay-chip--ok { background: #e3f1e6; color: #2f6b3f; }
+.pay-chip svg { width: 0.875rem; height: 0.875rem; }
+.card__title .pay-chip { margin-left: auto; }
+.pay-card { border: 1px solid #f0d9ae; background: #fffcf5; }
+.pay-card--ok { border-color: #cfe6d4; background: #f7fcf8; }
+.pay-card p { margin: 0 0 0.75rem; }
+.pay-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.875rem; }
+.pay-opt { position: relative; cursor: pointer; }
+.pay-opt input { position: absolute; opacity: 0; }
+.pay-opt span { display: block; text-align: center; padding: 0.625rem 0.25rem; border: 1px solid var(--border); border-radius: 0.5rem; background: #fff; font-size: .86rem; font-weight: 700; color: var(--ink); transition: all .15s; }
+.pay-opt input:checked + span { border-color: var(--forest); background: var(--forest); color: #fff; }
+.pay-opt input:focus-visible + span { outline: 2px solid var(--forest); outline-offset: 2px; }
+.pay-done { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.875rem; }
+.pay-done__ico { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: #2f6b3f; color: #fff; flex: none; }
+.pay-done b { display: block; color: var(--ink); }
+.pay-done small { color: var(--muted); font-size: .8rem; }
+.pay-card.is-flash { animation: payFlash 1.2s ease 2; }
+@keyframes payFlash { 0%, 100% { box-shadow: var(--shadow); } 50% { box-shadow: 0 0 0 0.25rem rgba(200, 140, 30, .45); } }
+.paid-txt { color: #2f6b3f; font-weight: 700; }
+
 /* Tema Oui en el panel: negro de la marca y menta */
 :root { --forest: #1f1e1c; --forest-2: #34322e; --pistachio: #b9dccf; --pistachio-soft: #e9f4ef; --ink: #1f1e1c; --text: #2a2724; --bg: #f6f1e8; --border: #e7dfd2; --bar: #5fa48d; --bar-hi: #1f1e1c; }
 .side__brand img { width: auto; height: 2.25rem; }
