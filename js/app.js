@@ -1156,8 +1156,24 @@
         <li><span>Dirección</span><div>${esc(STORE.address)}</div></li>
         <li><span>Horarios</span><div>${esc(STORE.hours)}</div></li>
         <li><span>WhatsApp</span><div>Respondemos consultas y tomamos pedidos</div></li>
+        ${STORE.instagram ? `<li><span>Instagram</span><div><a class="info-link" href="${esc(STORE.instagram)}" target="_blank" rel="noopener">${esc(socialHandle(STORE.instagram, "Seguinos en Instagram"))}</a></div></li>` : ""}
+        ${STORE.facebook ? `<li><span>Facebook</span><div><a class="info-link" href="${esc(STORE.facebook)}" target="_blank" rel="noopener">${esc(socialHandle(STORE.facebook, "Seguinos en Facebook"))}</a></div></li>` : ""}
       </ul>
-      <a class="btn info__cta" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>`
+      <div class="info__ctas">
+        <a class="btn info__cta" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+        ${STORE.instagram ? `<a class="info__social info__social--ig" href="${esc(STORE.instagram)}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${SOCIAL_ICON.ig}</a>` : ""}
+        ${STORE.facebook ? `<a class="info__social info__social--fb" href="${esc(STORE.facebook)}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">${SOCIAL_ICON.fb}</a>` : ""}
+      </div>`
+  };
+
+  // "@usuario" a partir del link de la red (si el link no tiene usuario, un texto genérico)
+  function socialHandle(url, fallback) {
+    try { const seg = new URL(url).pathname.split("/").filter(Boolean)[0]; return seg ? "@" + seg.replace(/^@/, "") : fallback; }
+    catch { return fallback; }
+  }
+  const SOCIAL_ICON = {
+    ig: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    fb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3H13.5V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>'
   };
 
   function viewInfo(page) {
