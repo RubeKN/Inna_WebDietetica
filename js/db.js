@@ -32,7 +32,7 @@
   "use strict";
 
   const KEY = "sinter_demo_db";
-  const VERSION = 5;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes en la demo
+  const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -81,6 +81,10 @@
     return c ? { name: c[0], phone: c[1], address: c[2] } : null;
   };
 
+  // Medio con el que se marca pagado un pedido de demo según lo que eligió el cliente
+  const payMethod = (pay) => pay === "Transferencia" ? "Transferencia" : pay === "Efectivo" ? "Efectivo" : "Otro";
+  const demoPaid = (o) => o.status === "entregado" ? { method: payMethod(o.pay), at: o.createdAt } : null;
+
   /* ---------- Pedidos de demostración (fijos y repetibles) ---------- */
   function demoOrders(products) {
     let seed = 20261127;
@@ -119,7 +123,8 @@
           id: "S" + date.getTime().toString(36).toUpperCase().slice(-6),
           createdAt: date.toISOString(), status,
           customer: (() => { const c = pickCustomer(); return { name: c[0], phone: c[1], address: delivery === "envio" ? c[2] : "" }; })(),
-          delivery, pay, items, subtotal, discount, shipping, total: subtotal - discount + shipping, demo: true
+          delivery, pay, items, subtotal, discount, shipping, total: subtotal - discount + shipping, demo: true,
+          paid: status === "entregado" ? { method: payMethod(pay), at: date.toISOString() } : null
         });
       }
     }
@@ -164,6 +169,10 @@
         return { ...o, customer: { ...o.customer, name: c.name, phone: c.phone, address: o.delivery === "envio" ? (o.customer?.address || c.address) : "" } };
       });
       saved.version = 5;
+    }
+    if (saved.version === 5) {   // pagos: los pedidos de demo ya entregados quedan pagados
+      saved.orders = (saved.orders || []).map((o) => (o.demo && !o.paid ? { ...o, paid: demoPaid(o) } : o));
+      saved.version = 6;
     }
     return saved;   // lo guarda read() (si corresponde)
   }
