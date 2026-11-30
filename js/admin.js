@@ -1199,7 +1199,7 @@
         <section class="card">
           <h3 class="card__title">Descuento por transferencia</h3>
           <label class="pct__in pct__in--sm"><input type="number" id="transfer" min="0" max="50" step="1" value="${Math.round((store.transferDiscount || 0) * 100)}"><span>%</span></label>
-          <p class="hint">Se muestra en todas las tarjetas ("$X transferencia") y se descuenta al elegir transferencia al pagar.</p>
+          <p class="hint">El precio con este descuento se muestra en todos los productos de la tienda y se aplica solo cuando el cliente elige pagar con transferencia.</p>
         </section>
       </div>
       <section class="card">

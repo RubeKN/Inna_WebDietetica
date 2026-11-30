@@ -810,3 +810,7 @@ html { font-size: 16px; }
 .pay-card.is-flash { animation: payFlash 1.2s ease 2; }
 @keyframes payFlash { 0%, 100% { box-shadow: var(--shadow); } 50% { box-shadow: 0 0 0 0.25rem rgba(200, 140, 30, .45); } }
 .paid-txt { color: #2f6b3f; font-weight: 700; }
+
+/* Ofertas: descuento por transferencia con más aire */
+.pct__in--sm { margin: 0.25rem 0 0.875rem; }
+.pct__in--sm + .hint { margin-top: 0; line-height: 1.5; }
