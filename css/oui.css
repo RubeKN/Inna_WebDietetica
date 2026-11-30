@@ -1,0 +1,113 @@
+/* =========================================================================
+   Tema "Oui · Sano almacén"
+   Misma estructura que la tienda base; cambia la estética:
+   - Negro de la marca (cartel y logo), crema de la fachada y menta de la bici
+   - Títulos con serif (como sus posteos) y detalles en letra manuscrita
+   - El alcaucil del logo como ilustración
+   ========================================================================= */
+:root {
+  --catbar-line: rgba(31, 30, 28, .16);
+  --ink: #1f1e1c;
+  --green: #2f6b5a;          /* menta oscura: links y detalles */
+  --green-dark: #1f1e1c;
+  --green-deep: #1f1e1c;
+  --green-soft: #e9f4ef;
+  --cream: #f6f1e8;
+  --paper: #fffdf9;
+  --text: #2a2724;
+  --muted: #77716a;
+  --border: #e7dfd2;
+  --peach: #efd6c8;          /* pared rosada de la fachada */
+  --mint: #b9dccf;
+  --serif: "Fraunces", Georgia, serif;
+  --script: "Caveat", "Segoe Script", cursive;
+}
+html { background: var(--cream); }
+body { background: var(--cream); }
+
+/* Títulos con serif */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.015em; }
+.prow__head h2, .reviews h2 { font-weight: 600; }
+
+/* Bajadas en letra manuscrita ("Te esperamos") */
+.eyebrow, .info__eyebrow { font-family: var(--script); font-size: 1.45rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--green); line-height: 1; margin-bottom: 0.25rem; }
+.eyebrow--red { color: #c0503a; }
+
+/* Encabezado: logo de Oui en lugar del texto */
+.logo__img--oui { width: auto; height: 2.75rem; }
+.header .logo__name, .header .logo__tag { display: none; }
+.footer .logo__img--oui { width: auto; height: 3.25rem; }
+.footer .logo--footer .logo__name { display: none; }
+@media (max-width: 640px) { .logo__img--oui { height: 2.25rem; } }
+
+/* Marquesina y barra de categorías */
+.marquee { background: var(--ink); color: #f3eee6; }
+.marquee b { color: var(--mint); }
+
+/* Botones de las tarjetas */
+.pcard__add, .card .btn--gold { letter-spacing: .06em; }
+
+/* Novedades: banner negro con el alcaucil de fondo */
+.carousel--bold { background: #1c1b19; }
+.carousel--bold .slide, .carousel--bold .slide--alt { background: #1c1b19; }
+.carousel--bold .slide { position: relative; overflow: hidden; }
+.carousel--bold .slide::after { content: ""; position: absolute; right: -4%; bottom: -18%; width: min(34rem, 42vw); aspect-ratio: 1; background: url("../img/oui/alcaucil-white.png") center / contain no-repeat; opacity: .05; pointer-events: none; }
+.nv__title { font-family: var(--serif); font-weight: 600; text-transform: none; letter-spacing: -.02em; line-height: .95; }
+.nv__brand { font-family: var(--script); font-size: 1.6rem; letter-spacing: 0; font-weight: 700; text-transform: none; }
+.nv__brand img { display: none; }
+.nv__brand span { letter-spacing: 0; color: var(--mint); }
+.nv__btn { border-radius: 62rem; }
+.nv__tag { background: var(--mint); }
+
+/* Beneficios */
+.benefit span { color: var(--green); }
+
+/* Banner promocional: tonos de la fachada */
+.promo__slide--text { background: radial-gradient(ellipse at 50% 40%, #fffdf8 0%, #f8f1e7 55%, #efe5d6 100%); border-color: var(--border); }
+.promo__slide--text::before { background: linear-gradient(100deg, var(--peach), rgba(239, 214, 200, 0)); }
+.promo__slide--text::after { background: linear-gradient(260deg, #d6ece3, rgba(214, 236, 227, 0)); }
+.promo__title { font-family: var(--serif); font-weight: 600; }
+.promo__hl span { background: var(--ink); font-family: var(--serif); font-weight: 600; font-style: italic; }
+.promo__tags i { border-color: var(--ink); color: var(--ink); }
+.promo__cta { color: var(--ink); border-color: var(--mint); }
+
+/* Reseñas sobre el rosado de la pared */
+.reviews { --rv-bg: #f3e3da !important; }
+
+/* =========================================================================
+   "Visitanos en el almacén" (foto del local)
+   ========================================================================= */
+.visit { display: grid; grid-template-columns: 1.25fr 1fr; align-items: stretch; margin: 1rem clamp(1rem, 4vw, 4rem) 4rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.5rem; overflow: hidden; }
+.visit__photo { min-height: 22rem; }
+.visit__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.visit__card { position: relative; padding: clamp(1.75rem, 3.5vw, 3.25rem); display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; }
+.visit__art { position: absolute; right: 1.5rem; top: 1.25rem; width: 4.5rem; opacity: .9; }
+.visit__script { font-family: var(--script); font-size: 1.8rem; font-weight: 700; color: var(--green); line-height: 1; }
+.visit h2 { margin: 0; font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1.05; color: var(--ink); max-width: 14ch; }
+.visit p { margin: 0; color: var(--muted); line-height: 1.55; max-width: 34rem; }
+.visit__data { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.625rem; }
+.visit__data li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding-top: 0.625rem; border-top: 1px solid var(--border); font-size: .95rem; }
+.visit__data b { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--green); padding-top: 0.1875rem; }
+.visit__ctas { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.visit__btn { background: var(--ink); color: #fff; border-radius: 62rem; padding: 0.875rem 1.75rem; font-weight: 700; }
+.visit__btn:hover { background: #000; }
+.visit__link { font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--mint); padding-bottom: 2px; }
+@media (max-width: 860px) {
+  .visit { grid-template-columns: 1fr; margin: 0.5rem 1rem 2.75rem; }
+  .visit__photo { min-height: 14rem; aspect-ratio: 16 / 9; }
+  .visit__art { width: 3.25rem; top: 1rem; right: 1rem; }
+}
+
+/* Nosotros: foto del frente */
+.oui-photo { margin: 0 0 1.5rem; border-radius: 0.5rem; overflow: hidden; max-width: 30rem; }
+.oui-photo img { display: block; width: 100%; height: auto; }
+
+/* Páginas informativas y pie: negro de la marca */
+.footer__brand img { width: 1.375rem; height: 1.375rem; object-fit: contain; }
+
+/* Ajustes */
+.reviews__title { font-family: var(--serif); font-weight: 600; }
+.reviews__title::before { content: "Te contamos"; display: block; font-family: var(--script); font-size: 1.5rem; font-weight: 700; color: var(--green); letter-spacing: 0; margin-bottom: 0.125rem; }
+.rv__title { font-family: var(--serif); font-weight: 600; }
+.oui-photo { max-width: 24rem; aspect-ratio: 4 / 3; }
+.oui-photo img { height: 100%; object-fit: cover; object-position: center 30%; }

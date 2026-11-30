@@ -86,7 +86,7 @@
   async function paintBrand() {
     const st = await DB.getStore(); const brand = $(".side__brand");
     $("span", brand).textContent = st.shortName || "SINTER";
-    $("img", brand).src = st.logo || "img/logo-96.png";
+    $("img", brand).src = st.logo || "img/oui/wordmark-white.png";
   }
 
   async function start() {
