@@ -1511,3 +1511,7 @@ html { font-size: 16px; }
 .footer .social--wa:hover { background: #25d366; border-color: #25d366; }
 .footer .social--ig:hover { background: linear-gradient(45deg, #f9a43a, #e1306c 55%, #833ab4); border-color: transparent; }
 .footer .social--fb:hover { background: #1877f2; border-color: #1877f2; }
+/* Redes: el borde pasa a ser una sombra interna, así el color del hover llena el círculo sin bordes raros */
+.footer .social { border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); overflow: hidden; background-clip: padding-box; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.footer .social--wa:hover, .footer .social--fb:hover, .footer .social--ig:hover { box-shadow: none; }
+.footer .social--ig:hover { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
