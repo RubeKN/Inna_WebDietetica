@@ -242,6 +242,23 @@
     n.textContent = "Hay otra pestaña de la tienda o del panel con una versión anterior. Recargala o cerrala.";
     document.body?.appendChild(n); setTimeout(() => n.remove(), 12000);
   }
+  // Productos nuevos del catálogo base: se suman a los datos ya guardados una sola vez
+  // (si después se borran desde el panel, no vuelven a aparecer)
+  const NEW_PRODUCTS = [39];
+  function addNewProducts(db) {
+    db.addedProducts = db.addedProducts || [];
+    let changed = false;
+    NEW_PRODUCTS.forEach((id) => {
+      if (db.addedProducts.includes(id)) return;
+      db.addedProducts.push(id); changed = true;
+      const p = (window.PRODUCTS || []).find((x) => x.id === id);
+      if (p && !db.products.some((x) => x.id === id)) {
+        db.products.push(clone(p));
+        if (p.isNew && db.store) db.store.heroOrder = [...(db.store.heroOrder || []), id];
+      }
+    });
+    return changed;
+  }
   function read() {
     if (memory) return memory;
     const raw = ls.get(KEY);
@@ -257,6 +274,7 @@
     } else {
       memory = seed(); ls.set(KEY, memory);
     }
+    if (memory && addNewProducts(memory) && !passive) ls.set(KEY, memory);
     return memory;
   }
   function write(db) { memory = db; ls.set(KEY, db); return db; }
