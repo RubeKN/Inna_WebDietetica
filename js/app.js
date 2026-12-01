@@ -776,6 +776,29 @@
     if (!reduceMotion) promoTimer = setInterval(() => { if (!document.querySelector(".promo")) return clearInterval(promoTimer); go(cur + 1); }, 6500);
   }
 
+  // Dietética Vital: el local (foto, dirección, horarios y cómo llegar)
+  function visitHTML() {
+    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((STORE.name || "") + " " + (STORE.address || ""))}`;
+    return `<section class="visit">
+      <div class="visit__photo"><img src="img/vital/frente.webp" alt="Frente del local de ${esc(STORE.name)}" loading="lazy"></div>
+      <div class="visit__card">
+        <img class="visit__art" src="img/vital/hojas.png" alt="" aria-hidden="true">
+        <span class="visit__kicker">Visitanos</span>
+        <h2>Te esperamos en el local</h2>
+        <p>Encontrá legumbres y semillas a granel, productos sin TACC y sin azúcar, y suplementos. Te asesoramos en lo que necesites.</p>
+        <ul class="visit__data">
+          <li><b>Dirección</b><span>${esc(STORE.address)}</span></li>
+          <li><b>Horarios</b><span>${esc(STORE.hours)}</span></li>
+        </ul>
+        <div class="visit__ctas">
+          <a class="btn visit__btn" href="${maps}" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="visit__link" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+        </div>
+      </div>
+      <div class="visit__photo visit__photo--sm"><img src="img/vital/gondola.webp" alt="Góndola con productos a granel" loading="lazy"></div>
+    </section>`;
+  }
+
   function viewHome() {
     renderCatbar(null);
     const off = offers();
@@ -808,6 +831,8 @@
             <div class="countdown__nums" id="countdown"></div>
           </div>`,
       link: `<a class="prow__link" href="#/ofertas">Ver todas →</a>`, list: off })}
+
+    ${visitHTML()}
 
     <div class="container">
       ${reviewsHTML()}
@@ -1116,8 +1141,9 @@
   const INFO = {
     nosotros: () => `<span class="info__eyebrow">Quiénes somos</span>
       <h1>Nosotros</h1>
-      <p class="info__lead">Somos una dietética de barrio que se volvió online.</p><!--body-->
-      <p>Seleccionamos frutos secos, semillas, legumbres y productos de almacén natural de productores que conocemos, y los fraccionamos en el día para que lleguen frescos a tu casa.</p>
+      <p class="info__lead">Tu dietética en Tandil: productos saludables, sin TACC, sin azúcar y a granel.</p><!--body-->
+      <figure class="vital-photo"><img src="img/vital/estantes.webp" alt="Estanterías de Dietética Vital con legumbres y semillas" loading="lazy"></figure>
+      <p>Tenemos legumbres, semillas, frutos secos y cereales a granel, además de suplementos dietarios y deportivos y productos para celíacos. Fraccionamos en el local para que te lleves la cantidad justa, siempre fresca.</p>
       <ul class="info-cards">
         <li><b>Naturales</b><span>Productos simples, sin vueltas.</span></li>
         <li><b>Frescos</b><span>Fraccionamos en el día.</span></li>

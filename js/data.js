@@ -2,9 +2,9 @@
 // Precios en pesos argentinos. `image` (opcional): foto del producto en img/productos/; si no hay, se muestra el ícono. `variants` define presentaciones con multiplicador de precio.
 
 window.STORE = {
-  name: "Sinter Natural",
+  name: "Dietética Vital",
   whatsapp: "5491100000000", // número de ejemplo, reemplazar
-  city: "tu ciudad",
+  city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,
   transferDiscount: 0.05, // 5% off pagando por transferencia

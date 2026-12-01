@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel · Sinter Natural</title>
+  <title>Panel · Dietética Vital</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="img/favicon.png">
-  <meta name="theme-color" content="#213f2f">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/vital/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="img/vital/favicon-64.png">
+  <meta name="theme-color" content="#2b2a27">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=transf">
+  <link rel="stylesheet" href="css/admin.css?v=vital">
 </head>
 <body>
   <!-- Ingreso -->
   <section class="login" id="login" hidden>
     <form class="login__card" id="loginForm" novalidate>
-      <div class="login__brand"><img src="img/logo-96.png" width="40" height="40" alt=""> <span>SINTER</span></div>
+      <div class="login__brand"><img src="img/vital/logo.png" width="140" height="71" alt="Dietética Vital"></div>
       <h1>Panel de administración</h1>
       <p class="login__sub">Gestioná productos, precios, pedidos y tu tienda desde un solo lugar.</p>
       <label class="field">Email<input type="email" name="email" autocomplete="username" required></label>
@@ -34,7 +35,7 @@
   <!-- Panel -->
   <div class="shell" id="shell" hidden>
     <aside class="side" id="side">
-      <a class="side__brand" href="#/inicio"><img src="img/logo-96.png" width="30" height="30" alt=""> <span>SINTER</span><small>Panel</small></a>
+      <a class="side__brand" href="#/inicio"><img src="img/vital/logo-white.png" width="96" height="49" alt="Dietética Vital"><span hidden>VITAL</span><small>Panel</small></a>
       <nav class="side__nav" id="sideNav"></nav>
       <div class="side__foot">
         <a class="side__link" href="./" target="_blank" rel="noopener"><span class="ico" data-ico="store"></span>Ver tienda</a>
@@ -63,9 +64,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=calc22"></script>
-  <script src="js/db.js?v=pago"></script>
-  <script src="js/admin.js?v=transf"></script>
+  <script src="js/data.js?v=vital"></script>
+  <script src="js/db.js?v=vital2"></script>
+  <script src="js/admin.js?v=vital"></script>
   <script src="js/calc.js?v=calc22"></script>
   <script src="js/scale.js?v=calc22"></script>
 </body>
