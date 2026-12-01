@@ -814,3 +814,9 @@ html { font-size: 16px; }
 /* Ofertas: descuento por transferencia con más aire */
 .pct__in--sm { margin: 0.25rem 0 0.875rem; }
 .pct__in--sm + .hint { margin-top: 0; line-height: 1.5; }
+
+/* Tema Dietética Raíces en el panel: verde bosque */
+:root { --forest: #24552a; --forest-2: #2e6b33; --pistachio: #cfe8c4; --pistachio-soft: #eaf3e6; --ink: #1f2a1f; --text: #253024; --bg: #f4f7f1; --border: #dfe7da; --bar: #4f9a4b; --bar-hi: #1f4d24; }
+.side__brand img { width: auto; height: 2.5rem; }
+.login__brand img { width: auto; height: 4.5rem; }
+.login { background: radial-gradient(circle at 20% 12%, #3f8a3c 0%, #24552a 40%, #163a1a 75%); }

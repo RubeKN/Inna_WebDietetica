@@ -31,25 +31,25 @@
 (() => {
   "use strict";
 
-  const KEY = "sinter_demo_db";
+  const KEY = "raices_demo_db";   // datos propios de la demo de Dietética Raíces (no se mezclan con otras demos)
   const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
-  const DEMO_USER = { email: "demo@sinter.com", pass: "demo1234", name: "Administrador" };
+  const DEMO_USER = { email: "demo@dieteticaraices.com", pass: "demo1234", name: "Administrador" };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
-    name: "Sinter Natural", shortName: "SINTER", tagline: "Dietética natural",
-    logo: "", colorBrand: "#c9d58b", colorDark: "#213f2f",
-    address: "Av. Ejemplo 1234", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
-    instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/",   // links de ejemplo para la demo
+    name: "Dietética Raíces", shortName: "RAÍCES", tagline: "Comer bien para vivir mejor",
+    logo: "", colorBrand: "#cfe3c8", colorDark: "#2e6b33",
+    address: "Alem 575, Tandil", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
+    instagram: "https://www.instagram.com/dieteticaraicestandil/", facebook: "https://www.facebook.com/",   // Facebook: revisar el link real
     showCountdown: true, heroOrder: [],
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
-    banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Frutos secos", highlight: "seleccionados y frescos",
-      subtitle: "Fraccionados en el día, sin conservantes", tags: "Sin TACC, Veganos, Fuente de proteínas", image: "", imageMobile: "" }],
+    banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Comer bien", highlight: "para vivir mejor",
+      subtitle: "Frutos secos, legumbres y especias a granel", tags: "Vegetarianos, Celíacos, Veganos", image: "", imageMobile: "" }],
     autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });

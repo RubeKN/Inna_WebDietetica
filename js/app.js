@@ -776,6 +776,29 @@
     if (!reduceMotion) promoTimer = setInterval(() => { if (!document.querySelector(".promo")) return clearInterval(promoTimer); go(cur + 1); }, 6500);
   }
 
+  // Dietética Raíces: el local (foto, dirección, horarios y cómo llegar)
+  function visitHTML() {
+    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((STORE.name || "") + " " + (STORE.address || ""))}`;
+    return `<section class="visit">
+      <div class="visit__photo"><img src="img/raices/frente.webp" alt="Frente del local de ${esc(STORE.name)}" loading="lazy"></div>
+      <div class="visit__card">
+        <img class="visit__art" src="img/raices/arbol.png" alt="" aria-hidden="true">
+        <span class="visit__kicker">Visitanos en Alem 575</span>
+        <h2>Comer bien para vivir mejor</h2>
+        <p>Pasá por el local: productos naturales a granel, fiambrería, repostería y opciones para cada dieta. Te asesoramos en lo que necesites.</p>
+        <ul class="visit__data">
+          <li><b>Dirección</b><span>${esc(STORE.address)}</span></li>
+          <li><b>Horarios</b><span>${esc(STORE.hours)}</span></li>
+        </ul>
+        <div class="visit__ctas">
+          <a class="btn visit__btn" href="${maps}" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="visit__link" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+        </div>
+      </div>
+      <div class="visit__photo visit__photo--sm"><img src="img/raices/entrada.webp" alt="Entrada del local" loading="lazy"></div>
+    </section>`;
+  }
+
   function viewHome() {
     renderCatbar(null);
     const off = offers();
@@ -808,6 +831,8 @@
             <div class="countdown__nums" id="countdown"></div>
           </div>`,
       link: `<a class="prow__link" href="#/ofertas">Ver todas →</a>`, list: off })}
+
+    ${visitHTML()}
 
     <div class="container">
       ${reviewsHTML()}
@@ -1116,8 +1141,9 @@
   const INFO = {
     nosotros: () => `<span class="info__eyebrow">Quiénes somos</span>
       <h1>Nosotros</h1>
-      <p class="info__lead">Somos una dietética de barrio que se volvió online.</p><!--body-->
-      <p>Seleccionamos frutos secos, semillas, legumbres y productos de almacén natural de productores que conocemos, y los fraccionamos en el día para que lleguen frescos a tu casa.</p>
+      <p class="info__lead">Comer bien para vivir mejor. Tu dietética en Tandil, con productos naturales, a granel y para cada dieta.</p><!--body-->
+      <figure class="raices-photo"><img src="img/raices/interior.webp" alt="Interior de Dietética Raíces" loading="lazy"></figure>
+      <p>Harinas, semillas, especias, frutos secos y legumbres a granel, productos orgánicos, kéfir y kombucha, fiambrería y repostería saludable. Hay opciones para vegetarianos, veganos y celíacos, y hacemos envíos a domicilio.</p>
       <ul class="info-cards">
         <li><b>Naturales</b><span>Productos simples, sin vueltas.</span></li>
         <li><b>Frescos</b><span>Fraccionamos en el día.</span></li>
