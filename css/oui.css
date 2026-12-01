@@ -111,3 +111,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.015e
 .rv__title { font-family: var(--serif); font-weight: 600; }
 .oui-photo { max-width: 24rem; aspect-ratio: 4 / 3; }
 .oui-photo img { height: 100%; object-fit: cover; object-position: center 30%; }
+
+/* Encabezado: logo más grande */
+@media (min-width: 761px) { .header .logo__img--oui { width: auto; height: 3.5rem; } }
