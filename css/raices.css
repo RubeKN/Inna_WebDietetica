@@ -113,3 +113,6 @@ h1, h2, h3 { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spa
 .reviews__title, .rv__title { font-family: "Cinzel", Georgia, serif; font-weight: 700; }
 .logo__img--raices { height: 3.5rem; }
 @media (max-width: 640px) { .logo__img--raices { height: 2.5rem; } }
+
+/* Encabezado: logo más grande */
+@media (min-width: 761px) { .header .logo__img--raices { width: auto; height: 4.25rem; } }
