@@ -244,7 +244,7 @@
   }
   // Productos nuevos del catálogo base: se suman a los datos ya guardados una sola vez
   // (si después se borran desde el panel, no vuelven a aparecer)
-  const NEW_PRODUCTS = [39];
+  const NEW_PRODUCTS = [39, 40];
   function addNewProducts(db) {
     db.addedProducts = db.addedProducts || [];
     let changed = false;
