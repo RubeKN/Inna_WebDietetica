@@ -130,7 +130,9 @@ window.PRODUCTS = [
   { id: 34, image: "img/productos/budin-limon.webp", name: "Budín de Limón Sin TACC", cat: "sin-tacc", price: 3400, oldPrice: 3900, tags: ["sin-tacc"], variants: [{ label: "Unidad 300 g", mult: 1 }], stock: 15,
     desc: "Budín húmedo de limón con glaseado, elaborado en planta libre de gluten." },
   { id: 39, image: "img/productos/granola-pasta-mani.webp", isNew: true, featured: true, name: "Granola Horneada Premium con Pasta de Maní", cat: "mixes", price: 4800, tags: [], bulk: false, variants: [{ label: "500 g", mult: 1, price: 4800 }, { label: "1 kg", mult: 2, price: 8900 }], stock: 30,
-    desc: "Granola premium horneada con avena, pasta de maní, maní, almendras, nueces y castañas de cajú. Libre de sellos. Ideal para el desayuno con yogur o leche." }
+    desc: "Granola premium horneada con avena, pasta de maní, maní, almendras, nueces y castañas de cajú. Libre de sellos. Ideal para el desayuno con yogur o leche." },
+  { id: 40, image: "img/productos/granola-chocolate.webp", isNew: true, featured: true, name: "Granola Horneada Premium con Chocolate", cat: "mixes", price: 4900, tags: [], bulk: false, variants: [{ label: "500 g", mult: 1, price: 4900 }, { label: "1 kg", mult: 2, price: 9100 }], stock: 30,
+    desc: "Granola premium horneada con avena, maní, copos de maíz sabor chocolate, chips de maíz y cacao amargo. Libre de sellos. Ideal para el desayuno o la merienda." }
 ];
 
 // Productos que se venden sueltos (por gramos) en la demo: frutos secos, semillas, mixes,
