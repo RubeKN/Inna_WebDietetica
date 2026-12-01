@@ -126,3 +126,6 @@ h1, h2, h3 { font-family: "Montserrat", "Manrope", system-ui, sans-serif; font-w
 .visit__photo img { position: absolute; inset: 0; }
 .visit__data li { grid-template-columns: 5.5rem 1fr; }
 @media (max-width: 760px) { .visit__photo { position: relative; min-height: 0; aspect-ratio: 4 / 3; } }
+
+/* Encabezado: logo más grande */
+@media (min-width: 761px) { .header .logo__img--vital { width: auto; height: 4rem; } }
