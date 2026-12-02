@@ -815,6 +815,13 @@ html { font-size: 16px; }
 .pct__in--sm { margin: 0.25rem 0 0.875rem; }
 .pct__in--sm + .hint { margin-top: 0; line-height: 1.5; }
 
+/* Etiquetas */
+.tags-list li { grid-template-columns: 2.5rem minmax(0, 1fr) 6.875rem auto; }
+.tag-dot { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 0.5rem; background: var(--pistachio-soft); color: var(--forest); }
+.tag-new { display: flex; gap: 0.5rem; margin-top: 0.875rem; }
+.tag-new .input { flex: 1; min-width: 0; }
+.editor .card .muted.small a { color: var(--forest); font-weight: 700; }
+@media (max-width: 760px) { .tags-list li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; } }
 /* Tema Oui en el panel: negro de la marca y menta */
 :root { --forest: #1f1e1c; --forest-2: #34322e; --pistachio: #b9dccf; --pistachio-soft: #e9f4ef; --ink: #1f1e1c; --text: #2a2724; --bg: #f6f1e8; --border: #e7dfd2; --bar: #5fa48d; --bar-hi: #1f1e1c; }
 .side__brand img { width: auto; height: 2.25rem; }
