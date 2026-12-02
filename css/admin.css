@@ -815,6 +815,13 @@ html { font-size: 16px; }
 .pct__in--sm { margin: 0.25rem 0 0.875rem; }
 .pct__in--sm + .hint { margin-top: 0; line-height: 1.5; }
 
+/* Etiquetas */
+.tags-list li { grid-template-columns: 2.5rem minmax(0, 1fr) 6.875rem auto; }
+.tag-dot { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 0.5rem; background: var(--pistachio-soft); color: var(--forest); }
+.tag-new { display: flex; gap: 0.5rem; margin-top: 0.875rem; }
+.tag-new .input { flex: 1; min-width: 0; }
+.editor .card .muted.small a { color: var(--forest); font-weight: 700; }
+@media (max-width: 760px) { .tags-list li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; } }
 /* Tema Dietética Raíces en el panel: verde bosque */
 :root { --forest: #24552a; --forest-2: #2e6b33; --pistachio: #cfe8c4; --pistachio-soft: #eaf3e6; --ink: #1f2a1f; --text: #253024; --bg: #f4f7f1; --border: #dfe7da; --bar: #4f9a4b; --bar-hi: #1f4d24; }
 .side__brand img { width: auto; height: 2.5rem; }
