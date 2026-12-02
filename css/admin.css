@@ -815,6 +815,13 @@ html { font-size: 16px; }
 .pct__in--sm { margin: 0.25rem 0 0.875rem; }
 .pct__in--sm + .hint { margin-top: 0; line-height: 1.5; }
 
+/* Etiquetas */
+.tags-list li { grid-template-columns: 2.5rem minmax(0, 1fr) 6.875rem auto; }
+.tag-dot { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 0.5rem; background: var(--pistachio-soft); color: var(--forest); }
+.tag-new { display: flex; gap: 0.5rem; margin-top: 0.875rem; }
+.tag-new .input { flex: 1; min-width: 0; }
+.editor .card .muted.small a { color: var(--forest); font-weight: 700; }
+@media (max-width: 760px) { .tags-list li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; } }
 /* Tema Dietética Vital en el panel: negro, verde hoja y salvia */
 :root { --forest: #2b2a27; --forest-2: #3d3b37; --pistachio: #9bd97c; --pistachio-soft: #eef5e7; --ink: #2b2a27; --text: #2d2c29; --bg: #f5f6f0; --border: #e5e6dc; --bar: #6cbe46; --bar-hi: #2b2a27; }
 .side__brand img { width: auto; height: 2.5rem; }

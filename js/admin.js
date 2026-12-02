@@ -46,6 +46,7 @@
     { id: "pedidos", label: "Pedidos", ico: "bag", ready: true, desc: "Todos los pedidos de la tienda con su estado (nuevo, preparando, listo, entregado), detalle para armar y contacto por WhatsApp." },
     { id: "clientes", label: "Clientes", ico: "users", ready: true, desc: "Todos los que te compraron: cuántas veces, cuánto gastaron, qué les gusta y su última compra." },
     { id: "categorias", label: "Categorías", ico: "grid", ready: true, desc: "Creá, renombrá y ordená las categorías de la tienda." },
+    { id: "etiquetas", label: "Etiquetas", ico: "tag", ready: true, desc: "Creá etiquetas (Sin TACC, Vegano, Orgánico…) para marcar productos y filtrar en la tienda." },
     { id: "portada", label: "Portada", ico: "image", ready: true, desc: "Elegí qué productos aparecen en el carrusel de novedades y en qué orden." },
     { id: "resenas", label: "Reseñas", ico: "star", ready: true, desc: "Cargá, ocultá y ordená los comentarios de clientes que se muestran en el inicio." },
     { id: "config", label: "Configuración", ico: "gear", ready: true, desc: "Nombre, logo, colores, WhatsApp, dirección, horarios y costos de envío de la tienda." }
@@ -129,6 +130,7 @@
     else if (sec.id === "portada") renderHero();
     else if (sec.id === "clientes") parts[1] ? renderClient(decodeURIComponent(parts[1])) : renderClients();
     else if (sec.id === "categorias") renderCategories();
+    else if (sec.id === "etiquetas") renderTags();
     else if (sec.id === "resenas") renderReviews();
     else if (sec.id === "config") renderConfig();
     else renderSoon(sec);
@@ -319,11 +321,11 @@
   /* =======================================================================
      Productos: lista
      ======================================================================= */
-  const pState = { q: "", cat: "", filter: "todos" };
+  const pState = { q: "", cat: "", tag: "", filter: "todos" };
   const FILTERS = [["todos", "Todos"], ["sinstock", "Sin stock"], ["poco", "Poco stock"], ["oferta", "En oferta"], ["pausados", "Pausados"]];
 
   async function renderProducts() {
-    const [products, cats] = await Promise.all([DB.getProducts(), DB.getCategories()]);
+    const [products, cats, tagsObj] = await Promise.all([DB.getProducts(), DB.getCategories(), DB.getTags()]);
     const catName = (id) => cats.find((c) => c.id === id)?.name || "Sin categoría";
     const visible = products.filter((p) => !p.paused).length;
     view.innerHTML = `
@@ -334,6 +336,7 @@
       <div class="filters">
         <label class="searchbox">${icon("search", 18)}<input id="pq" type="text" placeholder="Buscar por nombre…" value="${esc(pState.q)}" autocomplete="off"></label>
         <select id="pcat" class="select"><option value="">Todas las categorías</option>${cats.map((c) => `<option value="${c.id}" ${pState.cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+        <select id="ptag" class="select"><option value="">Todas las etiquetas</option>${Object.entries(tagsObj).map(([k, l]) => `<option value="${esc(k)}" ${pState.tag === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
         <div class="segs" id="pfilter">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" class="${pState.filter === k ? "on" : ""}">${l}</button>`).join("")}</div>
       </div>
       <div class="card card--flush">
@@ -346,6 +349,7 @@
       const list = products.filter((p) =>
         (!q || p.name.toLowerCase().includes(q)) &&
         (!pState.cat || p.cat === pState.cat) &&
+        (!pState.tag || (p.tags || []).includes(pState.tag)) &&
         (pState.filter === "todos" ||
           (pState.filter === "sinstock" && p.stock <= 0) ||
           (pState.filter === "poco" && p.stock > 0 && p.stock < 20) ||
@@ -379,6 +383,7 @@
 
     $("#pq").addEventListener("input", (e) => { pState.q = e.target.value; draw(); });
     $("#pcat").addEventListener("change", (e) => { pState.cat = e.target.value; draw(); });
+    $("#ptag").addEventListener("change", (e) => { pState.tag = e.target.value; draw(); });
     $("#pfilter").addEventListener("click", (e) => {
       const b = e.target.closest("[data-f]"); if (!b) return;
       pState.filter = b.dataset.f; $$("#pfilter button").forEach((x) => x.classList.toggle("on", x === b)); draw();
@@ -504,7 +509,9 @@
 
           <section class="card">
             <h3 class="card__title">Etiquetas</h3>
-            <div class="chips">${Object.entries(TAGS).map(([k, l]) => `<label class="chipbox"><input type="checkbox" name="tag" value="${k}" ${d.tags?.includes(k) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
+            <div class="chips" id="tagChips">${Object.entries(TAGS).map(([k, l]) => `<label class="chipbox"><input type="checkbox" name="tag" value="${k}" ${d.tags?.includes(k) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
+            <div class="tag-new"><input class="input" id="newTag" placeholder="Nueva etiqueta (ej: Sin lactosa)" autocomplete="off"><button type="button" class="btn btn--ghost btn--sm" id="newTagBtn">${icon("plus", 16)} Crear</button></div>
+            <p class="muted small">Las etiquetas se administran en <a href="#/etiquetas">Etiquetas</a>.</p>
           </section>
         </div>
 
@@ -700,6 +707,21 @@
         drawMovs(); toast(`Stock repuesto: +${n} u. (ahora ${p.stock})`);
       });
     }
+
+    // Crear una etiqueta sin salir del producto (queda marcada)
+    const addTag = async () => {
+      const name = $("#newTag").value.trim(); if (!name) return $("#newTag").focus();
+      const tags = await DB.getTags();
+      const found = Object.entries(tags).find(([, l]) => l.toLowerCase() === name.toLowerCase());
+      let key = found?.[0];
+      if (!key) { key = slug(name); while (tags[key]) key += "-2"; tags[key] = name; await DB.saveTags(tags); TAGS[key] = name; }
+      let cb = $(`#tagChips input[value="${key}"]`);
+      if (!cb) { $("#tagChips").insertAdjacentHTML("beforeend", `<label class="chipbox"><input type="checkbox" name="tag" value="${key}"><span>${esc(name)}</span></label>`); cb = $(`#tagChips input[value="${key}"]`); }
+      cb.checked = true; $("#newTag").value = ""; readForm();
+      toast(found ? `Etiqueta "${found[1]}" marcada` : `Etiqueta "${name}" creada`);
+    };
+    $("#newTagBtn").addEventListener("click", addTag);
+    $("#newTag").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } });
 
     f.addEventListener("submit", async (e) => {
       e.preventDefault(); readForm();
@@ -1556,7 +1578,53 @@
       li.querySelector(".cats__color").addEventListener("change", async (e) => { cats[i].color = e.target.value; await save(cats, "Color guardado"); });
       li.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", async () => { await save(moveItem(cats, i, Number(b.dataset.mv))); renderCategories(); }));
       li.querySelector("[data-del]").addEventListener("click", async () => { if (!confirm(`¿Eliminar la categoría "${cats[i].name}"?`)) return; await save(cats.filter((_, j) => j !== i), "Categoría eliminada"); renderCategories(); });
-      li.querySelector("[data-filter]").addEventListener("click", () => { pState.cat = li.querySelector("[data-filter]").dataset.filter; pState.filter = "todos"; pState.q = ""; });
+      li.querySelector("[data-filter]").addEventListener("click", () => { pState.cat = li.querySelector("[data-filter]").dataset.filter; pState.tag = ""; pState.filter = "todos"; pState.q = ""; });
+    });
+  }
+
+  /* =======================================================================
+     Etiquetas (Sin TACC, Vegano, Orgánico…)
+     ======================================================================= */
+  async function renderTags() {
+    const [tagsObj, products] = await Promise.all([DB.getTags(), DB.getProducts()]);
+    const list = Object.entries(tagsObj).map(([id, name]) => ({ id, name }));
+    const count = (id) => products.filter((p) => (p.tags || []).includes(id)).length;
+    view.innerHTML = `
+      <div class="page-head"><div><h2>Etiquetas</h2><p class="muted">Sirven para marcar productos (por ejemplo Sin TACC, Vegano u Orgánico). Se muestran en la ficha del producto y se usan como filtro en el catálogo.</p></div></div>
+      <section class="card">
+        <form class="add-row" id="tagAdd"><input class="input" name="name" placeholder="Nueva etiqueta (ej: Sin lactosa)" autocomplete="off"><button class="btn btn--primary" type="submit">${icon("plus", 18)} Agregar</button></form>
+        ${list.length ? `<ul class="cats tags-list">${list.map((t, i) => `<li data-i="${i}">
+          <span class="tag-dot">${icon("tag", 18)}</span>
+          <input class="cats__name input" value="${esc(t.name)}" aria-label="Nombre">
+          <a class="cats__count" href="#/productos" data-filter="${esc(t.id)}">${count(t.id)} producto${count(t.id) === 1 ? "" : "s"}</a>
+          <div class="slides__act">
+            <button class="icon-btn" type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">${icon("up", 18)}</button>
+            <button class="icon-btn" type="button" data-mv="1" ${i === list.length - 1 ? "disabled" : ""} aria-label="Bajar">${icon("down", 18)}</button>
+            <button class="icon-btn icon-btn--danger" type="button" data-del aria-label="Eliminar">${icon("trash", 18)}</button>
+          </div></li>`).join("")}</ul>` : `<div class="empty">Todavía no hay etiquetas.</div>`}
+      </section>`;
+    const toObj = (arr) => Object.fromEntries(arr.map((t) => [t.id, t.name]));
+    const save = async (arr, msg) => { await DB.saveTags(toObj(arr)); if (msg) toast(msg); };
+    $("#tagAdd").addEventListener("submit", async (e) => {
+      e.preventDefault(); const name = e.target.name.value.trim(); if (!name) return;
+      if (list.some((t) => t.name.toLowerCase() === name.toLowerCase())) return toast(`Ya existe la etiqueta "${name}"`);
+      let id = slug(name); while (tagsObj[id]) id += "-2";
+      await save([...list, { id, name }], `Etiqueta "${name}" creada`); renderTags();
+    });
+    $$(".tags-list li").forEach((li) => {
+      const i = Number(li.dataset.i);
+      li.querySelector(".cats__name").addEventListener("change", async (e) => {
+        const v = e.target.value.trim(); if (!v) { e.target.value = list[i].name; return; }
+        list[i].name = v; await save(list, "Nombre guardado");
+      });
+      li.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", async () => { await save(moveItem(list, i, Number(b.dataset.mv))); renderTags(); }));
+      li.querySelector("[data-del]").addEventListener("click", async () => {
+        const t = list[i]; const n = count(t.id);
+        if (!confirm(n ? `¿Eliminar la etiqueta "${t.name}"? Se va a quitar de ${n} producto${n === 1 ? "" : "s"}.` : `¿Eliminar la etiqueta "${t.name}"?`)) return;
+        if (n) await DB.saveProducts(products.map((p) => (p.tags || []).includes(t.id) ? { ...p, tags: p.tags.filter((x) => x !== t.id) } : p));
+        await save(list.filter((_, j) => j !== i), "Etiqueta eliminada"); renderTags();
+      });
+      li.querySelector("[data-filter]").addEventListener("click", () => { pState.tag = li.querySelector("[data-filter]").dataset.filter; pState.cat = ""; pState.filter = "todos"; pState.q = ""; });
     });
   }
 

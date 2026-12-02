@@ -21,6 +21,7 @@
      listPriceHistory() / addPriceHistory(e) / removePriceHistory(id)
      getStore() / saveStore(patch)
      getCategories() / saveCategories(list)
+     getTags() / saveTags({ clave: "Nombre" })
      getReviews() / saveReviews(list)
      listOrders() / createOrder(o) / updateOrder(id, patch)
      adjustStock(id, delta, reason, ref) / listStockLog(id?)
@@ -310,6 +311,9 @@
     saveStore(patch) { const db = read(); db.store = { ...db.store, ...patch }; write(db); return ok(withDefaults(db.store)); },
     storeDefaults: STORE_DEFAULTS,
     getCategories() { return ok(read().categories); },
+    /* Etiquetas: { clave: "Nombre" } en el orden en que se muestran */
+    getTags() { return ok(read().tags || {}); },
+    saveTags(tags) { const db = read(); db.tags = clone(tags); write(db); return ok(db.tags); },
     saveCategories(list) { const db = read(); db.categories = clone(list); write(db); return ok(list); },
     getReviews() { return ok(read().reviews); },
     saveReviews(list) { const db = read(); db.reviews = clone(list); write(db); return ok(list); },
