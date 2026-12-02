@@ -834,7 +834,7 @@
       <div class="catalog">
         <aside class="filters" id="filters">
           <h4>Características</h4>
-          ${Object.entries(TAGS).map(([k, v]) => `<label><input type="checkbox" value="${k}" data-tag ${state.tags.includes(k) ? "checked" : ""}> ${v}</label>`).join("")}
+          ${Object.entries(TAGS).map(([k, v]) => `<label><input type="checkbox" value="${k}" data-tag ${state.tags.includes(k) ? "checked" : ""}> ${esc(v)}</label>`).join("")}
           <h4>Disponibilidad</h4>
           <label><input type="checkbox" id="fStock" ${state.stock ? "checked" : ""}> Solo con stock</label>
         </aside>
@@ -900,7 +900,7 @@
         <div>
           <span class="card__kicker ${isOffer(p) ? "" : "card__kicker--tag"}">${isOffer(p) ? "Oferta de la semana" : esc(cat.name)}</span>
           <h1>${esc(p.name)}</h1>
-          <div class="tags">${p.tags.map((t) => `<span class="tag">${TAGS[t]}</span>`).join("")}</div>
+          <div class="tags">${p.tags.filter((t) => TAGS[t]).map((t) => `<span class="tag">${esc(TAGS[t])}</span>`).join("")}</div>
           <div id="pdpPrice"></div>
           <p class="pdp__desc">${esc(p.desc)}</p>
           <div class="label">Presentación</div>
@@ -1255,7 +1255,7 @@
     const terms = norm(q).split(/\s+/).filter(Boolean);
     if (!terms.length) return PRODUCTS;
     return PRODUCTS.filter((p) => {
-      const hay = norm(`${p.name} ${catById(p.cat)?.name} ${p.tags.map((t) => TAGS[t]).join(" ")} ${p.desc}`);
+      const hay = norm(`${p.name} ${catById(p.cat)?.name} ${p.tags.map((t) => TAGS[t] || "").join(" ")} ${p.desc}`);
       return terms.every((t) => hay.includes(t));
     });
   }
