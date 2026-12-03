@@ -166,6 +166,7 @@ function inna_catalogo() {
 			'title'  => $r['titulo'] ?? '',
 			'text'   => $r['texto'] ?? '',
 			'source' => $r['origen'] ?? '',
+			'hidden' => ! empty( $r['oculta'] ),
 		);
 	}
 
@@ -188,7 +189,7 @@ function inna_catalogo() {
 		'transferDiscount' => (float) get_option( 'inna_descuento_transferencia', 0 ),
 		'promoEndsAt'      => $extra['promo_hasta'] ?? '',
 		'showCountdown'    => ! empty( $extra['promo_hasta'] ),
-		'heroOrder'        => array(),
+		'heroOrder'        => array_map( 'intval', (array) get_option( 'inna_portada_orden', array() ) ),
 		'autoCancelHours'  => 0,
 		'banners'          => $banner_cat ? array(
 			array(

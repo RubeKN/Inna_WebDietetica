@@ -55,9 +55,12 @@ services:
     environment:
       <<: *db-env
       WORDPRESS_DEBUG: ${WP_DEBUG:-1}
+      # 1 = panel completo de WordPress (solo para soporte). 0 = panel reducido de inna
+      INNA_PANEL_COMPLETO: ${INNA_PANEL_COMPLETO:-0}
       WORDPRESS_CONFIG_EXTRA: |
         define( 'WP_MEMORY_LIMIT', '256M' );
         define( 'WP_MAX_MEMORY_LIMIT', '512M' );
+        define( 'INNA_PANEL_COMPLETO', getenv( 'INNA_PANEL_COMPLETO' ) === '1' );
     volumes: *wp-volumes
 
   # WP-CLI: herramienta de línea de comandos de WordPress. Solo corre cuando se la llama.

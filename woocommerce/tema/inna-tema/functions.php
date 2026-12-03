@@ -25,7 +25,7 @@ add_action(
 add_action(
 	'template_redirect',
 	function () {
-		if ( is_admin() || ! function_exists( 'is_shop' ) ) {
+		if ( is_admin() || ! function_exists( 'is_shop' ) || is_front_page() ) {
 			return;
 		}
 		if ( is_shop() || is_product() || is_product_taxonomy() || is_cart() || ( is_checkout() && ! is_wc_endpoint_url() ) ) {
@@ -45,6 +45,7 @@ add_action(
 add_filter(
 	'template_include',
 	function ( $plantilla ) {
-		return is_front_page() ? get_stylesheet_directory() . '/tienda.php' : $plantilla;
+		// is_home() también: así la portada es la tienda aunque se cambie "Ajustes > Lectura"
+		return is_front_page() || is_home() ? get_stylesheet_directory() . '/tienda.php' : $plantilla;
 	}
 );

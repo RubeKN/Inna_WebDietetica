@@ -45,6 +45,7 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | `datos/sinter.json` | Catálogo de ejemplo. **Mismo formato que va a devolver la IA en n8n** |
 | `tema/inna-tema/` | Tema: la portada es el frontend de Sinter (`tienda.php` + `js/db-woo.js`); Kadence queda para Mi cuenta y páginas sueltas |
 | `mu-plugins/inna-funciones.php` | Lógica propia, siempre activa: mensaje de WhatsApp, barra de envío gratis, descuento por transferencia |
+| `mu-plugins/inna-panel.php` | Panel reducido a las secciones del panel de Sinter, con su estética; bloquea Apariencia, Ajustes, Plugins, etc. |
 | `mu-plugins/inna-tienda-api.php` | Catálogo de WooCommerce para el frontend y `POST /wp-json/inna/v1/pedido` (crea el pedido real) |
 | `pruebas/tienda.mjs` | Compra automática de punta a punta con capturas (con `ORIGINAL=...` compara con la web Sinter) |
 | `php/inna.ini` | Memoria de PHP (WooCommerce necesita más de 128 MB) |
@@ -64,7 +65,7 @@ El backend es **solo WooCommerce**:
 | Envío y envío gratis | Zona de envío de WooCommerce |
 | Pedidos | WooCommerce, estado **En espera** hasta que llega el WhatsApp |
 | Mensaje de WhatsApp | Lo arma el servidor con el número de pedido real |
-| Administración | Panel de WordPress o app de WooCommerce (el `admin.html` de la demo no se usa) |
+| Administración | `/wp-admin` con las mismas secciones que el panel de Sinter (Inicio, Productos, Aumento de precios, Ofertas, Pedidos, Clientes, Categorías, Etiquetas, Portada, Reseñas, Configuración). Para soporte: `INNA_PANEL_COMPLETO=1` en `.env` muestra el panel completo de WordPress |
 
 Diferencias con la demo: no hay venta suelta por gramos (cada presentación tiene su precio en WooCommerce)
 y las páginas `/tienda/`, `/producto/...`, `/carrito/` y `/finalizar-compra/` redirigen a la portada.

@@ -55,7 +55,13 @@ $opciones = array(
 	),
 	'inna_resenas'                           => $datos['resenas'] ?? array(),
 );
+// Lo que el comercio edita desde el panel (Configuración, Ofertas, Reseñas) solo se carga
+// la primera vez: volver a correr el instalador no pisa sus cambios.
+$editables = array( 'inna_whatsapp', 'inna_descuento_transferencia', 'inna_tienda', 'inna_resenas' );
 foreach ( $opciones as $clave => $valor ) {
+	if ( in_array( $clave, $editables, true ) && false !== get_option( $clave ) ) {
+		continue;
+	}
 	update_option( $clave, $valor );
 }
 WP_CLI::log( 'Moneda, formato e inventario: OK' );
