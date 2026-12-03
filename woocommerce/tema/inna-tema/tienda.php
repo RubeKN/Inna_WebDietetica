@@ -7,7 +7,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-$s        = get_stylesheet_directory_uri() . '/sinter';
+$s        = content_url( 'sinter' ); // frontend de Sinter (ver docker-compose.yml)
 $version  = wp_get_theme()->get( 'Version' );
 $catalogo = inna_catalogo();
 $tienda   = $catalogo['STORE'];
@@ -19,7 +19,7 @@ $inna     = array(
 	'nonce'    => wp_create_nonce( 'wp_rest' ),
 );
 // Lo que está en sinter/index.html, con las rutas apuntando al tema.
-$html = file_get_contents( get_stylesheet_directory() . '/sinter/index.html' );
+$html = file_get_contents( WP_CONTENT_DIR . '/sinter/index.html' );
 $html = str_replace(
 	array( 'href="css/', 'srcset="img/', 'src="img/', 'href="img/', ' img/' ),
 	array( 'href="' . $s . '/css/', 'srcset="' . $s . '/img/', 'src="' . $s . '/img/', 'href="' . $s . '/img/', ' ' . $s . '/img/' ),

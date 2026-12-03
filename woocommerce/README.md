@@ -54,7 +54,7 @@ Los cambios en `tema/`, `mu-plugins/`, `css/` y `js/` se ven al instante recarga
 ## Cómo se arma la tienda (B4)
 
 La tienda que ve el cliente es **la misma web Sinter** (`index.html`, `css/styles.css`, `js/app.js` de la raíz del repo).
-Docker la monta dentro del tema en `tema/inna-tema/sinter/`, así hay una sola copia del código.
+Docker la monta en `wp-content/sinter/`, así hay una sola copia del código.
 El backend es **solo WooCommerce**:
 
 | Qué | Dónde vive |

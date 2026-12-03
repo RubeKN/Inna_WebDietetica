@@ -130,7 +130,6 @@ function inna_catalogo() {
 	$extra = (array) get_option( 'inna_tienda', array() );
 	$envio = inna_envio_config();
 	$nombre = get_bloginfo( 'name' );
-	$tema  = get_stylesheet_directory_uri();
 
 	$categorias = array();
 	foreach ( inna_terminos_ordenados( 'product_cat' ) as $t ) {
@@ -175,7 +174,7 @@ function inna_catalogo() {
 		'name'             => $nombre,
 		'shortName'        => $extra['nombre_corto'] ?? mb_strtoupper( strtok( $nombre, ' ' ) ),
 		'tagline'          => get_bloginfo( 'description' ),
-		'logo'             => $extra['logo'] ?? $tema . '/sinter/img/logo-192.png',
+		'logo'             => $extra['logo'] ?? content_url( 'sinter/img/logo-192.png' ),
 		'colorBrand'       => $extra['color'] ?? '#c9d58b',
 		'colorDark'        => $extra['color_oscuro'] ?? '#213f2f',
 		'address'          => $extra['direccion'] ?? '',
