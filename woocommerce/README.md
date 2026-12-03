@@ -31,7 +31,7 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | Usar WP-CLI | `docker compose run --rm cli plugin list` |
 | Ver errores de PHP | `docker compose logs -f wordpress` |
 | Regenerar el catálogo si cambia `js/data.js` | `node scripts/exportar_catalogo.mjs` (desde `woocommerce/`) |
-| Prueba de punta a punta | `cd pruebas && npm install && npx playwright install chromium && node pedido.mjs` |
+| Prueba de punta a punta | `cd pruebas && npm install && npx playwright install chromium && node tienda.mjs` |
 
 ## Qué hay en cada carpeta
 
@@ -43,12 +43,31 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | `scripts/cargar_catalogo.php` | Carga un catálogo JSON: categorías, productos, presentaciones, fotos |
 | `scripts/exportar_catalogo.mjs` | Convierte `js/data.js` de la web Sinter a `datos/sinter.json` |
 | `datos/sinter.json` | Catálogo de ejemplo. **Mismo formato que va a devolver la IA en n8n** |
-| `tema/inna-tema/` | Tema hijo de Kadence: solo estética (Fase 3) |
-| `mu-plugins/inna-funciones.php` | Lógica propia, siempre activa: pedido por WhatsApp, barra de envío gratis, descuento por transferencia |
-| `pruebas/pedido.mjs` | Compra automática de punta a punta con capturas |
+| `tema/inna-tema/` | Tema: la portada es el frontend de Sinter (`tienda.php` + `js/db-woo.js`); Kadence queda para Mi cuenta y páginas sueltas |
+| `mu-plugins/inna-funciones.php` | Lógica propia, siempre activa: mensaje de WhatsApp, barra de envío gratis, descuento por transferencia |
+| `mu-plugins/inna-tienda-api.php` | Catálogo de WooCommerce para el frontend y `POST /wp-json/inna/v1/pedido` (crea el pedido real) |
+| `pruebas/tienda.mjs` | Compra automática de punta a punta con capturas (con `ORIGINAL=...` compara con la web Sinter) |
 | `php/inna.ini` | Memoria de PHP (WooCommerce necesita más de 128 MB) |
 
-Los cambios en `tema/` y `mu-plugins/` se ven al instante recargando el navegador: no hace falta reinstalar.
+Los cambios en `tema/`, `mu-plugins/`, `css/` y `js/` se ven al instante recargando el navegador: no hace falta reinstalar.
+
+## Cómo se arma la tienda (B4)
+
+La tienda que ve el cliente es **la misma web Sinter** (`index.html`, `css/styles.css`, `js/app.js` de la raíz del repo).
+Docker la monta dentro del tema en `tema/inna-tema/sinter/`, así hay una sola copia del código.
+El backend es **solo WooCommerce**:
+
+| Qué | Dónde vive |
+| --- | --- |
+| Productos, presentaciones, precios, ofertas, fotos, categorías | WooCommerce (se leen en cada visita con `inna_catalogo()`) |
+| Stock | WooCommerce: se descuenta cuando entra el pedido |
+| Envío y envío gratis | Zona de envío de WooCommerce |
+| Pedidos | WooCommerce, estado **En espera** hasta que llega el WhatsApp |
+| Mensaje de WhatsApp | Lo arma el servidor con el número de pedido real |
+| Administración | Panel de WordPress o app de WooCommerce (el `admin.html` de la demo no se usa) |
+
+Diferencias con la demo: no hay venta suelta por gramos (cada presentación tiene su precio en WooCommerce)
+y las páginas `/tienda/`, `/producto/...`, `/carrito/` y `/finalizar-compra/` redirigen a la portada.
 
 ## Reglas
 
@@ -65,6 +84,6 @@ Los cambios en `tema/` y `mu-plugins/` se ven al instante recargando el navegado
 | B1 | Configuración base de WooCommerce (ARS, stock, pagos, envíos) | Hecho |
 | B2 | Catálogo de Sinter cargado por script, con fotos y presentaciones | Hecho |
 | B3 | Funciones propias: WhatsApp, envío gratis, descuento por transferencia | Hecho (v0.1) |
-| B4 | Tema hijo con la estética de Sinter: header, chips de categorías, tarjetas, carrito lateral, portada | Pendiente |
+| B4 | Frontend de Sinter sobre WooCommerce: misma estética y funciones, pedidos reales en Woo | Hecho (v0.2) |
 | B5 | Carga de catálogo por API REST (lo que va a hacer n8n), probada contra la tienda local | Pendiente |
 | B6 | Más pruebas automáticas y despliegue de esta misma carpeta en Coolify | Pendiente (cuando esté el servidor) |

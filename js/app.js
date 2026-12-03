@@ -655,11 +655,13 @@
       track.scrollTo({ left: Math.max(0, Math.min(i, pages() - 1)) * step, behavior: reduceMotion ? "auto" : "smooth" });
     };
     const renderDots = () => {
+      if (!track.isConnected) return window.removeEventListener("resize", renderDots);   // ya se salió del inicio
       const n = pages();
       dotsBox.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button data-i="${i}" aria-label="Ir al comentario ${i + 1}"></button>`).join("") : "";
       update();
     };
     const update = () => {
+      if (!track.isConnected) return;
       const c = current();
       $$("button", dotsBox).forEach((d, i) => d.classList.toggle("active", i === c));
       $(".reviews__arrow--prev").hidden = c <= 0;
@@ -1059,8 +1061,9 @@
     form.addEventListener("change", renderTotals);
     renderTotals();
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (form.dataset.sending) return;
       const data = Object.fromEntries(new FormData(form));
       const t = calc();
       const missing = [];
@@ -1090,26 +1093,42 @@
         data.notes ? `*Notas:* ${data.notes}` : null
       ].filter((x) => x !== null).join("\n");
 
-      // El pedido queda registrado para el panel de administración
-      window.DB.createOrder({
+      // El pedido queda registrado (demo: en el navegador; WooCommerce: pedido real en la tienda).
+      // La ventana de WhatsApp se abre ya (si no, el navegador la bloquea) y se completa con la respuesta.
+      const btn = form.querySelector("button.btn--wa");
+      form.dataset.sending = "1"; btn.disabled = true;
+      const win = window.open("", "_blank");
+      let saved;
+      try {
+        saved = await window.DB.createOrder({
         id: orderId,
         customer: { name: data.name, phone: data.phone, address: t.delivery === "envio" ? data.address : "", ref: data.ref || "" },
         delivery: t.delivery, pay: data.pay, notes: data.notes || "",
         items: cart.lines().map((l) => ({ id: l.p.id, name: l.p.name, variant: l.label, qty: l.qty, unit: l.unit, ...(l.v === -1 ? { grams: l.g } : {}) })),
         subtotal: t.sub, discount: Math.round(t.disc), shipping: t.ship, total: Math.round(t.total)
-      }).catch(() => {});
-
-      window.open(waLink(msg), "_blank", "noopener");
+        });
+      } catch (err) {
+        if (window.DB.mode !== "demo") {   // con tienda real, si no se guardó no se manda nada
+          win?.close(); delete form.dataset.sending; btn.disabled = false;
+          return toast(err.message || "No pudimos enviar el pedido. Probá de nuevo.");
+        }
+      }
+      // Con WooCommerce el código y el mensaje los arma la tienda (número de pedido real y precios del servidor)
+      const code = saved?.numero ? "#" + saved.numero : orderId;
+      const link = saved?.whatsapp || waLink(msg);
+      const total = saved?.total ?? t.total;
+      if (win) { win.opener = null; win.location.href = link; } else window.open(link, "_blank", "noopener");
       cart.clear();
       app.innerHTML = `<div class="container"><div class="page"><div class="success">
         <div class="success__icon">${ICON.check(56)}</div>
         <h1>¡Gracias, ${esc(data.name.split(" ")[0])}!</h1>
-        <p class="success__code">Tu código de pedido<b>${orderId}</b><span>${money(t.total)}</span></p>
+        <p class="success__code">Tu código de pedido<b>${esc(code)}</b><span>${money(total)}</span></p>
         <div class="success__warn"><b>Último paso: enviá el mensaje de WhatsApp.</b>
           <span>Tu pedido queda tomado cuando nos llega ese mensaje con el código. Si WhatsApp no se abrió, tocá el botón.${Number(STORE.autoCancelHours) ? ` Los pedidos sin confirmar se cancelan a las ${Number(STORE.autoCancelHours)} h.` : ""}</span></div>
-        <p><a class="btn btn--wa" href="${waLink(msg)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></p>
+        <p><a class="btn btn--wa" id="waSend" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></p>
         <a class="btn btn--ghost" href="#/">Volver al inicio</a>
       </div></div></div>`;
+      window.scrollTo(0, 0);
     });
   }
 

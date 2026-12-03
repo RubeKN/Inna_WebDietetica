@@ -92,8 +92,19 @@ function inna_imagen( $ruta_relativa ) {
 
 // --- Categorías ---
 $categorias = array();
-foreach ( $datos['categorias'] as $c ) {
+foreach ( $datos['categorias'] as $orden => $c ) {
 	$categorias[ $c['slug'] ] = inna_termino( $c['nombre'], 'product_cat', $c['slug'] );
+	// Orden de los chips y color de la tarjeta sin foto (los usa el tema)
+	update_term_meta( $categorias[ $c['slug'] ], 'order', $orden );
+	if ( ! empty( $c['color'] ) ) {
+		update_term_meta( $categorias[ $c['slug'] ], 'inna_color', sanitize_hex_color( $c['color'] ) );
+	}
+}
+
+// --- Características (Sin TACC, Vegano...) en el orden del catálogo ---
+$orden = 0;
+foreach ( $datos['etiquetas'] as $slug => $nombre ) {
+	update_term_meta( inna_termino( $nombre, 'pa_caracteristicas', $slug ), 'order', $orden++ );
 }
 
 // --- Productos ---

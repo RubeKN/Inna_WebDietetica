@@ -43,10 +43,13 @@ const salida = {
     envio_gratis_desde: window.STORE.freeShippingFrom,
     costo_envio: window.STORE.shippingCost,
     descuento_transferencia: window.STORE.transferDiscount,
+    ciudad: window.STORE.city ?? "",
+    promo_hasta: window.STORE.promoEndsAt ?? null,
   },
-  categorias: window.CATEGORIES.map((c) => ({ slug: c.id, nombre: c.name })),
+  categorias: window.CATEGORIES.map((c) => ({ slug: c.id, nombre: c.name, color: c.color ?? null })),
   etiquetas: window.TAGS,
   productos,
+  resenas: (window.REVIEWS ?? []).map((r) => ({ nombre: r.name, estrellas: r.stars, titulo: r.title, texto: r.text, origen: r.source })),
 };
 
 const destino = join(aqui, "..", "datos", "sinter.json");

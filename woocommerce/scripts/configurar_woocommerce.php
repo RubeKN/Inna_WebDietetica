@@ -43,6 +43,17 @@ $opciones = array(
 	// Datos propios de inna (los usa mu-plugins/inna-funciones.php)
 	'inna_whatsapp'                          => getenv( 'STORE_WHATSAPP' ) ?: $tienda['whatsapp'],
 	'inna_descuento_transferencia'           => $tienda['descuento_transferencia'],
+	// Datos que muestra el tema (ciudad de envíos, fin de la promo, reseñas del inicio)
+	'inna_tienda'                            => array(
+		'ciudad'      => $tienda['ciudad'] ?? '',
+		'promo_hasta' => $tienda['promo_hasta'] ?? '',
+		// Datos de ejemplo de la demo de Sinter: se reemplazan por los del comercio
+		'direccion'   => 'Av. Ejemplo 1234',
+		'horarios'    => 'Lunes a sábado de 9 a 13 y de 16 a 20 hs',
+		'instagram'   => 'https://www.instagram.com/',
+		'facebook'    => 'https://www.facebook.com/',
+	),
+	'inna_resenas'                           => $datos['resenas'] ?? array(),
 );
 foreach ( $opciones as $clave => $valor ) {
 	update_option( $clave, $valor );
@@ -78,9 +89,9 @@ foreach ( array( 'sample-page', 'pagina-ejemplo' ) as $slug ) {
 	}
 }
 
-// La tienda es la portada (hasta que el tema tenga su propia página de inicio, Fase 3)
-update_option( 'show_on_front', 'page' );
-update_option( 'page_on_front', wc_get_page_id( 'shop' ) );
+// Portada: la arma el tema (inna-tema muestra la tienda completa en "/")
+update_option( 'show_on_front', 'posts' );
+update_option( 'page_on_front', 0 );
 // Sin mails en el entorno local (no hay servidor de correo)
 update_option( 'woocommerce_new_order_settings', array_merge( (array) get_option( 'woocommerce_new_order_settings', array() ), array( 'enabled' => 'no' ) ) );
 

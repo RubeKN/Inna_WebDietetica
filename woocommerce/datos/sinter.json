@@ -4,48 +4,60 @@
     "whatsapp": "5491100000000",
     "envio_gratis_desde": 25000,
     "costo_envio": 2500,
-    "descuento_transferencia": 0.05
+    "descuento_transferencia": 0.05,
+    "ciudad": "tu ciudad",
+    "promo_hasta": "2026-11-28T23:59:59-03:00"
   },
   "categorias": [
     {
       "slug": "frutos-secos",
-      "nombre": "Frutos secos"
+      "nombre": "Frutos secos",
+      "color": "#c98b4b"
     },
     {
       "slug": "semillas",
-      "nombre": "Semillas"
+      "nombre": "Semillas",
+      "color": "#d9b44a"
     },
     {
       "slug": "mixes",
-      "nombre": "Mixes y granolas"
+      "nombre": "Mixes y granolas",
+      "color": "#b5884f"
     },
     {
       "slug": "frutas-deshidratadas",
-      "nombre": "Frutas deshidratadas"
+      "nombre": "Frutas deshidratadas",
+      "color": "#d0763a"
     },
     {
       "slug": "harinas",
-      "nombre": "Harinas y premezclas"
+      "nombre": "Harinas y premezclas",
+      "color": "#c7a873"
     },
     {
       "slug": "legumbres",
-      "nombre": "Legumbres"
+      "nombre": "Legumbres",
+      "color": "#8f5f3a"
     },
     {
       "slug": "suplementos",
-      "nombre": "Suplementos"
+      "nombre": "Suplementos",
+      "color": "#5f8c6a"
     },
     {
       "slug": "infusiones",
-      "nombre": "Infusiones y yerbas"
+      "nombre": "Infusiones y yerbas",
+      "color": "#6f9a52"
     },
     {
       "slug": "almacen",
-      "nombre": "Almacén natural"
+      "nombre": "Almacén natural",
+      "color": "#d08a2e"
     },
     {
       "slug": "sin-tacc",
-      "nombre": "Sin TACC"
+      "nombre": "Sin TACC",
+      "color": "#4f8f6b"
     }
   ],
   "etiquetas": {
@@ -1235,6 +1247,43 @@
           "precio_anterior": null
         }
       ]
+    }
+  ],
+  "resenas": [
+    {
+      "nombre": "Cliente de ejemplo",
+      "estrellas": 5,
+      "titulo": "Productos frescos y buena atención",
+      "texto": "Acá va el comentario real de un cliente. Por ejemplo, qué le gustó de los productos, de la atención o de la entrega.",
+      "origen": "ejemplo"
+    },
+    {
+      "nombre": "Cliente de ejemplo",
+      "estrellas": 5,
+      "titulo": "Siempre encuentro lo que busco",
+      "texto": "Acá va otra reseña real. Conviene copiarla tal cual la escribió la persona, con su nombre y la cantidad de estrellas.",
+      "origen": "ejemplo"
+    },
+    {
+      "nombre": "Cliente de ejemplo",
+      "estrellas": 5,
+      "titulo": "Pedido rápido por WhatsApp",
+      "texto": "Texto de ejemplo para ver cómo queda una reseña de largo medio dentro de la tarjeta.",
+      "origen": "ejemplo"
+    },
+    {
+      "nombre": "Cliente de ejemplo",
+      "estrellas": 4,
+      "titulo": "Muy buena variedad",
+      "texto": "Las reseñas pueden tener de 1 a 5 estrellas. Esta es de ejemplo y hay que reemplazarla por una real.",
+      "origen": "ejemplo"
+    },
+    {
+      "nombre": "Cliente de ejemplo",
+      "estrellas": 5,
+      "titulo": "Recomendado",
+      "texto": "Texto de ejemplo. Cuando tengas las reseñas reales, se cargan en js/data.js en la lista REVIEWS.",
+      "origen": "ejemplo"
     }
   ]
 }

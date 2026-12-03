@@ -13,3 +13,38 @@ add_action(
 	},
 	20
 );
+
+/* -------------------------------------------------------------------------
+ * La tienda (portada) usa el frontend de Sinter: sinter/css/styles.css y
+ * sinter/js/app.js, los mismos archivos de la web original (en Docker se montan
+ * desde la raíz del repo). Los datos salen de WooCommerce con js/db-woo.js.
+ * Kadence queda para las páginas de WordPress (Mi cuenta, pedido recibido, etc.).
+ * ---------------------------------------------------------------------- */
+
+/** Las páginas de catálogo de WooCommerce llevan a la tienda (la navegación es dentro de la portada). */
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_admin() || ! function_exists( 'is_shop' ) ) {
+			return;
+		}
+		if ( is_shop() || is_product() || is_product_taxonomy() || is_cart() || ( is_checkout() && ! is_wc_endpoint_url() ) ) {
+			$destino = home_url( '/' );
+			if ( is_product() ) {
+				$destino .= '#/producto/' . get_queried_object_id();
+			} elseif ( is_cart() || is_checkout() ) {
+				$destino .= '#/checkout';
+			}
+			wp_safe_redirect( $destino );
+			exit;
+		}
+	}
+);
+
+/** Portada = la tienda completa. */
+add_filter(
+	'template_include',
+	function ( $plantilla ) {
+		return is_front_page() ? get_stylesheet_directory() . '/tienda.php' : $plantilla;
+	}
+);

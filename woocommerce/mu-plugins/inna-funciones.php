@@ -18,37 +18,48 @@ defined( 'ABSPATH' ) || exit;
  *    de terceros de la Fase 2 (un plugin menos que mantener).
  * ---------------------------------------------------------------------- */
 
-/** Texto del pedido, listo para mandar por WhatsApp. */
+/** Precio como texto plano: "$ 6.200". */
+function inna_plata( $monto ) {
+	return html_entity_decode( wp_strip_all_tags( wc_price( $monto ) ), ENT_QUOTES, 'UTF-8' );
+}
+
+/** Texto del pedido, listo para mandar por WhatsApp (mismo formato que la tienda Sinter). */
 function inna_mensaje_pedido( WC_Order $pedido ) {
-	$lineas   = array();
-	$lineas[] = '¡Hola! Quiero confirmar mi pedido #' . $pedido->get_order_number() . ':';
-	$lineas[] = '';
+	$l   = array();
+	$l[] = '*Nuevo pedido #' . $pedido->get_order_number() . '*';
+	$l[] = '';
 	foreach ( $pedido->get_items() as $item ) {
-		$lineas[] = '• ' . $item->get_quantity() . 'x ' . $item->get_name() . ' — ' . wp_strip_all_tags( wc_price( $item->get_total(), array( 'currency' => $pedido->get_currency() ) ) );
+		$producto = $item->get_product();
+		$nombre   = $item->get_name();
+		if ( $producto && $producto->is_type( 'variation' ) ) {
+			$nombre = get_the_title( $producto->get_parent_id() ) . ' (' . wc_get_formatted_variation( $producto, true, false, false ) . ')';
+		}
+		$l[] = '• ' . $item->get_quantity() . 'x ' . $nombre . ' — ' . inna_plata( $item->get_total() );
 	}
-	$lineas[] = '';
+	$l[] = '';
+	$l[] = 'Subtotal: ' . inna_plata( $pedido->get_subtotal() );
 	foreach ( $pedido->get_fees() as $recargo ) {
-		$lineas[] = $recargo->get_name() . ': ' . wp_strip_all_tags( wc_price( $recargo->get_total() ) );
+		$l[] = $recargo->get_name() . ': ' . inna_plata( $recargo->get_total() );
 	}
-	$envio = $pedido->get_shipping_method();
-	if ( $envio ) {
-		$lineas[] = 'Entrega: ' . $envio . ( (float) $pedido->get_shipping_total() > 0 ? ' (' . wp_strip_all_tags( wc_price( $pedido->get_shipping_total() ) ) . ')' : '' );
+	$retiro = 'retiro' === $pedido->get_meta( '_inna_entrega' );
+	if ( ! $retiro ) {
+		$l[] = 'Envío: ' . ( (float) $pedido->get_shipping_total() > 0 ? inna_plata( $pedido->get_shipping_total() ) : 'Gratis' );
 	}
-	$lineas[] = 'Pago: ' . $pedido->get_payment_method_title();
-	$lineas[] = '*Total: ' . wp_strip_all_tags( wc_price( $pedido->get_total() ) ) . '*';
-	$lineas[] = '';
-	$lineas[] = 'Nombre: ' . $pedido->get_formatted_billing_full_name();
-	if ( $pedido->get_billing_phone() ) {
-		$lineas[] = 'Teléfono: ' . $pedido->get_billing_phone();
-	}
+	$l[] = '*Total: ' . inna_plata( $pedido->get_total() ) . '*';
+	$l[] = '';
+	$l[] = '*Cliente:* ' . trim( $pedido->get_formatted_billing_full_name() ) . ( $pedido->get_billing_phone() ? ' · ' . $pedido->get_billing_phone() : '' );
 	$direccion = trim( $pedido->get_shipping_address_1() ?: $pedido->get_billing_address_1() );
-	if ( $direccion && $pedido->get_shipping_total() > 0 ) {
-		$lineas[] = 'Dirección: ' . $direccion . ', ' . ( $pedido->get_shipping_city() ?: $pedido->get_billing_city() );
+	if ( $retiro || ! $direccion ) {
+		$l[] = '*Retiro en el local*';
+	} else {
+		$ref = $pedido->get_shipping_address_2();
+		$l[] = '*Envío a:* ' . $direccion . ( $ref ? ' (' . $ref . ')' : '' );
 	}
+	$l[] = '*Pago:* ' . $pedido->get_payment_method_title();
 	if ( $pedido->get_customer_note() ) {
-		$lineas[] = 'Nota: ' . $pedido->get_customer_note();
+		$l[] = '*Notas:* ' . $pedido->get_customer_note();
 	}
-	return html_entity_decode( implode( "\n", $lineas ), ENT_QUOTES, 'UTF-8' );
+	return html_entity_decode( implode( "\n", $l ), ENT_QUOTES, 'UTF-8' );
 }
 
 /** Link de WhatsApp al comercio con un texto. */
