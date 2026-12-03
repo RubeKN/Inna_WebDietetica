@@ -1,3 +1,9 @@
 .vercel
 .DS_Store
 node_modules
+
+# Tienda WooCommerce local
+woocommerce/.env
+woocommerce/pruebas/node_modules
+woocommerce/pruebas/capturas
+woocommerce/pruebas/package-lock.json

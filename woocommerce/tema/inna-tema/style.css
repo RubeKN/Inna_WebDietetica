@@ -1,0 +1,57 @@
+/*
+Theme Name:   inna tema
+Theme URI:    https://inna.com.ar
+Description:  Tema hijo de Kadence con la estética de las tiendas de inna (base: web Sinter). Los colores de cada comercio se cambian desde Apariencia → Personalizar.
+Author:       inna
+Template:     kadence
+Version:      0.1.0
+Text Domain:  inna-tema
+*/
+
+/* Paleta y tipografía tomadas de css/styles.css de la web Sinter.
+   Fase 3 del roadmap: acá se van portando los componentes (chips de categorías,
+   tarjetas de producto, carrito lateral, barra "Ver pedido"). */
+:root {
+  --inna-marca: #c9d58b;        /* pistacho: botones y acentos */
+  --inna-marca-oscura: #aebd66;
+  --inna-marca-suave: #f4f7e8;
+  --inna-tinta: #2c3a1a;        /* oliva oscuro: textos y títulos */
+  --inna-texto: #26301a;
+  --inna-apagado: #6d7263;
+  --inna-borde: #e4e9d2;
+  --inna-fondo: #fafbf5;
+  --inna-radio: 0.25rem;
+  --inna-sombra: 0 0.375rem 1.375rem rgba(31, 42, 34, .08);
+}
+
+body {
+  font-family: "Manrope", system-ui, sans-serif;
+  color: var(--inna-texto);
+  background: var(--inna-fondo);
+}
+h1, h2, h3, h4 { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -.025em; color: var(--inna-tinta); }
+
+/* Botones de WooCommerce con el color de la marca */
+.woocommerce a.button, .woocommerce button.button, .woocommerce .button,
+.wc-block-components-button, .single_add_to_cart_button {
+  background: var(--inna-marca) !important;
+  color: var(--inna-tinta) !important;
+  border-radius: var(--inna-radio);
+  font-weight: 700;
+}
+.woocommerce a.button:hover, .woocommerce button.button:hover, .single_add_to_cart_button:hover {
+  background: var(--inna-marca-oscura) !important;
+}
+
+/* Precio tachado y precio de oferta, como en Sinter */
+.woocommerce .price del { color: var(--inna-apagado); font-weight: 500; }
+.woocommerce .price ins { text-decoration: none; font-weight: 800; color: var(--inna-tinta); }
+
+/* Barra de envío gratis (mu-plugins/inna-funciones.php) */
+.inna-envio { background: var(--inna-marca-suave); border: 1px solid var(--inna-borde); border-radius: var(--inna-radio); padding: .75rem 1rem; margin: 0 0 1rem; font-size: .95rem; }
+.inna-envio__barra { height: .4rem; background: var(--inna-borde); border-radius: 1rem; margin-top: .5rem; overflow: hidden; }
+.inna-envio__barra span { display: block; height: 100%; background: var(--inna-marca-oscura); }
+
+/* Botón de WhatsApp en la página de pedido recibido */
+.inna-wa { display: inline-flex; align-items: center; gap: .5rem; background: #25d366; color: #fff !important; font-weight: 700; padding: .9rem 1.4rem; border-radius: 2rem; text-decoration: none; margin: 1rem 0 1.5rem; }
+.inna-wa:hover { background: #1ebe5b; }

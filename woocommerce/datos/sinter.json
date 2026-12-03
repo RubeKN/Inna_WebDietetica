@@ -1,0 +1,1240 @@
+{
+  "tienda": {
+    "nombre": "Sinter Natural",
+    "whatsapp": "5491100000000",
+    "envio_gratis_desde": 25000,
+    "costo_envio": 2500,
+    "descuento_transferencia": 0.05
+  },
+  "categorias": [
+    {
+      "slug": "frutos-secos",
+      "nombre": "Frutos secos"
+    },
+    {
+      "slug": "semillas",
+      "nombre": "Semillas"
+    },
+    {
+      "slug": "mixes",
+      "nombre": "Mixes y granolas"
+    },
+    {
+      "slug": "frutas-deshidratadas",
+      "nombre": "Frutas deshidratadas"
+    },
+    {
+      "slug": "harinas",
+      "nombre": "Harinas y premezclas"
+    },
+    {
+      "slug": "legumbres",
+      "nombre": "Legumbres"
+    },
+    {
+      "slug": "suplementos",
+      "nombre": "Suplementos"
+    },
+    {
+      "slug": "infusiones",
+      "nombre": "Infusiones y yerbas"
+    },
+    {
+      "slug": "almacen",
+      "nombre": "Almacén natural"
+    },
+    {
+      "slug": "sin-tacc",
+      "nombre": "Sin TACC"
+    }
+  ],
+  "etiquetas": {
+    "sin-tacc": "Sin TACC",
+    "vegano": "Vegano",
+    "organico": "Orgánico",
+    "sin-azucar": "Sin azúcar",
+    "keto": "Keto"
+  },
+  "productos": [
+    {
+      "ref": "sinter-1",
+      "nombre": "Almendras Non Pareil",
+      "categoria": "frutos-secos",
+      "descripcion": "Almendras californianas enteras, crocantes y sin sal. Ideales para snack, leches vegetales o repostería.",
+      "precio": 6200,
+      "precio_anterior": 7100,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "keto"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 40,
+      "imagen": "productos/almendras-non-pareil.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 6200,
+          "precio_anterior": 7100
+        },
+        {
+          "nombre": "500 g",
+          "precio": 11780,
+          "precio_anterior": 13490
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 22320,
+          "precio_anterior": 25560
+        }
+      ]
+    },
+    {
+      "ref": "sinter-2",
+      "nombre": "Nueces Mariposa Extra Light",
+      "categoria": "frutos-secos",
+      "descripcion": "Mariposas de nuez de color claro, seleccionadas. Fuente de omega 3.",
+      "precio": 7400,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "keto"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 25,
+      "imagen": "productos/nueces-mariposa.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 7400,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 14060,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 26640,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-3",
+      "nombre": "Mix Energético",
+      "categoria": "mixes",
+      "descripcion": "Maní, almendras, pasas de uva, nueces y banana chips. El clásico para llevar a todos lados.",
+      "precio": 5300,
+      "precio_anterior": 5900,
+      "etiquetas": [
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 60,
+      "imagen": "productos/mix-energetico.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 5300,
+          "precio_anterior": 5900
+        },
+        {
+          "nombre": "500 g",
+          "precio": 10070,
+          "precio_anterior": 11210
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 19080,
+          "precio_anterior": 21240
+        }
+      ]
+    },
+    {
+      "ref": "sinter-4",
+      "nombre": "Castañas de Cajú",
+      "categoria": "frutos-secos",
+      "descripcion": "Cajú W320 enteras, sin sal. Perfectas para quesos veganos o salteados.",
+      "precio": 8100,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "keto"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 18,
+      "imagen": "productos/castanas-caju.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 8100,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 15390,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 29160,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-5",
+      "nombre": "Pasas de Uva Morochas",
+      "categoria": "frutas-deshidratadas",
+      "descripcion": "Pasas de uva sin semilla, dulces y tiernas.",
+      "precio": 2900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 80,
+      "imagen": "productos/pasas-uva.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 5510,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 10440,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-35",
+      "nombre": "Dátiles Medjool",
+      "categoria": "frutas-deshidratadas",
+      "descripcion": "Dátiles grandes, carnosos y bien dulces. Endulzante natural para licuados y bocaditos.",
+      "precio": 4790,
+      "precio_anterior": 5400,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 30,
+      "imagen": "productos/datiles-medjool.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 4790,
+          "precio_anterior": 5400
+        },
+        {
+          "nombre": "500 g",
+          "precio": 9101,
+          "precio_anterior": 10260
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 17244,
+          "precio_anterior": 19440
+        }
+      ]
+    },
+    {
+      "ref": "sinter-36",
+      "nombre": "Ciruelas Pasa Sin Carozo",
+      "categoria": "frutas-deshidratadas",
+      "descripcion": "Ciruelas tiernas descarozadas, ideales para snack o compotas.",
+      "precio": 3200,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 40,
+      "imagen": "productos/ciruelas-pasa.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 3200,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 6080,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 11520,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-37",
+      "nombre": "Banana Chips",
+      "categoria": "frutas-deshidratadas",
+      "descripcion": "Rodajas de banana crocantes, apenas endulzadas.",
+      "precio": 2600,
+      "precio_anterior": 2950,
+      "etiquetas": [
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 50,
+      "imagen": "productos/banana-chips.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2600,
+          "precio_anterior": 2950
+        },
+        {
+          "nombre": "500 g",
+          "precio": 4940,
+          "precio_anterior": 5605
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 9360,
+          "precio_anterior": 10620
+        }
+      ]
+    },
+    {
+      "ref": "sinter-38",
+      "nombre": "Arándanos Deshidratados",
+      "categoria": "frutas-deshidratadas",
+      "descripcion": "Arándanos rojos tiernos, perfectos para granolas y ensaladas.",
+      "precio": 5900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 22,
+      "imagen": "productos/arandanos-deshidratados.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 5900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 11210,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 21240,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-6",
+      "nombre": "Semillas de Chía",
+      "categoria": "semillas",
+      "descripcion": "Chía negra seleccionada. Rica en fibra y omega 3. Ideal para puddings y panificados.",
+      "precio": 2600,
+      "precio_anterior": 3100,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "organico",
+        "keto"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 100,
+      "imagen": "productos/semillas-chia.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2600,
+          "precio_anterior": 3100
+        },
+        {
+          "nombre": "500 g",
+          "precio": 4940,
+          "precio_anterior": 5890
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 9360,
+          "precio_anterior": 11160
+        }
+      ]
+    },
+    {
+      "ref": "sinter-7",
+      "nombre": "Semillas de Lino Dorado",
+      "categoria": "semillas",
+      "descripcion": "Lino dorado limpio. Molelo antes de consumir para aprovechar sus nutrientes.",
+      "precio": 1900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 70,
+      "imagen": "productos/semillas-lino.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 1900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 3610,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 6840,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-8",
+      "nombre": "Mix de Semillas",
+      "categoria": "semillas",
+      "descripcion": "Girasol, zapallo, sésamo, lino y chía. Para ensaladas, yogures y panes.",
+      "precio": 2800,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 55,
+      "imagen": "productos/mix-semillas.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2800,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 5320,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 10080,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-9",
+      "nombre": "Semillas de Zapallo Peladas",
+      "categoria": "semillas",
+      "descripcion": "Pepitas verdes peladas, crocantes y nutritivas.",
+      "precio": 4900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "keto"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 30,
+      "imagen": "productos/semillas-zapallo.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 4900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 9310,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 17640,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-10",
+      "nombre": "Granola Crocante de Miel",
+      "categoria": "mixes",
+      "descripcion": "Avena, miel, coco, almendras y pasas horneadas. Receta de la casa.",
+      "precio": 3900,
+      "precio_anterior": null,
+      "etiquetas": [],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 45,
+      "imagen": "productos/granola-miel.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 3900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 7410,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 14040,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-11",
+      "nombre": "Granola Sin Azúcar",
+      "categoria": "mixes",
+      "descripcion": "Endulzada con dátiles. Sin azúcar agregada.",
+      "precio": 4500,
+      "precio_anterior": 5000,
+      "etiquetas": [
+        "sin-azucar",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 35,
+      "imagen": "productos/granola-sin-azucar.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 4500,
+          "precio_anterior": 5000
+        },
+        {
+          "nombre": "500 g",
+          "precio": 8550,
+          "precio_anterior": 9500
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 16200,
+          "precio_anterior": 18000
+        }
+      ]
+    },
+    {
+      "ref": "sinter-12",
+      "nombre": "Avena Arrollada Instantánea",
+      "categoria": "mixes",
+      "descripcion": "Copos finos de rápida cocción. Para porridge, licuados y galletas.",
+      "precio": 1500,
+      "precio_anterior": null,
+      "etiquetas": [
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 120,
+      "imagen": "productos/avena-arrollada.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 1500,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 2850,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 5400,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-13",
+      "nombre": "Quinoa Blanca Lavada",
+      "categoria": "mixes",
+      "descripcion": "Quinoa lista para cocinar, sin saponinas.",
+      "precio": 3200,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "organico"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 40,
+      "imagen": "productos/quinoa.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 3200,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 6080,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 11520,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-14",
+      "nombre": "Harina de Almendras",
+      "categoria": "harinas",
+      "descripcion": "Almendras blanqueadas finamente molidas. Base de la repostería keto.",
+      "precio": 7900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "keto",
+        "vegano"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 22,
+      "imagen": "productos/harina-almendras.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 7900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 15010,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 28440,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-15",
+      "nombre": "Harina de Garbanzo",
+      "categoria": "harinas",
+      "descripcion": "Para fainá, rebozados y panqueques salados.",
+      "precio": 1800,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 50,
+      "imagen": "productos/harina-garbanzo.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 1800,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 3420,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 6480,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-16",
+      "nombre": "Premezcla Universal Sin TACC",
+      "categoria": "harinas",
+      "descripcion": "Premezcla apta celíacos para panes, tortas y pizzas.",
+      "precio": 2700,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 30,
+      "imagen": "productos/premezcla-sin-tacc.webp",
+      "presentaciones": [
+        {
+          "nombre": "1 kg",
+          "precio": 2700,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-17",
+      "nombre": "Harina Integral Agroecológica",
+      "categoria": "harinas",
+      "descripcion": "Molienda a piedra de trigo agroecológico.",
+      "precio": 1400,
+      "precio_anterior": null,
+      "etiquetas": [
+        "organico",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 60,
+      "imagen": "productos/harina-integral.webp",
+      "presentaciones": [
+        {
+          "nombre": "1 kg",
+          "precio": 1400,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "5 kg",
+          "precio": 6300,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-18",
+      "nombre": "Lentejas Turcas",
+      "categoria": "legumbres",
+      "descripcion": "Lentejas rojas peladas, cocción rápida. Ideales para dhal y hamburguesas.",
+      "precio": 2400,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 70,
+      "imagen": "productos/lentejas-turcas.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2400,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 4560,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 8640,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-19",
+      "nombre": "Garbanzos",
+      "categoria": "legumbres",
+      "descripcion": "Garbanzos calibre 9. Para hummus, guisos y ensaladas.",
+      "precio": 1700,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 90,
+      "imagen": "productos/garbanzos.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 1700,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 3230,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 6120,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-20",
+      "nombre": "Porotos Aduki",
+      "categoria": "legumbres",
+      "descripcion": "Porotos japoneses de cocción rápida y sabor suave.",
+      "precio": 2600,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "organico"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 28,
+      "imagen": "productos/porotos-aduki.webp",
+      "presentaciones": [
+        {
+          "nombre": "250 g",
+          "precio": 2600,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "500 g",
+          "precio": 4940,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 9360,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-21",
+      "nombre": "Proteína Vegetal de Arveja",
+      "categoria": "suplementos",
+      "descripcion": "Aislado de arveja sabor vainilla. 22 g de proteína por porción.",
+      "precio": 21500,
+      "precio_anterior": 24900,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 12,
+      "imagen": "productos/proteina-arveja.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 21500,
+          "precio_anterior": 24900
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 39775,
+          "precio_anterior": 46065
+        }
+      ]
+    },
+    {
+      "ref": "sinter-22",
+      "nombre": "Colágeno Hidrolizado",
+      "categoria": "suplementos",
+      "descripcion": "Colágeno bovino hidrolizado con vitamina C. Sin sabor.",
+      "precio": 16800,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "sin-azucar"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 15,
+      "imagen": "productos/colageno-hidrolizado.webp",
+      "presentaciones": [
+        {
+          "nombre": "300 g",
+          "precio": 16800,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-23",
+      "nombre": "Magnesio Citrato",
+      "categoria": "suplementos",
+      "descripcion": "Citrato de magnesio de alta absorción.",
+      "precio": 9900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 40,
+      "imagen": "productos/magnesio-citrato.webp",
+      "presentaciones": [
+        {
+          "nombre": "60 cápsulas",
+          "precio": 9900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "120 cápsulas",
+          "precio": 17820,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-24",
+      "nombre": "Spirulina en Polvo",
+      "categoria": "suplementos",
+      "descripcion": "Alga spirulina pura, rica en proteínas y hierro.",
+      "precio": 8700,
+      "precio_anterior": null,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc",
+        "organico"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 0,
+      "imagen": "productos/spirulina.webp",
+      "presentaciones": [
+        {
+          "nombre": "100 g",
+          "precio": 8700,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "250 g",
+          "precio": 20010,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-25",
+      "nombre": "Yerba Mate Orgánica",
+      "categoria": "infusiones",
+      "descripcion": "Yerba con palo, estacionamiento natural, cultivo orgánico certificado.",
+      "precio": 4200,
+      "precio_anterior": null,
+      "etiquetas": [
+        "organico",
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 50,
+      "imagen": "productos/yerba-mate.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 4200,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 7980,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-26",
+      "nombre": "Té Verde Sencha",
+      "categoria": "infusiones",
+      "descripcion": "Hebras de té verde japonés estilo sencha.",
+      "precio": 3600,
+      "precio_anterior": null,
+      "etiquetas": [
+        "organico",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 35,
+      "imagen": "productos/te-verde-sencha.webp",
+      "presentaciones": [
+        {
+          "nombre": "100 g",
+          "precio": 3600,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-27",
+      "nombre": "Cúrcuma con Jengibre (blend)",
+      "categoria": "infusiones",
+      "descripcion": "Blend para golden milk: cúrcuma, jengibre, canela y pimienta.",
+      "precio": 3100,
+      "precio_anterior": 3500,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 25,
+      "imagen": "productos/curcuma-jengibre.webp",
+      "presentaciones": [
+        {
+          "nombre": "100 g",
+          "precio": 3100,
+          "precio_anterior": 3500
+        }
+      ]
+    },
+    {
+      "ref": "sinter-28",
+      "nombre": "Miel Pura de Monte",
+      "categoria": "almacen",
+      "descripcion": "Miel cruda de productores de Entre Ríos.",
+      "precio": 5200,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 30,
+      "imagen": "productos/miel-monte.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 5200,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 9620,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-29",
+      "nombre": "Mantequilla de Maní",
+      "categoria": "almacen",
+      "descripcion": "100% maní tostado. Sin azúcar, sin sal, sin aceites agregados.",
+      "precio": 3800,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano",
+        "sin-azucar"
+      ],
+      "destacado": true,
+      "nuevo": false,
+      "stock": 45,
+      "imagen": "productos/mantequilla-mani.webp",
+      "presentaciones": [
+        {
+          "nombre": "380 g",
+          "precio": 3800,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-30",
+      "nombre": "Aceite de Coco Neutro",
+      "categoria": "almacen",
+      "descripcion": "Aceite de coco desodorizado, ideal para cocinar a altas temperaturas.",
+      "precio": 6900,
+      "precio_anterior": null,
+      "etiquetas": [
+        "vegano",
+        "sin-tacc",
+        "keto"
+      ],
+      "destacado": false,
+      "nuevo": true,
+      "stock": 20,
+      "imagen": "productos/aceite-coco.webp",
+      "presentaciones": [
+        {
+          "nombre": "360 ml",
+          "precio": 6900,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-31",
+      "nombre": "Stevia Líquida",
+      "categoria": "almacen",
+      "descripcion": "Endulzante natural sin calorías.",
+      "precio": 2300,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-azucar",
+        "keto",
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 60,
+      "imagen": "productos/stevia-liquida.webp",
+      "presentaciones": [
+        {
+          "nombre": "100 ml",
+          "precio": 2300,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-32",
+      "nombre": "Galletitas de Arroz Sin TACC",
+      "categoria": "sin-tacc",
+      "descripcion": "Galletas de arroz integral infladas, con sal marina.",
+      "precio": 1600,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 80,
+      "imagen": "productos/galletitas-arroz.webp",
+      "presentaciones": [
+        {
+          "nombre": "Paquete 150 g",
+          "precio": 1600,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-33",
+      "nombre": "Fideos de Arroz Sin TACC",
+      "categoria": "sin-tacc",
+      "descripcion": "Fideos tipo tallarín de arroz, aptos celíacos.",
+      "precio": 2100,
+      "precio_anterior": null,
+      "etiquetas": [
+        "sin-tacc",
+        "vegano"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 40,
+      "imagen": "productos/fideos-arroz.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 2100,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-34",
+      "nombre": "Budín de Limón Sin TACC",
+      "categoria": "sin-tacc",
+      "descripcion": "Budín húmedo de limón con glaseado, elaborado en planta libre de gluten.",
+      "precio": 3400,
+      "precio_anterior": 3900,
+      "etiquetas": [
+        "sin-tacc"
+      ],
+      "destacado": false,
+      "nuevo": false,
+      "stock": 15,
+      "imagen": "productos/budin-limon.webp",
+      "presentaciones": [
+        {
+          "nombre": "Unidad 300 g",
+          "precio": 3400,
+          "precio_anterior": 3900
+        }
+      ]
+    },
+    {
+      "ref": "sinter-39",
+      "nombre": "Granola Horneada Premium con Pasta de Maní",
+      "categoria": "mixes",
+      "descripcion": "Granola premium horneada con avena, pasta de maní, maní, almendras, nueces y castañas de cajú. Libre de sellos. Ideal para el desayuno con yogur o leche.",
+      "precio": 4800,
+      "precio_anterior": null,
+      "etiquetas": [],
+      "destacado": true,
+      "nuevo": true,
+      "stock": 30,
+      "imagen": "productos/granola-pasta-mani.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 4800,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 8900,
+          "precio_anterior": null
+        }
+      ]
+    },
+    {
+      "ref": "sinter-40",
+      "nombre": "Granola Horneada Premium con Chocolate",
+      "categoria": "mixes",
+      "descripcion": "Granola premium horneada con avena, maní, copos de maíz sabor chocolate, chips de maíz y cacao amargo. Libre de sellos. Ideal para el desayuno o la merienda.",
+      "precio": 4900,
+      "precio_anterior": null,
+      "etiquetas": [],
+      "destacado": true,
+      "nuevo": true,
+      "stock": 30,
+      "imagen": "productos/granola-chocolate.webp",
+      "presentaciones": [
+        {
+          "nombre": "500 g",
+          "precio": 4900,
+          "precio_anterior": null
+        },
+        {
+          "nombre": "1 kg",
+          "precio": 9100,
+          "precio_anterior": null
+        }
+      ]
+    }
+  ]
+}
