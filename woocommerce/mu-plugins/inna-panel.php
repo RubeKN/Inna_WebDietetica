@@ -14,6 +14,12 @@ if ( defined( 'INNA_PANEL_COMPLETO' ) && INNA_PANEL_COMPLETO ) {
 	return;
 }
 
+// WP-CLI (instalar.sh, actualizaciones) carga el panel para activar plugins y temas:
+// los bloqueos de abajo lo cortarían sin avisar (redirigen y salen).
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	return;
+}
+
 /* =========================================================================
  * 1. Menú: solo las secciones del panel de Sinter
  * ====================================================================== */

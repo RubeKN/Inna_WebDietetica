@@ -18,6 +18,15 @@
   const noDisponible = () => Promise.reject(new Error("Se administra desde el panel de WooCommerce"));
   const VACIO = { STORE: {}, CATEGORIES: [], TAGS: {}, PRODUCTS: [], REVIEWS: [] };
 
+  // Si el backend no responde (o WordPress no está instalado), un aviso en vez de la página vacía.
+  function avisarSinCatalogo() {
+    const app = document.getElementById("app");
+    if (!app || app.querySelector(".inna-sin-catalogo")) return;
+    app.innerHTML = '<div class="inna-sin-catalogo" style="max-width:32rem;margin:4rem auto;padding:0 1rem;text-align:center">'
+      + "<h2>La tienda todavía no está lista</h2>"
+      + "<p>No pudimos cargar los productos. Probá de nuevo en unos minutos.</p></div>";
+  }
+
   let pedidoCatalogo = null;
   function catalogo() {
     pedidoCatalogo ??= fetch(API + "/catalogo", { credentials: "same-origin" })
@@ -25,7 +34,7 @@
         if (!res.ok) throw new Error("No pudimos cargar la tienda. Probá de nuevo en un rato.");
         return res.json();
       })
-      .catch((e) => { pedidoCatalogo = null; throw e; });
+      .catch((e) => { pedidoCatalogo = null; avisarSinCatalogo(); throw e; });
     return pedidoCatalogo.then((c) => clone({ ...VACIO, ...c }));
   }
 
