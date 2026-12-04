@@ -19,7 +19,32 @@ DEMO=1 npm start                # http://127.0.0.1:3000  ·  panel en /admin
 npm test                        # pruebas (usa la base sinter_test)
 ```
 
-## Ponerlo en producción (VPS, por ejemplo Hostinger KVM 1)
+## Ponerlo en el servidor con Docker + Cloudflare Tunnel (recomendado)
+
+Dos contenedores (`backend/docker-compose.yml`): **app** (Node) y **db** (PostgreSQL, sin puerto abierto).
+La app escucha solo en la propia máquina (`127.0.0.1:3000`) y Cloudflare Tunnel la publica con HTTPS.
+
+```bash
+git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git oui && cd oui/backend
+git checkout claude/oui-deploy
+cp .env.docker.example .env
+sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
+docker compose up -d --build                                   # levanta (y actualiza, después de git pull)
+docker compose run --rm app node backend/src/seed.js            # catálogo inicial (una sola vez)
+docker compose run --rm -e ADMIN_PASSWORD='clave-larga' app node backend/src/create-admin.js dueño@tienda.com "Nombre"
+```
+
+En Cloudflare Zero Trust → Tunnels → *Public hostname*: `oui.inna.com.ar` → `HTTP` → `localhost:3000`.
+El panel (`/admin`) solo deja entrar por HTTPS (cookies seguras): usar el dominio, no `http://ip:3000`.
+
+| Para… | Comando (desde `backend/`) |
+| --- | --- |
+| Ver qué pasa | `docker compose logs -f app` |
+| Actualizar | `git pull && docker compose up -d --build` |
+| Backup de la base | `docker compose exec -T db pg_dump -U tienda tienda > backup-$(date +%F).sql` |
+| Apagar / prender | `docker compose stop` / `docker compose start` |
+
+## Ponerlo en producción sin Docker (VPS, por ejemplo Hostinger KVM 1)
 
 1. Instalar Node 22, PostgreSQL 16 y Caddy o Nginx (para HTTPS automático).
 2. Crear la base y un usuario de PostgreSQL solo para la tienda.
