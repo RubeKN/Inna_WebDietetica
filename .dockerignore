@@ -1,0 +1,11 @@
+# Lo que NO entra en la imagen de la tienda Oui
+.git
+.vercel
+**/node_modules
+**/.env
+**/.DS_Store
+woocommerce
+backend/uploads
+backend/test
+README.md
+vercel.json
