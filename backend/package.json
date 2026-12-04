@@ -1,0 +1,24 @@
+{
+  "name": "sinter-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Servidor propio de la tienda: API, base de datos y panel",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/migrate.js",
+    "seed": "node src/seed.js",
+    "create-admin": "node src/create-admin.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/rate-limit": "^10.3.0",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  }
+}
