@@ -101,6 +101,7 @@
     paintIcons();
     refreshBadge();
     paintBrand();
+    DB.listOrders().then((o) => { lastNew = o[0]?.id; }).catch(() => {});
     route();
   }
 
@@ -108,6 +109,15 @@
   $("#menuBtn").addEventListener("click", () => openSide(true));
   $("#sideOverlay").addEventListener("click", () => openSide(false));
   $("#logoutBtn").addEventListener("click", async () => { await DB.logout(); location.hash = ""; showLogin(); });
+  // Con servidor: si una acción falla (validación, sesión vencida, sin conexión), se avisa en pantalla
+  if (DB.mode === "api") window.addEventListener("unhandledrejection", (e) => { if (e.reason?.message) toast(e.reason.message); });
+  // Con el servidor propio (y sin modo demo) no se muestra nada de la demo
+  if (DB.mode === "api" && !DB.isDemo) {
+    $("#resetDemo").hidden = true;
+    $(".badge-demo")?.remove();
+  } else if (DB.mode === "api") {
+    $(".badge-demo")?.setAttribute("title", "Datos de demostración guardados en el servidor");
+  }
   $("#resetDemo").addEventListener("click", async () => {
     if (!confirm("¿Restablecer la demo? Se borran los cambios hechos en este navegador y vuelven los datos originales.")) return;
     await DB.reset(); toast("Demo restablecida"); route();
@@ -413,7 +423,7 @@
       const id = Number(b.closest(".pitem").dataset.id); const p = products.find((x) => x.id === id);
       if (b.dataset.act === "dup") {
         const copy = { ...JSON.parse(JSON.stringify(p)), id: Math.max(...products.map((x) => x.id)) + 1, name: `${p.name} (copia)`, paused: true, featured: false, isNew: false };
-        await DB.saveProduct(copy); toast("Producto duplicado (queda pausado)"); location.hash = `#/productos/${copy.id}`;
+        const saved = await DB.saveProduct(copy); toast("Producto duplicado (queda pausado)"); location.hash = `#/productos/${saved?.id ?? copy.id}`;
       }
       if (b.dataset.act === "del") {
         if (!confirm(`¿Eliminar "${p.name}"? Esta acción no se puede deshacer.`)) return;
@@ -750,7 +760,7 @@
         if (stockDelta) { const want = d.stock; d.stock = found.stock; await DB.saveProduct(d); await DB.adjustStock(d.id, stockDelta, "Ajuste manual"); d.stock = want; }
         else await DB.saveProduct(d);
       }
-      catch { return toast("No se pudo guardar (¿foto muy pesada?)"); }
+      catch (err) { return toast(DB.mode === "api" && err?.message ? err.message : "No se pudo guardar (¿foto muy pesada?)"); }
       toast(isNew ? "Producto creado" : "Cambios guardados");
       location.hash = "#/productos";
     });
@@ -889,6 +899,7 @@
 
   // Cancela solos los pedidos sin confirmar que pasaron el tiempo configurado
   async function expireUnconfirmed() {
+    if (DB.mode === "api") return 0;   // con servidor propio la cancelación automática corre en el servidor
     const [orders, store] = await Promise.all([DB.listOrders(), DB.getStore()]);
     const hours = Number(store.autoCancelHours) || 0; if (!hours) return 0;
     const limit = hours * 3600000; let n = 0;
@@ -960,6 +971,12 @@
   }
 
   async function setStatus(o, status, extra = {}) {
+    if (DB.setOrderStatus) {
+      const r = await DB.setOrderStatus(o.id, status);
+      Object.assign(o, r.order);
+      refreshBadge();
+      return r.stock;
+    }
     const history = [...(o.history || firstHistory(o)), { status, at: new Date().toISOString(), ...extra }];
     const r = await applyStock(o, status);
     const patch = { status, history, ...(r ? { stockApplied: r.stockApplied } : {}) };
@@ -1174,8 +1191,7 @@
 
   // Pedidos nuevos desde la tienda (otra pestaña): se actualiza solo
   let lastNew = null;
-  window.addEventListener("storage", async (e) => {
-    if (e.key !== "sinter_demo_db" || $("#shell").hidden) return;
+  async function checkNewOrders() {
     const orders = await DB.listOrders();
     const newest = orders[0]?.id;
     if (lastNew && newest && newest !== lastNew && orders[0].status === "sin_confirmar" && !orders[0].demo) toast(`Nuevo pedido ${newest} de ${orders[0].customer?.name || "un cliente"}`);
@@ -1184,8 +1200,11 @@
     const sec = location.hash.replace(/^#\/?/, "").split("/");
     if (sec[0] === "pedidos" && !sec[1]) renderOrders();
     if (!sec[0] || sec[0] === "inicio") renderDashboard();
-  });
-  DB.listOrders().then((o) => { lastNew = o[0]?.id; });
+  }
+  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (sinter_, oui_, vital_...)
+  window.addEventListener("storage", (e) => { if (/_demo_db$/.test(e.key || "") && !$("#shell").hidden) checkNewOrders(); });
+  // Con servidor: se revisa cada 30 segundos mientras el panel está abierto y a la vista
+  if (DB.mode === "api") setInterval(() => { if (!$("#shell").hidden && document.visibilityState === "visible") checkNewOrders().catch(() => {}); }, 30000);
 
   /* =======================================================================
      Etapa 4 — utilidades
