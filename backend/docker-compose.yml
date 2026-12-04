@@ -1,0 +1,51 @@
+# Tienda Oui en el servidor: dos contenedores conectados por la red interna de Docker.
+#   app (Node + Fastify) -> tienda, panel y API. Puerto solo en la propia máquina (lo usa Cloudflare Tunnel)
+#   db  (PostgreSQL 16)  -> base de datos. Sin puerto abierto: solo la ve "app"
+#
+# Desde backend/:
+#   cp .env.docker.example .env && nano .env        (una sola vez)
+#   docker compose up -d --build                    -> levanta o actualiza
+#   docker compose run --rm app node backend/src/seed.js     -> carga el catálogo (primera vez)
+#   docker compose run --rm -e ADMIN_PASSWORD='...' app node backend/src/create-admin.js mail@x.com "Nombre"
+#   docker compose logs -f app                      -> ver qué pasa
+
+name: oui
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tienda}
+      POSTGRES_USER: ${DB_USER:-tienda}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en backend/.env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${DB_USER:-tienda}:${DB_PASSWORD}@db:5432/${DB_NAME:-tienda}
+      # Una sola capa de proxy delante (Cloudflare Tunnel): la IP real es la última de X-Forwarded-For
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      DEMO: ${DEMO:-0}
+    ports:
+      # Solo la propia máquina (cloudflared). Para probar desde la red o Tailscale: BIND=0.0.0.0 en .env
+      - "${BIND:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  db_data:
+  uploads:
