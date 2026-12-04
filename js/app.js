@@ -1084,8 +1084,9 @@
     form.addEventListener("change", renderTotals);
     renderTotals();
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (form.dataset.busy) return;
       const data = Object.fromEntries(new FormData(form));
       const t = calc();
       const missing = [];
@@ -1098,33 +1099,52 @@
       }
       store.set("sinter_customer", { name: data.name, phone: data.phone, address: data.address, ref: data.ref });
 
-      const orderId = "S" + Date.now().toString(36).toUpperCase().slice(-6);
-      const msg = [
+      const buildMsg = (orderId, tt, lines) => [
         `*Nuevo pedido ${orderId}*`,
         "",
-        ...cart.lines().map((l) => l.v === -1 ? `• ${Bulk.label(l.g)} de ${l.p.name} (suelto) — ${money(l.total)}` : `• ${l.qty}x ${l.p.name} (${l.label}) — ${money(l.total)}`),
+        ...lines,
         "",
-        `Subtotal: ${money(t.sub)}`,
-        t.disc ? `Desc. transferencia: -${money(t.disc)}` : null,
-        `Envío: ${t.ship ? money(t.ship) : "Gratis"}`,
-        `*Total: ${money(t.total)}*`,
+        `Subtotal: ${money(tt.sub)}`,
+        tt.disc ? `Desc. transferencia: -${money(tt.disc)}` : null,
+        `Envío: ${tt.ship ? money(tt.ship) : "Gratis"}`,
+        `*Total: ${money(tt.total)}*`,
         "",
         `*Cliente:* ${data.name} · ${data.phone}`,
         t.delivery === "envio" ? `*Envío a:* ${data.address}${data.ref ? " (" + data.ref + ")" : ""}` : "*Retiro en el local*",
         `*Pago:* ${data.pay}`,
         data.notes ? `*Notas:* ${data.notes}` : null
       ].filter((x) => x !== null).join("\n");
-
-      // El pedido queda registrado para el panel de administración
-      window.DB.createOrder({
-        id: orderId,
+      const order = {
         customer: { name: data.name, phone: data.phone, address: t.delivery === "envio" ? data.address : "", ref: data.ref || "" },
         delivery: t.delivery, pay: data.pay, notes: data.notes || "",
         items: cart.lines().map((l) => ({ id: l.p.id, name: l.p.name, variant: l.label, qty: l.qty, unit: l.unit, ...(l.v === -1 ? { grams: l.g } : {}) })),
         subtotal: t.sub, discount: Math.round(t.disc), shipping: t.ship, total: Math.round(t.total)
-      }).catch(() => {});
+      };
 
-      window.open(waLink(msg), "_blank", "noopener");
+      let orderId, msg;
+      if (window.DB.mode === "api") {
+        // Con servidor: el pedido se registra primero (el servidor revisa precios y stock y da el código)
+        const btn = form.querySelector('button[type="submit"], .btn--wa');
+        const w = window.open("", "_blank");   // se abre ya, si no el navegador bloquea la ventana de WhatsApp
+        form.dataset.busy = "1"; if (btn) btn.disabled = true;
+        let saved;
+        try { saved = await window.DB.createOrder(order); }
+        catch (err) {
+          w?.close(); delete form.dataset.busy; if (btn) btn.disabled = false;
+          return toast(err.message || "No se pudo enviar el pedido. Probá de nuevo.");
+        }
+        orderId = saved.id;
+        const tt = { sub: saved.subtotal, disc: saved.discount, ship: saved.shipping, total: saved.total };
+        msg = buildMsg(orderId, tt, saved.items.map((it) => it.grams ? `• ${Bulk.label(it.grams)} de ${it.name} (suelto) — ${money(it.unit * it.qty)}` : `• ${it.qty}x ${it.name} (${it.variant}) — ${money(it.unit * it.qty)}`));
+        t.total = saved.total;
+        if (w) { w.opener = null; w.location.href = waLink(msg); }
+      } else {
+        orderId = "S" + Date.now().toString(36).toUpperCase().slice(-6);
+        msg = buildMsg(orderId, t, cart.lines().map((l) => l.v === -1 ? `• ${Bulk.label(l.g)} de ${l.p.name} (suelto) — ${money(l.total)}` : `• ${l.qty}x ${l.p.name} (${l.label}) — ${money(l.total)}`));
+        // El pedido queda registrado para el panel de administración
+        window.DB.createOrder({ id: orderId, ...order }).catch(() => {});
+        window.open(waLink(msg), "_blank", "noopener");
+      }
       cart.clear();
       app.innerHTML = `<div class="container"><div class="page"><div class="success">
         <div class="success__icon">${ICON.check(56)}</div>
