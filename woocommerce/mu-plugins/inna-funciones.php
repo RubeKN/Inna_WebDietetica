@@ -18,6 +18,11 @@ defined( 'ABSPATH' ) || exit;
  *    de terceros de la Fase 2 (un plugin menos que mantener).
  * ---------------------------------------------------------------------- */
 
+/** Imagen de la marca (logo) que sirve el contenedor frontend en /img/. */
+function inna_logo_url( $archivo ) {
+	return home_url( '/img/' . $archivo );
+}
+
 /** Precio como texto plano: "$ 6.200". */
 function inna_plata( $monto ) {
 	return html_entity_decode( wp_strip_all_tags( wc_price( $monto ) ), ENT_QUOTES, 'UTF-8' );

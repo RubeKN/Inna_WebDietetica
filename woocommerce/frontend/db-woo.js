@@ -1,27 +1,39 @@
 /* =========================================================================
    Adaptador WooCommerce de la capa de datos de Sinter (reemplaza a js/db.js)
    -------------------------------------------------------------------------
-   La tienda (sinter/js/app.js) no cambia: sigue hablando con window.DB.
-   - loadCatalog(): el catálogo lo arma WooCommerce y viene en la página
-     (window.INNA.catalogo, ver tienda.php y mu-plugins/inna-tienda-api.php).
+   Lo sirve el contenedor "frontend" (nginx) en lugar de js/db.js, ver
+   frontend/nginx.conf. La tienda (js/app.js) no cambia: sigue hablando con window.DB.
+   - loadCatalog(): pide el catálogo al backend (GET /wp-json/inna/v1/catalogo,
+     ver mu-plugins/inna-tienda-api.php).
    - createOrder(): crea el pedido en WooCommerce (POST /wp-json/inna/v1/pedido).
      El servidor recalcula precios, envío y descuento, descuenta el stock y
      devuelve el número de pedido y el mensaje de WhatsApp.
-   La administración (productos, stock, pedidos) se hace en el panel de
-   WordPress o en la app de WooCommerce, no desde acá.
+   La administración (productos, stock, pedidos) se hace en el panel (/wp-admin).
    ========================================================================= */
 (() => {
   "use strict";
 
-  const INNA = window.INNA || {};
+  const API = "/wp-json/inna/v1";
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const noDisponible = () => Promise.reject(new Error("Se administra desde el panel de WooCommerce"));
+  const VACIO = { STORE: {}, CATEGORIES: [], TAGS: {}, PRODUCTS: [], REVIEWS: [] };
+
+  let pedidoCatalogo = null;
+  function catalogo() {
+    pedidoCatalogo ??= fetch(API + "/catalogo", { credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) throw new Error("No pudimos cargar la tienda. Probá de nuevo en un rato.");
+        return res.json();
+      })
+      .catch((e) => { pedidoCatalogo = null; throw e; });
+    return pedidoCatalogo.then((c) => clone({ ...VACIO, ...c }));
+  }
 
   async function createOrder(o) {
-    const res = await fetch(INNA.pedido, {
+    const res = await fetch(API + "/pedido", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-WP-Nonce": INNA.nonce || "" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         customer: o.customer,
         delivery: o.delivery,
@@ -37,12 +49,12 @@
 
   window.DB = {
     mode: "woocommerce",
-    loadCatalog: () => Promise.resolve(clone(INNA.catalogo || { STORE: {}, CATEGORIES: [], TAGS: {}, PRODUCTS: [], REVIEWS: [] })),
-    getProducts: () => Promise.resolve(clone(INNA.catalogo?.PRODUCTS || [])),
-    getStore: () => Promise.resolve(clone(INNA.catalogo?.STORE || {})),
-    getCategories: () => Promise.resolve(clone(INNA.catalogo?.CATEGORIES || [])),
-    getTags: () => Promise.resolve(clone(INNA.catalogo?.TAGS || {})),
-    getReviews: () => Promise.resolve(clone(INNA.catalogo?.REVIEWS || [])),
+    loadCatalog: catalogo,
+    getProducts: () => catalogo().then((c) => c.PRODUCTS),
+    getStore: () => catalogo().then((c) => c.STORE),
+    getCategories: () => catalogo().then((c) => c.CATEGORIES),
+    getTags: () => catalogo().then((c) => c.TAGS),
+    getReviews: () => catalogo().then((c) => c.REVIEWS),
     createOrder,
     saveProduct: noDisponible, saveProducts: noDisponible, deleteProduct: noDisponible,
     saveStore: noDisponible, saveCategories: noDisponible, saveTags: noDisponible, saveReviews: noDisponible,

@@ -15,9 +15,9 @@ add_action(
 );
 
 /* -------------------------------------------------------------------------
- * La tienda (portada) usa el frontend de Sinter: sinter/css/styles.css y
- * sinter/js/app.js, los mismos archivos de la web original (en Docker se montan
- * desde la raíz del repo). Los datos salen de WooCommerce con js/db-woo.js.
+ * La tienda (portada) no la arma WordPress: la sirve el contenedor "frontend"
+ * (nginx) con la web de Sinter, y los datos salen de /wp-json/inna/v1
+ * (ver frontend/ y mu-plugins/inna-tienda-api.php).
  * Kadence queda para las páginas de WordPress (Mi cuenta, pedido recibido, etc.).
  * ---------------------------------------------------------------------- */
 
@@ -38,14 +38,5 @@ add_action(
 			wp_safe_redirect( $destino );
 			exit;
 		}
-	}
-);
-
-/** Portada = la tienda completa. */
-add_filter(
-	'template_include',
-	function ( $plantilla ) {
-		// is_home() también: así la portada es la tienda aunque se cambie "Ajustes > Lectura"
-		return is_front_page() || is_home() ? get_stylesheet_directory() . '/tienda.php' : $plantilla;
 	}
 );

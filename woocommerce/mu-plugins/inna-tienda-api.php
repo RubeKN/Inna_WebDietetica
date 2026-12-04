@@ -175,7 +175,7 @@ function inna_catalogo() {
 		'name'             => $nombre,
 		'shortName'        => $extra['nombre_corto'] ?? mb_strtoupper( strtok( $nombre, ' ' ) ),
 		'tagline'          => get_bloginfo( 'description' ),
-		'logo'             => $extra['logo'] ?? content_url( 'sinter/img/logo-192.png' ),
+		'logo'             => $extra['logo'] ?? inna_logo_url( 'logo-192.png' ),
 		'colorBrand'       => $extra['color'] ?? '#c9d58b',
 		'colorDark'        => $extra['color_oscuro'] ?? '#213f2f',
 		'address'          => $extra['direccion'] ?? '',
@@ -216,12 +216,27 @@ function inna_catalogo() {
 }
 
 /* -------------------------------------------------------------------------
- * Pedidos: POST /wp-json/inna/v1/pedido
+ * API para el frontend (contenedor nginx, ver frontend/db-woo.js):
+ *   GET  /wp-json/inna/v1/catalogo  -> lo mismo que inna_catalogo()
+ *   POST /wp-json/inna/v1/pedido    -> crea el pedido
  * ---------------------------------------------------------------------- */
 
 add_action(
 	'rest_api_init',
 	function () {
+		register_rest_route(
+			'inna/v1',
+			'/catalogo',
+			array(
+				'methods'             => 'GET',
+				'callback'            => function () {
+					$respuesta = rest_ensure_response( inna_catalogo() );
+					$respuesta->header( 'Cache-Control', 'no-cache' );
+					return $respuesta;
+				},
+				'permission_callback' => '__return_true', // es lo que ve cualquiera en la tienda
+			)
+		);
 		register_rest_route(
 			'inna/v1',
 			'/pedido',

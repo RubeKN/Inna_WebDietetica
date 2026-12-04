@@ -30,6 +30,7 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | Empezar de cero (borra todo) | `docker compose down -v` y después `./scripts/instalar.sh` |
 | Usar WP-CLI | `docker compose run --rm cli plugin list` |
 | Ver errores de PHP | `docker compose logs -f wordpress` |
+| Ver pedidos al frontend (nginx) | `docker compose logs -f frontend` |
 | Regenerar el catálogo si cambia `js/data.js` | `node scripts/exportar_catalogo.mjs` (desde `woocommerce/`) |
 | Prueba de punta a punta | `cd pruebas && npm install && npx playwright install chromium && node tienda.mjs` |
 
@@ -37,16 +38,17 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 
 | Carpeta / archivo | Qué es |
 | --- | --- |
-| `docker-compose.yml` | WordPress 7 + MariaDB + WP-CLI |
+| `docker-compose.yml` | Tres contenedores: `frontend` (nginx), `wordpress` (backend) y `db` (MariaDB), más WP-CLI |
+| `frontend/` | Contenedor de la tienda: `nginx.conf` (sirve la web Sinter y le pasa el resto al backend) y `db-woo.js` (adaptador de datos) |
 | `scripts/instalar.sh` | Instala todo: WordPress en español, Kadence, WooCommerce, configuración y catálogo |
 | `scripts/configurar_woocommerce.php` | Moneda ARS, inventario, pagos (WhatsApp y transferencia), envíos, atributos |
 | `scripts/cargar_catalogo.php` | Carga un catálogo JSON: categorías, productos, presentaciones, fotos |
 | `scripts/exportar_catalogo.mjs` | Convierte `js/data.js` de la web Sinter a `datos/sinter.json` |
 | `datos/sinter.json` | Catálogo de ejemplo. **Mismo formato que va a devolver la IA en n8n** |
-| `tema/inna-tema/` | Tema: la portada es el frontend de Sinter (`tienda.php` + `js/db-woo.js`); Kadence queda para Mi cuenta y páginas sueltas |
+| `tema/inna-tema/` | Tema hijo de Kadence para las páginas de WordPress (Mi cuenta, pedido recibido) |
 | `mu-plugins/inna-funciones.php` | Lógica propia, siempre activa: mensaje de WhatsApp, barra de envío gratis, descuento por transferencia |
 | `mu-plugins/inna-panel.php` | Panel reducido a las secciones del panel de Sinter, con su estética; bloquea Apariencia, Ajustes, Plugins, etc. |
-| `mu-plugins/inna-tienda-api.php` | Catálogo de WooCommerce para el frontend y `POST /wp-json/inna/v1/pedido` (crea el pedido real) |
+| `mu-plugins/inna-tienda-api.php` | API para el frontend: `GET /wp-json/inna/v1/catalogo` y `POST /wp-json/inna/v1/pedido` (crea el pedido real) |
 | `pruebas/tienda.mjs` | Compra automática de punta a punta con capturas (con `ORIGINAL=...` compara con la web Sinter) |
 | `php/inna.ini` | Memoria de PHP (WooCommerce necesita más de 128 MB) |
 
@@ -54,9 +56,21 @@ Los cambios en `tema/`, `mu-plugins/`, `css/` y `js/` se ven al instante recarga
 
 ## Cómo se arma la tienda (B4)
 
-La tienda que ve el cliente es **la misma web Sinter** (`index.html`, `css/styles.css`, `js/app.js` de la raíz del repo).
-Docker la monta en `wp-content/sinter/`, así hay una sola copia del código.
-El backend es **solo WooCommerce**:
+Son tres contenedores conectados por la red interna de Docker. Solo el frontend abre un puerto:
+
+```
+navegador ──► frontend (nginx, :8080) ──► wordpress (WooCommerce) ──► db (MariaDB)
+              /, /css, /js, /img            /wp-admin, /wp-json,
+              (la web Sinter)               /wp-content, /wp-login.php
+```
+
+- **frontend**: sirve **la misma web Sinter** (`index.html`, `css/`, `js/`, `img/` de la raíz del repo, una sola copia del código).
+  En lugar de `js/data.js` + `js/db.js` (la demo) entrega `frontend/db-woo.js`, que pide el catálogo a
+  `GET /wp-json/inna/v1/catalogo` y manda los pedidos a `POST /wp-json/inna/v1/pedido`. Todo lo demás se lo pasa al backend.
+- **wordpress**: WordPress + WooCommerce. No tiene puerto propio: se entra por el frontend (`/wp-admin`).
+- **db**: MariaDB. Solo la ve el backend.
+
+Como todo pasa por la misma dirección, no hay problemas de CORS ni de cookies. El backend es **solo WooCommerce**:
 
 | Qué | Dónde vive |
 | --- | --- |

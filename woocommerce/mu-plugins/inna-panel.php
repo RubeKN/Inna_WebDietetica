@@ -150,7 +150,7 @@ add_action(
 	function ( WP_Admin_Bar $barra ) {
 		$extra  = (array) get_option( 'inna_tienda', array() );
 		$nombre = $extra['nombre_corto'] ?? mb_strtoupper( strtok( get_bloginfo( 'name' ), ' ' ) );
-		$logo   = $extra['logo'] ?? content_url( 'sinter/img/logo-96.png' );
+		$logo   = $extra['logo'] ?? inna_logo_url( 'logo-96.png' );
 		$barra->add_node(
 			array(
 				'id'    => 'site-name',
@@ -454,7 +454,7 @@ add_action( 'admin_head', 'inna_panel_estilos' );
 add_action(
 	'login_enqueue_scripts',
 	function () {
-		$logo = esc_url( content_url( 'sinter/img/logo-192.png' ) );
+		$logo = esc_url( inna_logo_url( 'logo-192.png' ) );
 		echo '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">';
 		echo "<style>
 		body.login { background: radial-gradient(circle at 20% 10%, #2f5a43 0, transparent 45%), #213f2f; font-family: Manrope, system-ui, sans-serif; }
