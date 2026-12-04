@@ -1208,10 +1208,10 @@ add_action(
 		// Costos de envío: en la zona de envío de WooCommerce
 		$envio = inna_envio_config();
 		if ( $envio['domicilio'] ) {
-			update_option( $envio['domicilio']->get_instance_option_key(), array_merge( $envio['domicilio']->instance_settings, array( 'cost' => (string) (float) ( $d['costo_envio'] ?? 0 ) ) ) );
+			inna_guardar_envio( $envio['domicilio'], 'cost', (string) (float) ( $d['costo_envio'] ?? 0 ) );
 		}
 		if ( $envio['gratis'] ) {
-			update_option( $envio['gratis']->get_instance_option_key(), array_merge( $envio['gratis']->instance_settings, array( 'min_amount' => (string) (float) ( $d['envio_gratis'] ?? 0 ) ) ) );
+			inna_guardar_envio( $envio['gratis'], 'min_amount', (string) (float) ( $d['envio_gratis'] ?? 0 ) );
 		}
 		WC_Cache_Helper::get_transient_version( 'shipping', true );
 		inna_panel_volver( 'inna-config', 'Configuración guardada.' );
@@ -1247,3 +1247,31 @@ function inna_panel_config() {
 	$campo( 'envio_gratis', 'Envío gratis desde', $t['freeShippingFrom'], 'number' );
 	echo '</div></div><div class="inna-acciones"><button class="button button-primary">Guardar configuración</button></div></form></div>';
 }
+
+/**
+ * Cambia un campo de un método de envío con el mismo guardado que usa WooCommerce en
+ * su pantalla (validación, filtros y hooks incluidos), sin escribir sus opciones a mano.
+ */
+function inna_guardar_envio( WC_Shipping_Method $metodo, $campo, $valor ) {
+	$datos = array();
+	foreach ( $metodo->get_instance_form_fields() as $clave => $definicion ) {
+		$actual = $metodo->get_option( $clave );
+		// Las casillas solo se mandan si están tildadas (igual que un formulario)
+		if ( 'checkbox' === ( $definicion['type'] ?? '' ) && 'yes' !== $actual ) {
+			continue;
+		}
+		$datos[ $metodo->get_field_key( $clave ) ] = $actual;
+	}
+	$datos[ $metodo->get_field_key( $campo ) ] = $valor;
+	$metodo->set_post_data( $datos );
+	// WooCommerce guarda solo si el pedido dice qué instancia es (como en su pantalla de envíos)
+	$antes                  = $_REQUEST['instance_id'] ?? null; // phpcs:ignore WordPress.Security
+	$_REQUEST['instance_id'] = $metodo->get_instance_id();
+	$metodo->process_admin_options();
+	if ( null === $antes ) {
+		unset( $_REQUEST['instance_id'] );
+	} else {
+		$_REQUEST['instance_id'] = $antes;
+	}
+}
+

@@ -33,6 +33,7 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | Ver pedidos al frontend (nginx) | `docker compose logs -f frontend` |
 | Regenerar el catálogo si cambia `js/data.js` | `node scripts/exportar_catalogo.mjs` (desde `woocommerce/`) |
 | Prueba de punta a punta | `cd pruebas && npm install && npx playwright install chromium && node tienda.mjs` |
+| Prueba del panel | `cd pruebas && node panel.mjs` (abre todas las secciones y revisa los bloqueos) |
 
 ## Qué hay en cada carpeta
 
@@ -49,6 +50,7 @@ El script se puede correr de nuevo cuando quieran: no duplica nada.
 | `mu-plugins/inna-funciones.php` | Lógica propia, siempre activa: mensaje de WhatsApp, barra de envío gratis, descuento por transferencia |
 | `mu-plugins/inna-panel.php` | Panel reducido a las secciones del panel de Sinter, con su estética; bloquea Apariencia, Ajustes, Plugins, etc. |
 | `mu-plugins/inna-tienda-api.php` | API para el frontend: `GET /wp-json/inna/v1/catalogo` y `POST /wp-json/inna/v1/pedido` (crea el pedido real) |
+| `pruebas/panel.mjs` | Entra al panel, abre todas las secciones y revisa que lo bloqueado siga bloqueado |
 | `pruebas/tienda.mjs` | Compra automática de punta a punta con capturas (con `ORIGINAL=...` compara con la web Sinter) |
 | `php/inna.ini` | Memoria de PHP (WooCommerce necesita más de 128 MB) |
 
@@ -84,10 +86,23 @@ Como todo pasa por la misma dirección, no hay problemas de CORS ni de cookies. 
 Diferencias con la demo: no hay venta suelta por gramos (cada presentación tiene su precio en WooCommerce)
 y las páginas `/tienda/`, `/producto/...`, `/carrito/` y `/finalizar-compra/` redirigen a la portada.
 
+## Actualizar WooCommerce o WordPress
+
+Nuestro código no modifica WooCommerce (ver `CLAUDE.md` en la raíz), así que actualizar no pisa nada. Igual, siempre así:
+
+1. **Primero en una compu, nunca directo en el servidor:**
+   `docker compose run --rm cli plugin update woocommerce` (o `cli core update`).
+2. Correr las pruebas: `cd pruebas && node tienda.mjs && node panel.mjs`.
+3. Si pasan, anotar la versión en `WC_VERSION` (`.env.example` y el `.env` del servidor), y recién ahí actualizar el servidor
+   (snapshot de la VM antes).
+4. Si algo falla, se arregla en `mu-plugins/` (nunca en WooCommerce) o se vuelve a la versión anterior:
+   `docker compose run --rm cli plugin install woocommerce --version=X.Y.Z --force`.
+
 ## Reglas
 
 - **Nada de claves en el repo.** Para cambiar valores, copiar `.env.example` a `.env` (está en `.gitignore`).
-- **Lógica en `mu-plugins/`, estética en `tema/`.** Así una tienda sigue funcionando aunque cambie el tema.
+- **WooCommerce no se toca, se usa:** solo hooks y su API pública. Las reglas completas están en `CLAUDE.md` (raíz).
+- **Lógica en `mu-plugins/`, estética en `tema/` y `frontend/`.** Así una tienda sigue funcionando aunque cambie el tema.
 - **Plugins de terceros: menos de 8.** Hoy hay 1 (WooCommerce). El pedido por WhatsApp lo hacemos nosotros.
 - La carpeta `woocommerce/` no se publica en Vercel (`.vercelignore`).
 

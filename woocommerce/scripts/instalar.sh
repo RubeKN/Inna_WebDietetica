@@ -38,7 +38,8 @@ wp plugin delete hello akismet 2>/dev/null || true
 paso "Instalando tema y plugins (regla de oro: menos de 8 plugins)"
 wp theme is-installed kadence || wp theme install kadence
 wp theme activate inna-tema
-wp plugin is-installed woocommerce || wp plugin install woocommerce
+# WC_VERSION (en .env) fija la versión probada; vacío = la última
+wp plugin is-installed woocommerce || wp plugin install woocommerce ${WC_VERSION:+--version="$WC_VERSION"}
 wp plugin activate woocommerce
 wp language plugin install woocommerce es_AR || true
 wp theme delete twentytwentythree twentytwentyfour 2>/dev/null || true

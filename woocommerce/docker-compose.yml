@@ -97,6 +97,7 @@ services:
       WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-admin}
       WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.com}
       STORE_WHATSAPP: ${STORE_WHATSAPP:-5491100000000}
+      WC_VERSION: ${WC_VERSION:-}
       WP_CLI_CACHE_DIR: /tmp/wp-cli-cache   # el usuario www-data no puede escribir en /.wp-cli
     volumes:
       - wp_data:/var/www/html
