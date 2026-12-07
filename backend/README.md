@@ -21,6 +21,12 @@ npm test                        # pruebas (usa la base sinter_test)
 
 ## Ponerlo en el servidor con Docker + Cloudflare Tunnel (recomendado)
 
+**Atajo: `make`** (desde la raíz del repo; en Ubuntu: `sudo apt install -y make`).
+`make` prende todo: la primera vez crea `backend/.env` con una clave al azar, construye, espera a que esté sano y
+carga el catálogo. Se puede correr las veces que quieran, no duplica nada. Después: `make admin` (cuenta del panel),
+`make status`, `make logs`, `make update`, `make backup`, `make down`. Lista completa: `make help`.
+Abajo, lo mismo paso a paso.
+
 Dos contenedores (`backend/docker-compose.yml`): **app** (Node) y **db** (PostgreSQL, sin puerto abierto).
 La app escucha solo en la propia máquina (`127.0.0.1:3000`) y Cloudflare Tunnel la publica con HTTPS.
 
