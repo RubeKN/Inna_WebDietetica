@@ -76,7 +76,8 @@ export function armar(marca, salida = path.join(RAIZ, ".sitio", marca)) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const [marca, salida] = process.argv.slice(2);
-    if (!marca) throw new Error("Uso: node scripts/armar-tienda.mjs <marca> [salida]   ·   marcas: " + marcasDisponibles().join(", "));
+    if (!marca) throw new Error("Falta la marca. Uso: node scripts/armar-tienda.mjs <marca> [salida]  ·  en Vercel: variable de entorno MARCA" +
+      "  ·  marcas: " + marcasDisponibles().join(", "));
     if (marca === "--todas") {
       for (const m of marcasDisponibles()) console.log(`${m}: ${path.relative(RAIZ, armar(m))}`);
     } else {
