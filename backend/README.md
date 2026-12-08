@@ -8,65 +8,48 @@ en PostgreSQL. En Vercel la tienda sigue funcionando como demo, sin cambios.
 **Stack:** Node.js 22 · Fastify 5 · PostgreSQL 16. Dependencias mínimas: `fastify`,
 `@fastify/cookie`, `@fastify/rate-limit` y `pg` (0 vulnerabilidades en `npm audit`).
 
-## Ramas de Oui y cómo se publica un cambio
+## Ramas y marcas
 
-| Rama | Para qué |
-|---|---|
-| `oui-dev` | **Trabajo.** Todos los cambios van acá primero. |
-| `oui` | **Producción.** Es lo que corre en `https://oui.inna.com.ar`. Solo recibe merges de `oui-dev`. |
-
-```
-oui-dev  ──(probado)──►  merge  ──►  oui  ──►  en la VM: make update
-```
-
-1. Hacer los cambios en `oui-dev` y subirlos (`git push`).
-2. Probarlos (`cd backend && npm test`, y mirar la tienda en una compu).
-3. En GitHub: **Pull requests → New pull request**, base `oui` ← compare `oui-dev` → **Merge**.
-4. En la VM: `cd ~/oui && make update` (antes: `make backup` si el cambio es grande).
-
-Nunca se commitea directo en `oui` ni se editan archivos dentro de la VM.
+El backend es **el mismo para todas las tiendas**. Qué tienda es cada instalación lo dice
+`MARCA` en `backend/.env` (`oui`, `vital`, `raices`...): de ahí salen el nombre del proyecto de
+Docker, su base de datos y sus fotos, y la tienda que se arma con `scripts/armar-tienda.mjs`.
+Ramas: `dev` (trabajo) → PR → `prod` (servidor). Ver el README de la raíz.
 
 ## Levantarlo en una compu (desarrollo)
 
 ```bash
+node scripts/armar-tienda.mjs vital     # desde la raíz: arma la tienda de la marca en .sitio/vital
 cd backend
 npm install
 # base de datos local: usuario sinter / clave sinter_dev / base sinter_dev
-npm run seed -- --demo          # carga el catálogo, pedidos de ejemplo y el usuario de prueba
-DEMO=1 npm start                # http://127.0.0.1:3000  ·  panel en /admin
-npm test                        # pruebas (usa la base sinter_test)
+MARCA=vital npm run seed -- --demo      # catálogo, pedidos de ejemplo y usuario de prueba de esa marca
+MARCA=vital DEMO=1 npm start            # http://127.0.0.1:3000  ·  panel en /admin
+npm test                                # pruebas (base sinter_test; TEST_MARCA=vital para otra marca)
 ```
+
+Si cambiás algo de la tienda (`js/`, `css/`, `marcas/`), volvé a correr `armar-tienda.mjs`.
 
 ## Ponerlo en el servidor con Docker + Cloudflare Tunnel (recomendado)
 
-**Atajo: `make`** (desde la raíz del repo; en Ubuntu: `sudo apt install -y make`).
-`make` prende todo: la primera vez crea `backend/.env` con una clave al azar, construye, espera a que esté sano y
-carga el catálogo. Se puede correr las veces que quieran, no duplica nada. Después: `make admin` (cuenta del panel),
-`make status`, `make logs`, `make update`, `make backup`, `make down`. Lista completa: `make help`.
-Abajo, lo mismo paso a paso.
-
-Dos contenedores (`backend/docker-compose.yml`): **app** (Node) y **db** (PostgreSQL, sin puerto abierto).
-La app escucha solo en la propia máquina (`127.0.0.1:3000`) y Cloudflare Tunnel la publica con HTTPS.
+Una carpeta por tienda, todas desde la rama `prod`. Desde la raíz del repo (en Ubuntu: `sudo apt install -y make`):
 
 ```bash
-git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git oui && cd oui/backend
-git checkout oui
-cp .env.docker.example .env
-sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
-docker compose up -d --build                                   # levanta (y actualiza, después de git pull)
-docker compose run --rm app node backend/src/seed.js            # catálogo inicial (una sola vez)
-docker compose run --rm -e ADMIN_PASSWORD='clave-larga' app node backend/src/create-admin.js dueño@tienda.com "Nombre"
+git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git ~/vital && cd ~/vital
+git checkout prod
+make MARCA=vital      # la primera vez: crea backend/.env (marca, puerto, clave al azar), construye, prende y carga el catálogo
+make admin            # cuenta del dueño para el panel
 ```
 
-En Cloudflare Zero Trust → Tunnels → *Public hostname*: `oui.inna.com.ar` → `HTTP` → `localhost:3000`.
-El panel (`/admin`) solo deja entrar por HTTPS (cookies seguras): usar el dominio, no `http://ip:3000`.
+Después, en esa carpeta alcanza con `make` (la marca quedó guardada en `backend/.env`).
+`make update` (baja `prod` y vuelve a prender), `make status`, `make logs`, `make backup` (base + fotos),
+`make down`. Lista completa: `make help`.
 
-| Para… | Comando (desde `backend/`) |
-| --- | --- |
-| Ver qué pasa | `docker compose logs -f app` |
-| Actualizar | `git pull && docker compose up -d --build` |
-| Backup de la base | `docker compose exec -T db pg_dump -U tienda tienda > backup-$(date +%F).sql` |
-| Apagar / prender | `docker compose stop` / `docker compose start` |
+Dos contenedores por tienda (`backend/docker-compose.yml`): **app** (Node) y **db** (PostgreSQL, sin
+puerto abierto). Cada tienda es un proyecto de Docker con el nombre de la marca, con su propia base y
+sus fotos (volúmenes `vital_db_data`, `vital_uploads`). La app escucha solo en la propia máquina
+(`127.0.0.1:<puerto>`) y Cloudflare Tunnel la publica con HTTPS:
+Zero Trust → Redes → Túneles → *Rutas publicadas*: `vital.inna.com.ar` → `HTTP` → `127.0.0.1:3001`.
+El panel (`/admin`) solo deja entrar por HTTPS (cookies seguras): usar el dominio, no `http://ip:puerto`.
 
 ## Ponerlo en producción sin Docker (VPS, por ejemplo Hostinger KVM 1)
 

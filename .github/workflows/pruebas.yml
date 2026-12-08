@@ -1,0 +1,70 @@
+# Pruebas automáticas: corren en cada PR y en cada cambio de dev y prod.
+# Si fallan, el PR muestra la cruz roja (y con la regla de la rama, no se puede mergear).
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [dev, prod]
+  push:
+    branches: [dev, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Backend y marcas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sinter
+          POSTGRES_PASSWORD: sinter_dev
+          POSTGRES_DB: sinter_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sinter -d sinter_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://sinter:sinter_dev@localhost:5432/sinter_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Dependencias
+        run: npm ci
+        working-directory: backend
+      - name: Cada marca se arma completa
+        run: node --test test/marcas.test.js
+        working-directory: backend
+      - name: API (reglas de negocio y seguridad) con cada marca
+        working-directory: backend
+        run: |
+          for marca in $(ls ../marcas); do
+            echo "::group::$marca"
+            TEST_MARCA=$marca node --test --test-concurrency=1 test/api.test.js
+            echo "::endgroup::"
+          done
+
+  imagen:
+    name: Imagen de Docker de cada marca
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir
+        run: |
+          for marca in $(ls marcas); do
+            echo "::group::$marca"
+            docker build --build-arg MARCA=$marca -f backend/Dockerfile -t tienda-$marca .
+            echo "::endgroup::"
+          done

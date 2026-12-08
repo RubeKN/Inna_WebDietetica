@@ -1,15 +1,73 @@
-# Sinter Natural · Dietética online
+# Tiendas inna · Dietéticas online
 
-Tienda online para una dietética: catálogo de productos naturales, carrito y pedido por WhatsApp.
-Sitio estático (HTML + CSS + JavaScript, sin dependencias ni build).
+Tienda online para dietéticas: catálogo, carrito, pedido por WhatsApp y panel de administración.
+**Un solo código para todas las tiendas**: cada dietética es una carpeta en `marcas/`.
 
-## Cómo correrlo
+| Tienda | Carpeta | En el servidor |
+|---|---|---|
+| Oui Sano Almacén | `marcas/oui/` | https://oui.inna.com.ar (puerto 3000) |
+| Dietética Vital | `marcas/vital/` | https://vital.inna.com.ar (puerto 3001) |
+| Dietética Raíces | `marcas/raices/` | https://raices.inna.com.ar (puerto 3002) |
 
-```bash
-python3 -m http.server 8000
+## Cómo está organizado
+
+```
+index.html, admin.html    la tienda y el panel (plantillas: lo de la marca se completa al armar)
+css/  js/  img/           código y estilos compartidos por todas las tiendas
+marcas/<marca>/
+  marca.json              nombre, WhatsApp, textos, logos y datos por defecto de la tienda
+  head-tienda.html        favicons, color del navegador y fuentes de la tienda
+  head-panel.html         lo mismo para el panel
+  sitio/                  archivos propios que se copian encima: css/<marca>.css, css/panel-marca.css, img/<marca>/
+  despliegue.mk           puerto y dominio en el servidor
+scripts/armar-tienda.mjs  arma la tienda de una marca (compartido + marca) en .sitio/<marca>
+backend/                  servidor propio (API, base de datos y panel real): ver backend/README.md
 ```
 
-Abrir http://localhost:8000 (también se puede abrir `index.html` directo en el navegador).
+**Regla de oro:** lo que es de una tienda va en `marcas/<marca>/`; todo lo demás es compartido.
+Nunca escribas el nombre, un logo o un texto de una marca en `js/`, `css/` o los `.html` compartidos.
+
+## Ramas y flujo de trabajo
+
+| Rama | Para qué |
+|---|---|
+| `dev` | **Trabajo.** Todos los cambios van acá (directo o con ramas cortas `feature/...` que se mergean a `dev`). |
+| `prod` | **Producción.** Es lo que corre en el servidor y en las demos de Vercel. Solo recibe PRs desde `dev`. |
+
+```
+feature/algo ──► dev ──(PR + pruebas en verde)──► prod ──► en el servidor: make update (cada tienda)
+```
+
+1. Trabajá en `dev` (o en una rama `feature/...` salida de `dev`).
+2. Mirá el cambio en tu compu: `make vista MARCA=vital` → http://localhost:8000 (demo, sin backend).
+   Para el backend: `cd backend && npm test` (ver backend/README.md).
+3. Subilo: `git push`. En GitHub, **Pull request** de `dev` hacia `prod`. Las pruebas corren solas
+   (pestaña *Checks*): arman las tres marcas, prueban la API con cada una y construyen la imagen.
+4. Con las pruebas en verde → **Merge**.
+5. En el servidor, en la carpeta de cada tienda: `make update` (si el cambio es grande, antes `make backup`).
+
+Un cambio se hace **una vez** y llega a todas las tiendas. Nunca se commitea directo en `prod`
+ni se editan archivos dentro del servidor.
+
+## Agregar una tienda nueva
+
+1. Copiá una marca parecida: `cp -r marcas/vital marcas/nueva`.
+2. Editá `marcas/nueva/marca.json` (`"id": "nueva"`, nombre, WhatsApp, textos, colores, logos y
+   `demo.clave: "nueva_demo_db"`), `head-*.html`, y reemplazá `sitio/img/vital/` por `sitio/img/nueva/`
+   y `sitio/css/vital.css` por `sitio/css/nueva.css`. Elegí un puerto libre en `despliegue.mk`.
+3. `make vista MARCA=nueva` para verla. `cd backend && node --test test/marcas.test.js` avisa si falta
+   un archivo o un dato.
+4. PR a `dev` → `prod`. En el servidor: `git clone ... ~/nueva && cd ~/nueva && git checkout prod && make MARCA=nueva && make admin`,
+   y una ruta nueva en el túnel de Cloudflare hacia `http://127.0.0.1:<puerto>`.
+
+## Ver una tienda en tu compu
+
+```bash
+make vista MARCA=raices
+```
+
+Abrir http://localhost:8000. Es la **demo**: los datos se guardan en tu navegador (no hay backend).
+Necesita Node 22 (o Docker) y Python 3.
 
 ## Funcionalidades
 
@@ -96,18 +154,13 @@ En la barra de arriba del panel, al lado del perfil, hay una calculadora (suma, 
 - Cargar el catálogo desde un backend / planilla
 - Integrar Mercado Pago Checkout Pro
 
-## Deploy en Vercel
+## Demos en Vercel
 
-El sitio es estático: Vercel lo sirve tal cual, sin build. `vercel.json` agrega headers de seguridad y caché.
+Cada tienda es un **proyecto de Vercel** distinto, todos conectados a este mismo repo:
 
-**Desde el panel (recomendado):**
-1. Entrá a https://vercel.com/new e importá el repo `Sinter-Repo-WebDietetica` desde GitHub.
-2. Framework Preset: **Other**. Build Command y Output Directory: dejalos vacíos. Root Directory: `./`.
-3. **Deploy**. Cada push a la rama de producción vuelve a desplegar automáticamente; las otras ramas generan URLs de preview.
+1. En Vercel: **Add New → Project** → importar el repo (uno por marca, ej. `inna-vital`).
+2. **Settings → Environment Variables**: `MARCA` = `vital` (la carpeta de `marcas/`).
+3. **Settings → Git → Production Branch**: `prod`.
+4. Build Command y Output Directory ya vienen de `vercel.json` (`node scripts/armar-tienda.mjs "$MARCA" dist` → `dist`).
 
-**Desde la terminal:**
-```bash
-npm i -g vercel
-vercel        # primer deploy (preview), te pide loguearte y vincular el proyecto
-vercel --prod # deploy a producción
-```
+En Vercel la tienda funciona como **demo** (datos en el navegador): el backend solo corre en el servidor.
