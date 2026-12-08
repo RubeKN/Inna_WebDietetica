@@ -208,7 +208,7 @@
       </div>
       ${hasDemo ? `<div class="notice">${icon("alert", 18)}<span>Estás viendo <b>datos de demostración</b>. Los pedidos que hagas en la tienda desde este navegador aparecen acá.</span></div>` : ""}
 
-      ${unconfirmed.length ? `<a class="alert-unconf" href="#/pedidos" onclick="window.__ordersTab='sin_confirmar'">${icon("clock", 20)}<span><b>${unconfirmed.length} pedido${unconfirmed.length === 1 ? "" : "s"} sin confirmar.</b> Confirmalos cuando te llegue el WhatsApp del cliente con el código.</span><em>Ver ${icon("arrow", 14)}</em></a>` : ""}
+      ${unconfirmed.length ? `<a class="alert-unconf" href="#/pedidos" data-tab="sin_confirmar">${icon("clock", 20)}<span><b>${unconfirmed.length} pedido${unconfirmed.length === 1 ? "" : "s"} sin confirmar.</b> Confirmalos cuando te llegue el WhatsApp del cliente con el código.</span><em>Ver ${icon("arrow", 14)}</em></a>` : ""}
       <section class="kpis">
         ${kpi("cash", "Ventas de hoy", money(sum(today)), `${today.length} pedido${today.length === 1 ? "" : "s"}`)}
         ${kpi("trend", "Últimos 30 días", money(sum(last30)), trendText(sum(last30), sum(prev30)) || `${last30.length} pedidos`)}
@@ -230,7 +230,7 @@
           <div class="card__head"><h3>Pedidos recientes</h3><a class="link" href="#/pedidos">Ver todos ${icon("arrow", 14)}</a></div>
           <div class="table-wrap"><table class="tbl">
             <thead><tr><th>Pedido</th><th>Cliente</th><th class="col-date">Fecha</th><th class="num">Total</th><th>Estado</th></tr></thead>
-            <tbody>${orders.slice(0, 7).map((o) => `<tr class="row-link" onclick="location.hash='#/pedidos/${esc(o.id)}'">
+            <tbody>${orders.slice(0, 7).map((o) => `<tr class="row-link" data-href="#/pedidos/${esc(o.id)}">
               <td><a href="#/pedidos/${esc(o.id)}"><b>${esc(o.id)}</b></a></td><td>${esc(o.customer?.name)}</td>
               <td class="muted col-date">${new Date(o.createdAt).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
               <td class="num">${money(o.total)}</td><td>${chip(o.status)}</td></tr>`).join("")}</tbody>
@@ -253,6 +253,9 @@
           </section>
         </div>
       </div>`;
+    // Sin onclick="" en el HTML: la CSP del servidor (script-src 'self') los bloquea.
+    $(".alert-unconf")?.addEventListener("click", (ev) => { window.__ordersTab = ev.currentTarget.dataset.tab; });
+    view.querySelectorAll("tr.row-link[data-href]").forEach((tr) => tr.addEventListener("click", () => { location.hash = tr.dataset.href; }));
     drawChart($("#salesChart"), series);
     window.onresize = () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { const el = $("#salesChart"); if (el) drawChart(el, series); }, 150); };
   }
