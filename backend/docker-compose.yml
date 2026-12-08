@@ -11,7 +11,7 @@
 #   docker compose run --rm -e ADMIN_PASSWORD='...' app node backend/src/create-admin.js mail@x.com "Nombre"
 #   docker compose logs -f app                      -> ver qué pasa
 
-name: ${MARCA:?Falta MARCA en backend/.env (ej: MARCA=vital)}
+name: "${MARCA:?Falta MARCA en backend/.env, por ejemplo MARCA=vital}"
 
 services:
   db:
