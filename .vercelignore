@@ -2,3 +2,6 @@ backend/
 Makefile
 backups/
 .dockerignore
+.github/
+docs/
+woocommerce/

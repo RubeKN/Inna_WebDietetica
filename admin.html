@@ -3,23 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel · Oui Sano Almacén</title>
+  <title>{{html.tituloPanel}}</title>
   <meta name="robots" content="noindex">
-  <!-- Favicon: negro con navegador claro, blanco con navegador oscuro -->
-  <link rel="icon" type="image/png" sizes="32x32" href="img/oui/favicon-dark-32.png">
-  <link rel="icon" type="image/png" sizes="64x64" href="img/oui/favicon-dark-64.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" sizes="64x64" href="img/oui/favicon-light-64.png" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#1f1e1c">
+{{{head-panel.html}}}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css?v=tags">
-  <script src="js/favicon.js?v=2"></script>
+  <link rel="stylesheet" href="css/panel-marca.css?v={{version}}">
 </head>
 <body>
   <!-- Ingreso -->
   <section class="login" id="login" hidden>
     <form class="login__card" id="loginForm" novalidate>
-      <div class="login__brand"><img src="img/oui/wordmark.png" width="120" height="56" alt="Oui · Sano almacén"></div>
+      <div class="login__brand"><img src="{{html.logoPanel.src}}" width="{{html.logoPanel.ancho}}" height="{{html.logoPanel.alto}}" alt="{{html.alt}}"></div>
       <h1>Panel de administración</h1>
       <p class="login__sub">Gestioná productos, precios, pedidos y tu tienda desde un solo lugar.</p>
       <label class="field">Email<input type="email" name="email" autocomplete="username" required></label>
@@ -38,7 +34,7 @@
   <!-- Panel -->
   <div class="shell" id="shell" hidden>
     <aside class="side" id="side">
-      <a class="side__brand" href="#/inicio"><img src="img/oui/wordmark-white.png" width="78" height="37" alt="Oui · Sano almacén"><span hidden>Oui</span><small>Panel</small></a>
+      <a class="side__brand" href="#/inicio"><img src="{{html.logoPanelBlanco.src}}" width="{{html.logoPanelBlanco.ancho}}" height="{{html.logoPanelBlanco.alto}}" alt="{{html.alt}}"><span hidden>{{nombreCorto}}</span><small>Panel</small></a>
       <nav class="side__nav" id="sideNav"></nav>
       <div class="side__foot">
         <a class="side__link" href="./" target="_blank" rel="noopener"><span class="ico" data-ico="store"></span>Ver tienda</a>
@@ -67,6 +63,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/marca.js?v={{version}}"></script>
   <script src="js/data.js?v=granola2"></script>
   <script src="js/pricing.js?v=be1"></script>
   <script src="js/config.js?v=be1"></script>

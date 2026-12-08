@@ -1,0 +1,118 @@
+/* =========================================================================
+   Tema "Dietética Raíces" (Tandil)
+   Misma estructura que la tienda base; cambia la estética:
+   - Verde bosque del logo y de la fachada, blanco del local
+   - Negro del cartel "Comer bien para vivir mejor"
+   - Títulos en Cinzel, como las letras de su cartel; el árbol como ilustración
+   ========================================================================= */
+:root {
+  --catbar-line: rgba(30, 70, 35, .14);
+  --forest-r: #2e6b33;
+  --forest-r-dark: #1f4d24;
+  --facade: #3f8a3c;
+  --ink: #1f2a1f;
+  --green: #2e6b33;
+  --green-dark: #1f2a1f;
+  --green-deep: #1f2a1f;
+  --green-soft: #eaf3e6;
+  --cream: #f6f8f3;
+  --paper: #ffffff;
+  --text: #253024;
+  --muted: #6c7569;
+  --border: #dfe7da;
+  --serif: "Cinzel", Georgia, serif;
+}
+html, body { background: var(--cream); }
+
+/* Títulos como el cartel */
+h1, h2, h3 { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .01em; }
+.eyebrow, .info__eyebrow { letter-spacing: .22em; color: var(--forest-r); }
+
+/* Logo */
+.logo__img--raices { width: auto; height: 3rem; }
+.header .logo__name, .header .logo__tag { display: none; }
+.footer .logo__img--raices { width: auto; height: 4rem; }
+.footer .logo--footer .logo__name { display: none; }
+@media (max-width: 640px) { .logo__img--raices { height: 2.375rem; } }
+
+/* Marquesina en el verde de la fachada */
+.marquee { background: var(--forest-r); color: #f1f6ee; }
+.marquee b { color: #cfe8c4; }
+
+/* Barra de categorías verde claro (como los vinilos del vidrio) */
+.catbar { --catbar-line: rgba(30, 70, 35, .16); }
+
+/* Novedades: verde bosque con el árbol de fondo */
+.carousel--bold, .carousel--bold .slide, .carousel--bold .slide--alt { background: radial-gradient(ellipse at 75% 40%, #2f7a35 0%, #235a28 45%, #183f1c 100%); }
+.carousel--bold .slide { position: relative; overflow: hidden; }
+.carousel--bold .slide::after { content: ""; position: absolute; right: -2%; bottom: -10%; width: min(30rem, 36vw); aspect-ratio: 343 / 411; background: url("../img/raices/arbol-white.png") center / contain no-repeat; opacity: .06; pointer-events: none; }
+.nv__title { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: 0; }
+.nv__title em { color: #cfe8c4; }
+.nv__brand img { display: none; }
+.nv__brand span { color: #cfe8c4; }
+.nv__btn { border-radius: 0.25rem; }
+.nv__btn:hover { background: #cfe8c4; }
+.nv__tag { background: #fff; color: var(--forest-r-dark); border-color: #cfe8c4; }
+
+/* Botones de las tarjetas en verde bosque */
+.pcard__add, .card .btn--gold { background: var(--forest-r); }
+.pcard__add:hover { background: var(--forest-r-dark); }
+
+.benefit span { color: var(--forest-r); }
+
+/* Banner promocional: como el cartel negro del local */
+.promo__slide--text { background: #1c211b; border-color: #1c211b; color: #fff; }
+.promo__slide--text::before { background: linear-gradient(100deg, rgba(63, 138, 60, .35), rgba(63, 138, 60, 0)); }
+.promo__slide--text::after { background: linear-gradient(260deg, rgba(63, 138, 60, .35), rgba(63, 138, 60, 0)); }
+.promo__title { color: #fff; font-family: "Cinzel", Georgia, serif; }
+.promo__hl span { background: var(--facade); color: #fff; font-family: "Cinzel", Georgia, serif; }
+.promo__sub { color: #e6ece3; }
+.promo__tags i { border-color: #cfe8c4; color: #cfe8c4; }
+.promo__cta { color: #fff; border-color: var(--facade); }
+.promo__pic { mix-blend-mode: normal; }
+.promo__pic img { border-radius: 50%; background: #fff; padding: 8%; box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, .35); }
+
+/* Reseñas sobre verde muy claro */
+.reviews { --rv-bg: #e4efdf !important; }
+
+/* =========================================================================
+   Sección del local
+   ========================================================================= */
+.visit { display: grid; grid-template-columns: 1fr; align-items: stretch; max-width: 72rem; width: calc(100% - 2 * clamp(1rem, 4vw, 4rem)); margin: 0.5rem auto 3.5rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; }
+.visit__photo { position: relative; min-height: 20rem; }
+.visit__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.visit__card { position: relative; padding: clamp(1.25rem, 2.2vw, 2.25rem); display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+.visit__art { width: 2.75rem; height: auto; }
+.visit__kicker { font-size: .74rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--forest-r); }
+.visit h2 { margin: 0; font-size: clamp(1.4rem, 1.9vw, 1.9rem); line-height: 1.12; color: var(--ink); }
+.visit p { margin: 0; color: var(--muted); line-height: 1.55; font-size: .92rem; }
+.visit__data { list-style: none; margin: 0.375rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.visit__data li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border); font-size: .88rem; }
+.visit__data b { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--forest-r); padding-top: 0.1875rem; }
+.visit__ctas { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.visit__btn { background: var(--forest-r); color: #fff; border-radius: 0.25rem; padding: 0.6875rem 1.375rem; font-weight: 700; font-size: .92rem; }
+.visit__btn:hover { background: var(--forest-r-dark); }
+.visit__link { font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--facade); padding-bottom: 2px; font-size: .92rem; }
+@media (min-width: 1101px) { .visit { grid-template-columns: 1.15fr 1.25fr 0.8fr; } }
+@media (min-width: 761px) and (max-width: 1100px) { .visit { grid-template-columns: 1fr 1.2fr; } .visit__photo--sm { display: none; } }
+@media (max-width: 760px) {
+  .visit { width: auto; margin: 0.5rem 1rem 2.5rem; }
+  .visit__photo { min-height: 0; aspect-ratio: 16 / 9; }
+  .visit__photo--sm { display: none; }
+}
+
+/* Nosotros: foto del interior */
+.raices-photo { margin: 0 0 1.5rem; border-radius: 0.375rem; overflow: hidden; max-width: 28rem; aspect-ratio: 16 / 10; }
+.raices-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.footer__brand img { width: 1.25rem; height: auto; }
+
+/* Ajustes */
+.promo__pic { display: grid; place-items: center; }
+.promo__pic img { width: auto; height: 88%; max-width: 100%; aspect-ratio: 1; object-fit: contain; }
+.reviews__title, .rv__title { font-family: "Cinzel", Georgia, serif; font-weight: 700; }
+.logo__img--raices { height: 3.5rem; }
+@media (max-width: 640px) { .logo__img--raices { height: 2.5rem; } }
+
+/* Encabezado: logo más grande */
+@media (min-width: 761px) { .header .logo__img--raices { width: auto; height: 4.25rem; } }

@@ -1,6 +1,7 @@
 "use strict";
 // Carga inicial: catálogo de la tienda (js/data.js) y, en modo demo, los pedidos de ejemplo.
 // Usa el mismo código de la demo (js/db.js) para que los datos sean idénticos.
+// Lee la tienda ya armada para la marca (config.siteRoot): así toma el nombre, textos y datos de esa marca.
 //   node src/seed.js            -> catálogo
 //   node src/seed.js --demo     -> catálogo + pedidos de ejemplo + usuario de prueba
 //   node src/seed.js --reset    -> borra todo antes (¡cuidado!)
@@ -10,16 +11,17 @@ const vm = require("node:vm");
 const { pool, tx } = require("./db");
 const { migrate } = require("./migrate");
 const { hashPassword } = require("./auth");
+const config = require("./config");
 
 function loadDemoData() {
-  const site = path.resolve(__dirname, "..", "..");
+  const site = config.siteRoot;
   const mem = new Map();
   const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, val) => mem.set(k, String(val)), removeItem: (k) => mem.delete(k) };
   const ctx = { console, Date, Math, JSON, Promise, Map, Set, setTimeout, localStorage: storage, sessionStorage: storage,
     addEventListener() {}, document: { getElementById: () => null, body: null }, location: { reload() {} } };
   ctx.window = ctx; ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ["js/data.js", "js/pricing.js", "js/db.js"]) vm.runInContext(fs.readFileSync(path.join(site, f), "utf8"), ctx, { filename: f });
+  for (const f of ["js/marca.js", "js/data.js", "js/pricing.js", "js/db.js"]) vm.runInContext(fs.readFileSync(path.join(site, f), "utf8"), ctx, { filename: f });
   return ctx.DemoDB;
 }
 

@@ -776,16 +776,17 @@
     if (!reduceMotion) promoTimer = setInterval(() => { if (!document.querySelector(".promo")) return clearInterval(promoTimer); go(cur + 1); }, 6500);
   }
 
-  // Oui: el local (foto, dirección, horarios y cómo llegar)
+  // El local de la marca (foto, dirección, horarios y cómo llegar). Textos y fotos: marcas/<marca>/marca.json -> "visita"
   function visitHTML() {
+    const v = (window.MARCA && window.MARCA.visita) || {};
     const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((STORE.name || "") + " " + (STORE.address || ""))}`;
     return `<section class="visit">
-      <div class="visit__photo"><img src="img/oui/local.webp" alt="Frente del local de ${esc(STORE.name)}" loading="lazy"></div>
+      ${v.foto ? `<div class="visit__photo"><img src="${esc(v.foto)}" alt="Frente del local de ${esc(STORE.name)}" loading="lazy"></div>` : ""}
       <div class="visit__card">
-        <img class="visit__art" src="img/oui/alcaucil.png" alt="" aria-hidden="true">
-        <span class="visit__script">Te esperamos</span>
-        <h2>Visitanos en el almacén</h2>
-        <p>Pasá a conocer el espacio, probar productos nuevos y llevarte lo que necesites fraccionado en el momento.</p>
+        ${v.arte ? `<img class="visit__art" src="${esc(v.arte)}" alt="" aria-hidden="true">` : ""}
+        <span class="${esc(v.antetituloClase || "visit__kicker")}">${esc(v.antetitulo || "Visitanos")}</span>
+        <h2>${esc(v.titulo || "Te esperamos en el local")}</h2>
+        ${v.texto ? `<p>${esc(v.texto)}</p>` : ""}
         <ul class="visit__data">
           <li><b>Dirección</b><span>${esc(STORE.address)}</span></li>
           <li><b>Horarios</b><span>${esc(STORE.hours)}</span></li>
@@ -795,6 +796,7 @@
           <a class="visit__link" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
         </div>
       </div>
+      ${v.fotoChica ? `<div class="visit__photo visit__photo--sm"><img src="${esc(v.fotoChica.src)}" alt="${esc(v.fotoChica.alt || "")}" loading="lazy"></div>` : ""}
     </section>`;
   }
 
@@ -1157,12 +1159,13 @@
     });
   }
 
+  const nos = (window.MARCA && window.MARCA.nosotros) || {};   // marcas/<marca>/marca.json -> "nosotros"
   const INFO = {
     nosotros: () => `<span class="info__eyebrow">Quiénes somos</span>
       <h1>Nosotros</h1>
-      <p class="info__lead">Un sano almacén en Tandil, para comprar, descubrir y encontrarte.</p><!--body-->
-      <figure class="oui-photo"><img src="img/oui/frente.webp" alt="Frente del local de Oui Sano Almacén" loading="lazy"></figure>
-      <p>Seleccionamos frutos secos, semillas, legumbres y productos de almacén natural de productores que conocemos, y los fraccionamos en el día para que lleguen frescos a tu casa. En Espacio Oui también organizamos charlas y encuentros para aprender a comer mejor.</p>
+      <p class="info__lead">${esc(nos.bajada || "")}</p><!--body-->
+      ${nos.foto ? `<figure class="${esc(nos.foto.clase || "")}"><img src="${esc(nos.foto.src)}" alt="${esc(nos.foto.alt || "")}" loading="lazy"></figure>` : ""}
+      ${nos.texto ? `<p>${esc(nos.texto)}</p>` : ""}
       <ul class="info-cards">
         <li><b>Naturales</b><span>Productos simples, sin vueltas.</span></li>
         <li><b>Frescos</b><span>Fraccionamos en el día.</span></li>

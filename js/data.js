@@ -2,8 +2,9 @@
 // Precios en pesos argentinos. `image` (opcional): foto del producto en img/productos/; si no hay, se muestra el ícono. `variants` define presentaciones con multiplicador de precio.
 
 window.STORE = {
-  name: "Oui Sano Almacén",
-  whatsapp: "5491100000000", // número de ejemplo, reemplazar
+  // Nombre y WhatsApp: de la marca (marcas/<marca>/marca.json -> js/marca.js)
+  name: (window.MARCA && window.MARCA.nombre) || "Tienda",
+  whatsapp: (window.MARCA && window.MARCA.whatsapp) || "5491100000000",
   city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,

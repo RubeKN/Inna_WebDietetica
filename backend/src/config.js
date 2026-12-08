@@ -26,7 +26,9 @@ const config = {
   // Cookies seguras (solo HTTPS). En producción siempre.
   secureCookies: isProd || env.SECURE_COOKIES === "1",
   sessionDays: Number(env.SESSION_DAYS) || 7,
-  siteRoot: path.resolve(__dirname, "..", ".."),               // la tienda (index.html, css, js, img)
+  marca: env.MARCA || "",
+  // La tienda ya armada para una marca (node scripts/armar-tienda.mjs <marca>). En Docker: /app/sitio
+  siteRoot: path.resolve(env.SITE_ROOT || path.join(__dirname, "..", "..", ".sitio", env.MARCA || "oui")),
   uploadsDir: path.resolve(env.UPLOADS_DIR || path.join(__dirname, "..", "uploads")),
   maxUploadBytes: 3 * 1024 * 1024,
 };

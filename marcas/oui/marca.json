@@ -1,0 +1,38 @@
+{
+  "id": "oui",
+  "nombre": "Oui Sano Almacén",
+  "nombreCorto": "Oui",
+  "whatsapp": "5491100000000",
+  "html": {
+    "titulo": "Oui · Sano almacén",
+    "tituloPanel": "Panel · Oui Sano Almacén",
+    "alt": "Oui · Sano almacén",
+    "logo": { "src": "img/oui/wordmark.png", "ancho": 337, "alto": 158 },
+    "logoBlanco": { "src": "img/oui/wordmark-white.png", "ancho": 337, "alto": 158 },
+    "iconoPie": { "src": "img/oui/alcaucil-white.png", "ancho": 22, "alto": 22 },
+    "logoPanel": { "src": "img/oui/wordmark.png", "ancho": 120, "alto": 56 },
+    "logoPanelBlanco": { "src": "img/oui/wordmark-white.png", "ancho": 78, "alto": 37 }
+  },
+  "demo": { "clave": "oui_demo_db", "email": "demo@oui.com" },
+  "tienda": {
+    "name": "Oui Sano Almacén", "shortName": "Oui", "tagline": "Sano almacén en Tandil",
+    "colorBrand": "#b9dccf", "colorDark": "#1f1e1c",
+    "address": "Constitución 1226, Tandil", "hours": "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
+    "instagram": "https://www.instagram.com/ouisanoalmacen/", "facebook": "https://www.facebook.com/",
+    "banners": [{ "id": "b1", "visible": true, "link": "cat:frutos-secos", "title": "Comer sano", "highlight": "también es comer rico",
+      "subtitle": "Frutos secos seleccionados, fraccionados en el día", "tags": "Sin TACC, Veganos, Sin conservantes", "image": "", "imageMobile": "" }]
+  },
+  "visita": {
+    "foto": "img/oui/local.webp",
+    "arte": "img/oui/alcaucil.png",
+    "antetitulo": "Te esperamos", "antetituloClase": "visit__script",
+    "titulo": "Visitanos en el almacén",
+    "texto": "Pasá a conocer el espacio, probar productos nuevos y llevarte lo que necesites fraccionado en el momento.",
+    "fotoChica": null
+  },
+  "nosotros": {
+    "bajada": "Un sano almacén en Tandil, para comprar, descubrir y encontrarte.",
+    "foto": { "src": "img/oui/frente.webp", "alt": "Frente del local de Oui Sano Almacén", "clase": "oui-photo" },
+    "texto": "Seleccionamos frutos secos, semillas, legumbres y productos de almacén natural de productores que conocemos, y los fraccionamos en el día para que lleguen frescos a tu casa. En Espacio Oui también organizamos charlas y encuentros para aprender a comer mejor."
+  }
+}

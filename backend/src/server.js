@@ -67,6 +67,9 @@ async function build({ logger = !config.isProd ? false : true } = {}) {
   // Tienda y panel: solo archivos de una lista cerrada (nunca backend/, .git, .env...)
   const TYPES = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "application/javascript; charset=utf-8",
     png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", ico: "image/x-icon" };
+  if (!fs.existsSync(path.join(config.siteRoot, "js", "marca.js"))) {
+    throw new Error(`No está armada la tienda en ${config.siteRoot}. Corré: node scripts/armar-tienda.mjs ${config.marca || "<marca>"}`);
+  }
   const root = fs.realpathSync(config.siteRoot);
   const serveFile = (rel, reply) => {
     const ext = rel.split(".").pop().toLowerCase();

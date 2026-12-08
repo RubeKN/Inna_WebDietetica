@@ -4,6 +4,12 @@
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || "postgres://sinter:sinter_dev@localhost:5432/sinter_test";
 process.env.DEMO = "1";
 process.env.TRUST_PROXY = "1";   // cada prueba simula una IP distinta (el límite por IP se prueba aparte)
+// La API se prueba con una marca armada de verdad (TEST_MARCA, por defecto oui)
+const path = require("node:path");
+const MARCA = process.env.TEST_MARCA || "oui";
+process.env.SITE_ROOT = path.join(require("node:os").tmpdir(), `sinter-test-${MARCA}`);
+require("node:child_process").execFileSync(process.execPath,
+  [path.join(__dirname, "..", "..", "scripts", "armar-tienda.mjs"), MARCA, process.env.SITE_ROOT]);
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { build } = require("../src/server");
@@ -16,9 +22,8 @@ const HOST = "tienda.test";
 let ipN = 0;
 const inject = (opts) => app.inject({ ...opts, headers: { host: HOST, "x-forwarded-for": `10.0.${Math.floor(++ipN / 250)}.${ipN % 250}`, ...(opts.headers || {}) } });
 const json = (r) => JSON.parse(r.body);
-// Usuario de la demo de esta marca (el mismo que carga seed --demo desde js/db.js)
-const DEMO_EMAIL = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "..", "js", "db.js"), "utf8")
-  .match(/DEMO_USER = \{ email: "([^"]+)"/)[1];
+// Usuario de la demo de esta marca (el mismo que carga seed --demo: marcas/<marca>/marca.json -> demo.email)
+const DEMO_EMAIL = require(path.join(__dirname, "..", "..", "marcas", MARCA, "marca.json")).demo.email;
 
 async function login(email = DEMO_EMAIL, pass = "demo1234") {
   const r = await inject({ method: "POST", url: "/api/auth/login", payload: { email, pass } });

@@ -1,0 +1,38 @@
+{
+  "id": "raices",
+  "nombre": "Dietética Raíces",
+  "nombreCorto": "RAÍCES",
+  "whatsapp": "5492494488324",
+  "html": {
+    "titulo": "Dietética Raíces · Tandil",
+    "tituloPanel": "Panel · Dietética Raíces",
+    "alt": "Dietética Raíces",
+    "logo": { "src": "img/raices/logo-h.png", "ancho": 706, "alto": 300 },
+    "logoBlanco": { "src": "img/raices/logo-h-white.png", "ancho": 706, "alto": 300 },
+    "iconoPie": { "src": "img/raices/arbol-white.png", "ancho": 20, "alto": 24 },
+    "logoPanel": { "src": "img/raices/logo-h.png", "ancho": 190, "alto": 81 },
+    "logoPanelBlanco": { "src": "img/raices/logo-h-white.png", "ancho": 120, "alto": 51 }
+  },
+  "demo": { "clave": "raices_demo_db", "email": "demo@dieteticaraices.com" },
+  "tienda": {
+    "name": "Dietética Raíces", "shortName": "RAÍCES", "tagline": "Comer bien para vivir mejor",
+    "colorBrand": "#cfe3c8", "colorDark": "#2e6b33",
+    "address": "Alem 575, Tandil", "hours": "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
+    "instagram": "https://www.instagram.com/dieteticaraicestandil/", "facebook": "https://www.facebook.com/",
+    "banners": [{ "id": "b1", "visible": true, "link": "cat:frutos-secos", "title": "Comer bien", "highlight": "para vivir mejor",
+      "subtitle": "Frutos secos, legumbres y especias a granel", "tags": "Vegetarianos, Celíacos, Veganos", "image": "", "imageMobile": "" }]
+  },
+  "visita": {
+    "foto": "img/raices/frente.webp",
+    "arte": "img/raices/arbol.png",
+    "antetitulo": "Visitanos en Alem 575", "antetituloClase": "visit__kicker",
+    "titulo": "Comer bien para vivir mejor",
+    "texto": "Pasá por el local: productos naturales a granel, fiambrería, repostería y opciones para cada dieta. Te asesoramos en lo que necesites.",
+    "fotoChica": { "src": "img/raices/entrada.webp", "alt": "Entrada del local" }
+  },
+  "nosotros": {
+    "bajada": "Comer bien para vivir mejor. Tu dietética en Tandil, con productos naturales, a granel y para cada dieta.",
+    "foto": { "src": "img/raices/interior.webp", "alt": "Interior de Dietética Raíces", "clase": "raices-photo" },
+    "texto": "Harinas, semillas, especias, frutos secos y legumbres a granel, productos orgánicos, kéfir y kombucha, fiambrería y repostería saludable. Hay opciones para vegetarianos, veganos y celíacos, y hacemos envíos a domicilio."
+  }
+}

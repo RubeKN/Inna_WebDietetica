@@ -32,26 +32,26 @@
 (() => {
   "use strict";
 
-  const KEY = "oui_demo_db";   // datos propios de la demo de Oui (no se mezclan con otras demos)
+  const MARCA = window.MARCA || {};   // marcas/<marca>/marca.json (lo arma scripts/armar-tienda.mjs)
+  const KEY = (MARCA.demo && MARCA.demo.clave) || "sinter_demo_db";   // cada marca guarda su demo aparte
   const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
-  const DEMO_USER = { email: "demo@oui.com", pass: "demo1234", name: "Administrador" };
+  const DEMO_USER = { email: (MARCA.demo && MARCA.demo.email) || "demo@sinter.com", pass: "demo1234", name: "Administrador" };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
-    name: "Oui Sano Almacén", shortName: "Oui", tagline: "Sano almacén en Tandil",
-    logo: "", colorBrand: "#b9dccf", colorDark: "#1f1e1c",
-    address: "Constitución 1226, Tandil", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
-    instagram: "https://www.instagram.com/ouisanoalmacen/", facebook: "https://www.facebook.com/",   // revisar los links reales
+    name: "Tienda", shortName: "", tagline: "", logo: "", colorBrand: "", colorDark: "",
+    address: "", hours: "", instagram: "", facebook: "",
     showCountdown: true, heroOrder: [],
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
-    banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Comer sano", highlight: "también es comer rico",
-      subtitle: "Frutos secos seleccionados, fraccionados en el día", tags: "Sin TACC, Veganos, Sin conservantes", image: "", imageMobile: "" }],
-    autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
+    banners: [],
+    autoCancelHours: 24,   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
+    // Nombre, textos, colores, dirección y banners de la marca (marcas/<marca>/marca.json -> "tienda")
+    ...clone(MARCA.tienda || {})
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });
   const ls = {

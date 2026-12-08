@@ -87,7 +87,7 @@
   async function paintBrand() {
     const st = await DB.getStore(); const brand = $(".side__brand");
     $("span", brand).textContent = st.shortName || "SINTER";
-    $("img", brand).src = st.logo || "img/oui/wordmark-white.png";
+    $("img", brand).src = st.logo || window.MARCA?.html?.logoPanelBlanco?.src || "";
   }
 
   async function start() {
@@ -1204,7 +1204,7 @@
     if (sec[0] === "pedidos" && !sec[1]) renderOrders();
     if (!sec[0] || sec[0] === "inicio") renderDashboard();
   }
-  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (sinter_, oui_, vital_...)
+  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (cada una usa su clave: marcas/<marca>/marca.json -> demo.clave)
   window.addEventListener("storage", (e) => { if (/_demo_db$/.test(e.key || "") && !$("#shell").hidden) checkNewOrders(); });
   // Con servidor: se revisa cada 30 segundos mientras el panel está abierto y a la vista
   if (DB.mode === "api") setInterval(() => { if (!$("#shell").hidden && document.visibilityState === "visible") checkNewOrders().catch(() => {}); }, 30000);

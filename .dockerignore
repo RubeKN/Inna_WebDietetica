@@ -1,11 +1,16 @@
-# Lo que NO entra en la imagen de la tienda Oui
+# Lo que NO entra en la imagen de la tienda
 .git
+.github
 .vercel
+.sitio
 **/node_modules
 **/.env
 **/.DS_Store
 woocommerce
 backend/uploads
 backend/test
+backups
+docs
 README.md
+Makefile
 vercel.json

@@ -1,0 +1,5 @@
+/* Tema Dietética Vital en el panel: negro, verde hoja y salvia */
+:root { --forest: #2b2a27; --forest-2: #3d3b37; --pistachio: #9bd97c; --pistachio-soft: #eef5e7; --ink: #2b2a27; --text: #2d2c29; --bg: #f5f6f0; --border: #e5e6dc; --bar: #6cbe46; --bar-hi: #2b2a27; }
+.side__brand img { width: auto; height: 2.5rem; }
+.login__brand img { width: auto; height: 4.25rem; }
+.login { background: radial-gradient(circle at 20% 12%, #4f7d3b 0%, #33312d 40%, #232220 72%); }

@@ -2,3 +2,6 @@
 .DS_Store
 node_modules
 backups/
+# Tiendas armadas por scripts/armar-tienda.mjs (se generan, no se suben)
+.sitio/
+dist/

@@ -1,0 +1,38 @@
+{
+  "id": "vital",
+  "nombre": "Dietética Vital",
+  "nombreCorto": "VITAL",
+  "whatsapp": "5491100000000",
+  "html": {
+    "titulo": "Dietética Vital · Tandil",
+    "tituloPanel": "Panel · Dietética Vital",
+    "alt": "Dietética Vital",
+    "logo": { "src": "img/vital/logo.png", "ancho": 550, "alto": 279 },
+    "logoBlanco": { "src": "img/vital/logo-white.png", "ancho": 550, "alto": 279 },
+    "iconoPie": { "src": "img/vital/hojas.png", "ancho": 24, "alto": 15 },
+    "logoPanel": { "src": "img/vital/logo.png", "ancho": 140, "alto": 71 },
+    "logoPanelBlanco": { "src": "img/vital/logo-white.png", "ancho": 96, "alto": 49 }
+  },
+  "demo": { "clave": "vital_demo_db", "email": "demo@dieteticavital.com" },
+  "tienda": {
+    "name": "Dietética Vital", "shortName": "VITAL", "tagline": "Productos saludables en Tandil",
+    "colorBrand": "#a5d68a", "colorDark": "#2b2a27",
+    "address": "Av. España 687, Tandil", "hours": "Lunes a sábado de 9 a 13 y de 16 a 20:30 hs",
+    "instagram": "https://www.instagram.com/dieteticavital.tandil/", "facebook": "https://www.facebook.com/",
+    "banners": [{ "id": "b1", "visible": true, "link": "cat:sin-tacc", "title": "Productos", "highlight": "sin TACC y sin azúcar",
+      "subtitle": "Todo lo que buscás para comer sano, en un solo lugar", "tags": "Sin TACC, Sin azúcar, Veganos", "image": "", "imageMobile": "" }]
+  },
+  "visita": {
+    "foto": "img/vital/frente.webp",
+    "arte": "img/vital/hojas.png",
+    "antetitulo": "Visitanos", "antetituloClase": "visit__kicker",
+    "titulo": "Te esperamos en el local",
+    "texto": "Encontrá legumbres y semillas a granel, productos sin TACC y sin azúcar, y suplementos. Te asesoramos en lo que necesites.",
+    "fotoChica": { "src": "img/vital/gondola.webp", "alt": "Góndola con productos a granel" }
+  },
+  "nosotros": {
+    "bajada": "Tu dietética en Tandil: productos saludables, sin TACC, sin azúcar y a granel.",
+    "foto": { "src": "img/vital/estantes.webp", "alt": "Estanterías de Dietética Vital con legumbres y semillas", "clase": "vital-photo" },
+    "texto": "Tenemos legumbres, semillas, frutos secos y cereales a granel, además de suplementos dietarios y deportivos y productos para celíacos. Fraccionamos en el local para que te lleves la cantidad justa, siempre fresca."
+  }
+}

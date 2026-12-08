@@ -3,19 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oui · Sano almacén</title>
+  <title>{{html.titulo}}</title>
   <meta name="description" content="Dietética online: frutos secos, semillas, mixes, harinas y productos sin TACC. Pedí online y recibí en tu casa.">
-  <!-- Favicon: negro con navegador claro, blanco con navegador oscuro -->
-  <link rel="icon" type="image/png" sizes="32x32" href="img/oui/favicon-dark-32.png">
-  <link rel="icon" type="image/png" sizes="64x64" href="img/oui/favicon-dark-64.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" sizes="64x64" href="img/oui/favicon-light-64.png" media="(prefers-color-scheme: dark)">
-  <link rel="apple-touch-icon" href="img/oui/icon-192.png">
-  <meta name="theme-color" content="#1f1e1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+{{{head-tienda.html}}}
   <link rel="stylesheet" href="css/styles.css?v=hdr">
-  <link rel="stylesheet" href="css/oui.css?v=hdr">
-  <script src="js/favicon.js?v=2"></script>
+  <link rel="stylesheet" href="css/{{id}}.css?v=hdr">
 </head>
 <body>
   <div class="marquee" aria-label="Promoción de envío"><div class="marquee__track" id="marquee"></div></div>
@@ -23,7 +16,7 @@
   <header class="header" id="header">
     <div class="container header__row">
       <a href="#/" class="logo" aria-label="Inicio">
-        <img class="logo__img logo__img--oui js-logo" src="img/oui/wordmark.png" width="337" height="158" alt="Oui · Sano almacén"><span class="logo__name js-short">SINTER</span>
+        <img class="logo__img logo__img--{{id}} js-logo" src="{{html.logo.src}}" width="{{html.logo.ancho}}" height="{{html.logo.alto}}" alt="{{html.alt}}"><span class="logo__name js-short">SINTER</span>
         <span class="logo__tag js-tagline">Dietética natural</span>
       </a>
       <form class="search" id="searchForm" role="search">
@@ -63,7 +56,7 @@
     <div class="footer__full">
       <div class="container footer__grid">
         <div>
-          <a href="#/" class="logo logo--footer"><img class="logo__img logo__img--oui" src="img/oui/wordmark-white.png" width="337" height="158" alt="Oui · Sano almacén"><span class="logo__name js-short">SINTER</span></a>
+          <a href="#/" class="logo logo--footer"><img class="logo__img logo__img--{{id}}" src="{{html.logoBlanco.src}}" width="{{html.logoBlanco.ancho}}" height="{{html.logoBlanco.alto}}" alt="{{html.alt}}"><span class="logo__name js-short">SINTER</span></a>
           <p>Frutos secos, semillas, mixes y almacén natural. Fraccionamos en el día para que te llegue siempre fresco.</p>
         </div>
         <div>
@@ -95,7 +88,7 @@
     </div>
     <!-- Pie fino (solo páginas informativas) -->
     <div class="container footer__row footer__thin">
-      <a href="#/" class="footer__brand"><img src="img/oui/alcaucil-white.png" width="22" height="22" alt=""> <span class="js-name">Oui Sano Almacén</span></a>
+      <a href="#/" class="footer__brand"><img src="{{html.iconoPie.src}}" width="{{html.iconoPie.ancho}}" height="{{html.iconoPie.alto}}" alt=""> <span class="js-name">{{nombre}}</span></a>
       <nav class="footer__links" aria-label="Ayuda">
         <a href="#/info/como-comprar">Cómo comprar</a>
         <a href="#/info/envios">Envíos y retiro</a>
@@ -151,6 +144,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/marca.js?v={{version}}"></script>
   <script src="js/data.js?v=granola2"></script>
   <script src="js/pricing.js?v=be1"></script>
   <script src="js/config.js?v=be1"></script>
