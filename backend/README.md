@@ -12,19 +12,19 @@ en PostgreSQL. En Vercel la tienda sigue funcionando como demo, sin cambios.
 
 | Rama | Para qué |
 |---|---|
-| `oui-backend` | **Trabajo.** Todos los cambios van acá primero. |
-| `claude/oui-deploy` | **Producción.** Es lo que corre en `https://oui.inna.com.ar`. Solo recibe merges de `oui-backend`. |
+| `oui-dev` | **Trabajo.** Todos los cambios van acá primero. |
+| `oui` | **Producción.** Es lo que corre en `https://oui.inna.com.ar`. Solo recibe merges de `oui-dev`. |
 
 ```
-oui-backend  ──(probado)──►  merge  ──►  claude/oui-deploy  ──►  en la VM: make update
+oui-dev  ──(probado)──►  merge  ──►  oui  ──►  en la VM: make update
 ```
 
-1. Hacer los cambios en `oui-backend` y subirlos (`git push`).
+1. Hacer los cambios en `oui-dev` y subirlos (`git push`).
 2. Probarlos (`cd backend && npm test`, y mirar la tienda en una compu).
-3. En GitHub: **Pull requests → New pull request**, base `claude/oui-deploy` ← compare `oui-backend` → **Merge**.
+3. En GitHub: **Pull requests → New pull request**, base `oui` ← compare `oui-dev` → **Merge**.
 4. En la VM: `cd ~/oui && make update` (antes: `make backup` si el cambio es grande).
 
-Nunca se commitea directo en `claude/oui-deploy` ni se editan archivos dentro de la VM.
+Nunca se commitea directo en `oui` ni se editan archivos dentro de la VM.
 
 ## Levantarlo en una compu (desarrollo)
 
@@ -50,7 +50,7 @@ La app escucha solo en la propia máquina (`127.0.0.1:3000`) y Cloudflare Tunnel
 
 ```bash
 git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git oui && cd oui/backend
-git checkout claude/oui-deploy
+git checkout oui
 cp .env.docker.example .env
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
 docker compose up -d --build                                   # levanta (y actualiza, después de git pull)
