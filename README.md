@@ -57,7 +57,7 @@ ni se editan archivos dentro del servidor.
    y `sitio/css/vital.css` por `sitio/css/nueva.css`. Elegí un puerto libre en `despliegue.mk`.
 3. `make vista MARCA=nueva` para verla. `cd backend && node --test test/marcas.test.js` avisa si falta
    un archivo o un dato.
-4. PR a `dev` → `prod`. En el servidor: `git clone ... ~/nueva && cd ~/nueva && git checkout prod && make MARCA=nueva && make admin`,
+4. PR a `dev` → `prod`. En el servidor: `git clone https://github.com/RubeKN/Inna_WebDietetica.git ~/nueva && cd ~/nueva && git checkout prod && make MARCA=nueva && make admin`,
    y una ruta nueva en el túnel de Cloudflare hacia `http://127.0.0.1:<puerto>`.
 
 ## Ver una tienda en tu compu
@@ -158,7 +158,7 @@ En la barra de arriba del panel, al lado del perfil, hay una calculadora (suma, 
 
 Cada tienda es un **proyecto de Vercel** distinto, todos conectados a este mismo repo:
 
-1. En Vercel: **Add New → Project** → importar el repo (uno por marca, ej. `inna-vital`).
+1. En Vercel: **Add New → Project** → importar el repo `RubeKN/Inna_WebDietetica` (uno por marca, ej. `inna-vital`).
 2. **Settings → Environment Variables**: `MARCA` = `vital` (la carpeta de `marcas/`).
 3. **Settings → Git → Production Branch**: `prod`.
 4. Build Command y Output Directory ya vienen de `vercel.json` (`node scripts/armar-tienda.mjs "$MARCA" dist` → `dist`).

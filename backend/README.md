@@ -34,7 +34,7 @@ Si cambiás algo de la tienda (`js/`, `css/`, `marcas/`), volvé a correr `armar
 Una carpeta por tienda, todas desde la rama `prod`. Desde la raíz del repo (en Ubuntu: `sudo apt install -y make`):
 
 ```bash
-git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git ~/vital && cd ~/vital
+git clone https://github.com/RubeKN/Inna_WebDietetica.git ~/vital && cd ~/vital
 git checkout prod
 make MARCA=vital      # la primera vez: crea backend/.env (marca, puerto, clave al azar), construye, prende y carga el catálogo
 make admin            # cuenta del dueño para el panel
