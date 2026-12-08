@@ -16,8 +16,11 @@ const HOST = "tienda.test";
 let ipN = 0;
 const inject = (opts) => app.inject({ ...opts, headers: { host: HOST, "x-forwarded-for": `10.0.${Math.floor(++ipN / 250)}.${ipN % 250}`, ...(opts.headers || {}) } });
 const json = (r) => JSON.parse(r.body);
+// Usuario de la demo de esta marca (el mismo que carga seed --demo desde js/db.js)
+const DEMO_EMAIL = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "..", "js", "db.js"), "utf8")
+  .match(/DEMO_USER = \{ email: "([^"]+)"/)[1];
 
-async function login(email = "demo@oui.com", pass = "demo1234") {
+async function login(email = DEMO_EMAIL, pass = "demo1234") {
   const r = await inject({ method: "POST", url: "/api/auth/login", payload: { email, pass } });
   assert.equal(r.statusCode, 200, r.body);
   const cookie = r.cookies.find((c) => c.name === "sid");
@@ -100,7 +103,7 @@ test("el panel exige sesión", async () => {
 
 test("clave incorrecta: mismo mensaje exista o no el usuario, y bloqueo tras 5 intentos", async () => {
   const a = await inject({ method: "POST", url: "/api/auth/login", payload: { email: "nadie@x.com", pass: "x" } });
-  const b = await inject({ method: "POST", url: "/api/auth/login", payload: { email: "demo@oui.com", pass: "mal" } });
+  const b = await inject({ method: "POST", url: "/api/auth/login", payload: { email: DEMO_EMAIL, pass: "mal" } });
   assert.equal(a.statusCode, 401); assert.equal(b.statusCode, 401);
   assert.equal(json(a).error, json(b).error);
   for (let i = 0; i < 5; i++) await inject({ method: "POST", url: "/api/auth/login", payload: { email: "bloqueo@x.com", pass: "x" } });
@@ -108,7 +111,7 @@ test("clave incorrecta: mismo mensaje exista o no el usuario, y bloqueo tras 5 i
 });
 
 test("la cookie de sesión es httpOnly y SameSite=Strict", async () => {
-  const r = await inject({ method: "POST", url: "/api/auth/login", payload: { email: "demo@oui.com", pass: "demo1234" } });
+  const r = await inject({ method: "POST", url: "/api/auth/login", payload: { email: DEMO_EMAIL, pass: "demo1234" } });
   const c = r.cookies.find((x) => x.name === "sid");
   assert.equal(c.httpOnly, true); assert.equal(c.sameSite, "Strict");
 });
