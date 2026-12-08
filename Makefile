@@ -1,4 +1,4 @@
-# Tienda Oui en el servidor: todo con un solo comando.
+# Tienda Dietética Raíces en el servidor: todo con un solo comando.
 #
 #   make            -> prende todo (la primera vez también configura y carga el catálogo)
 #   make help       -> lista de comandos
@@ -11,10 +11,10 @@ SHELL := /bin/bash
 ENV_FILE := backend/.env
 DC       := docker compose -f backend/docker-compose.yml --env-file $(ENV_FILE)
 -include $(ENV_FILE)
-PORT     ?= 3000
+PORT     ?= 3002
 DB_USER  ?= tienda
 DB_NAME  ?= tienda
-DOMINIO  ?= oui.inna.com.ar
+DOMINIO  ?= raices.inna.com.ar
 # Solo para pruebas sin conexión: make up UP_FLAGS=--no-build
 UP_FLAGS ?= --build
 
@@ -75,7 +75,7 @@ admin:
 ## backup: copia de la base de datos en backups/ (fotos: volumen "uploads")
 backup:
 	@mkdir -p backups
-	@$(DC) exec -T db pg_dump -U $(DB_USER) $(DB_NAME) | gzip > backups/oui-$$(date +%F-%H%M).sql.gz
+	@$(DC) exec -T db pg_dump -U $(DB_USER) $(DB_NAME) | gzip > backups/raices-$$(date +%F-%H%M).sql.gz
 	@echo "==> Backup: $$(ls -t backups/*.sql.gz | head -1)"
 
 ## help: esta lista

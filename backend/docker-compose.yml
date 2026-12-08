@@ -1,4 +1,4 @@
-# Tienda Oui en el servidor: dos contenedores conectados por la red interna de Docker.
+# Tienda Dietética Raíces en el servidor: dos contenedores conectados por la red interna de Docker.
 #   app (Node + Fastify) -> tienda, panel y API. Puerto solo en la propia máquina (lo usa Cloudflare Tunnel)
 #   db  (PostgreSQL 16)  -> base de datos. Sin puerto abierto: solo la ve "app"
 #
@@ -9,7 +9,7 @@
 #   docker compose run --rm -e ADMIN_PASSWORD='...' app node backend/src/create-admin.js mail@x.com "Nombre"
 #   docker compose logs -f app                      -> ver qué pasa
 
-name: oui
+name: raices
 
 services:
   db:
@@ -42,7 +42,7 @@ services:
       DEMO: ${DEMO:-0}
     ports:
       # Solo la propia máquina (cloudflared). Para probar desde la red o Tailscale: BIND=0.0.0.0 en .env
-      - "${BIND:-127.0.0.1}:${PORT:-3000}:3000"
+      - "${BIND:-127.0.0.1}:${PORT:-3002}:3000"
     volumes:
       - uploads:/data/uploads
 

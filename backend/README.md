@@ -8,23 +8,23 @@ en PostgreSQL. En Vercel la tienda sigue funcionando como demo, sin cambios.
 **Stack:** Node.js 22 · Fastify 5 · PostgreSQL 16. Dependencias mínimas: `fastify`,
 `@fastify/cookie`, `@fastify/rate-limit` y `pg` (0 vulnerabilidades en `npm audit`).
 
-## Ramas de Oui y cómo se publica un cambio
+## Ramas de Dietética Raíces y cómo se publica un cambio
 
 | Rama | Para qué |
 |---|---|
-| `oui-dev` | **Trabajo.** Todos los cambios van acá primero. |
-| `oui` | **Producción.** Es lo que corre en `https://oui.inna.com.ar`. Solo recibe merges de `oui-dev`. |
+| `raices-dev` | **Trabajo.** Todos los cambios van acá primero. |
+| `raices` | **Producción.** Es lo que corre en `https://raices.inna.com.ar`. Solo recibe merges de `raices-dev`. |
 
 ```
-oui-dev  ──(probado)──►  merge  ──►  oui  ──►  en la VM: make update
+raices-dev  ──(probado)──►  merge  ──►  raices  ──►  en la VM: make update
 ```
 
-1. Hacer los cambios en `oui-dev` y subirlos (`git push`).
+1. Hacer los cambios en `raices-dev` y subirlos (`git push`).
 2. Probarlos (`cd backend && npm test`, y mirar la tienda en una compu).
-3. En GitHub: **Pull requests → New pull request**, base `oui` ← compare `oui-dev` → **Merge**.
-4. En la VM: `cd ~/oui && make update` (antes: `make backup` si el cambio es grande).
+3. En GitHub: **Pull requests → New pull request**, base `raices` ← compare `raices-dev` → **Merge**.
+4. En la VM: `cd ~/raices && make update` (antes: `make backup` si el cambio es grande).
 
-Nunca se commitea directo en `oui` ni se editan archivos dentro de la VM.
+Nunca se commitea directo en `raices` ni se editan archivos dentro de la VM.
 
 ## Levantarlo en una compu (desarrollo)
 
@@ -46,11 +46,11 @@ carga el catálogo. Se puede correr las veces que quieran, no duplica nada. Desp
 Abajo, lo mismo paso a paso.
 
 Dos contenedores (`backend/docker-compose.yml`): **app** (Node) y **db** (PostgreSQL, sin puerto abierto).
-La app escucha solo en la propia máquina (`127.0.0.1:3000`) y Cloudflare Tunnel la publica con HTTPS.
+La app escucha solo en la propia máquina (`127.0.0.1:3002`) y Cloudflare Tunnel la publica con HTTPS.
 
 ```bash
-git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git oui && cd oui/backend
-git checkout oui
+git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git raices && cd raices/backend
+git checkout raices
 cp .env.docker.example .env
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
 docker compose up -d --build                                   # levanta (y actualiza, después de git pull)
@@ -58,7 +58,7 @@ docker compose run --rm app node backend/src/seed.js            # catálogo inic
 docker compose run --rm -e ADMIN_PASSWORD='clave-larga' app node backend/src/create-admin.js dueño@tienda.com "Nombre"
 ```
 
-En Cloudflare Zero Trust → Tunnels → *Public hostname*: `oui.inna.com.ar` → `HTTP` → `localhost:3000`.
+En Cloudflare Zero Trust → Tunnels → *Public hostname*: `raices.inna.com.ar` → `HTTP` → `127.0.0.1:3002`.
 El panel (`/admin`) solo deja entrar por HTTPS (cookies seguras): usar el dominio, no `http://ip:3000`.
 
 | Para… | Comando (desde `backend/`) |
