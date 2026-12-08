@@ -8,6 +8,24 @@ en PostgreSQL. En Vercel la tienda sigue funcionando como demo, sin cambios.
 **Stack:** Node.js 22 · Fastify 5 · PostgreSQL 16. Dependencias mínimas: `fastify`,
 `@fastify/cookie`, `@fastify/rate-limit` y `pg` (0 vulnerabilidades en `npm audit`).
 
+## Ramas de Oui y cómo se publica un cambio
+
+| Rama | Para qué |
+|---|---|
+| `oui-backend` | **Trabajo.** Todos los cambios van acá primero. |
+| `claude/oui-deploy` | **Producción.** Es lo que corre en `https://oui.inna.com.ar`. Solo recibe merges de `oui-backend`. |
+
+```
+oui-backend  ──(probado)──►  merge  ──►  claude/oui-deploy  ──►  en la VM: make update
+```
+
+1. Hacer los cambios en `oui-backend` y subirlos (`git push`).
+2. Probarlos (`cd backend && npm test`, y mirar la tienda en una compu).
+3. En GitHub: **Pull requests → New pull request**, base `claude/oui-deploy` ← compare `oui-backend` → **Merge**.
+4. En la VM: `cd ~/oui && make update` (antes: `make backup` si el cambio es grande).
+
+Nunca se commitea directo en `claude/oui-deploy` ni se editan archivos dentro de la VM.
+
 ## Levantarlo en una compu (desarrollo)
 
 ```bash
