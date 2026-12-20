@@ -13,14 +13,14 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | Fase | Nombre | Estado | Notas |
 | --- | --- | --- | --- |
 | 0 | Demo estática | **Completada** (modo Demo) | Tienda + panel sobre `localStorage` |
-| 1 | Cimientos de backend (Core Supabase) | **Lista para arrancar** | Migración `supabase/migrations/0001_core_domain.sql` ya está en el repo |
-| 2 | Adaptador `js/db.js` real + Realtime | Pendiente | No empezar antes de cerrar Fase 1 |
+| 1 | Cimientos de backend (Core Supabase) | **Completada en código** (falta aplicar en el proyecto real) | `0001` + `0002`, `seed.sql`, pruebas locales en verde |
+| 2 | Adaptador `js/db.js` real + Realtime | Pendiente | Próxima fase |
 | 3 | Módulo `VentasMostrador` (POS) | Pendiente | Requiere Fase 2 |
 | 4 | Módulo `CheckoutWhatsApp` en producción | Pendiente | Requiere Fase 2 |
 | 5 | Etapa 2: `PagosOnline` / Mercado Pago | Pendiente | Requiere ventas persistidas |
 | 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
 
-**Próximo paso:** Fase 1.
+**Próximo paso:** Fase 2.
 
 ---
 
@@ -96,21 +96,67 @@ Sin cambiar el comportamiento de `index.html`, `admin.html`, `css/` ni `js/`:
 
 ---
 
-## Fase 1: lista para arrancar
+## Fase 1: completada en código
 
 Objetivo: aplicar el Núcleo en Supabase, Auth, RLS, Storage y seed de la dietética piloto.
-La UI puede seguir en modo Demo.
+La UI sigue en modo Demo (esta fase no toca `index.html`, `admin.html`, `css/` ni `js/`).
 
-Checklist corto:
+Checklist:
 
-- [ ] Proyecto Supabase creado o vinculado
-- [ ] Migración `0001_core_domain.sql` aplicada
-- [ ] Roles `dueno` / `cajero` en `comercio_usuarios`
-- [ ] RLS verificado por `comercio_id`
-- [ ] Bucket de Storage para fotos
-- [ ] Seed de la dietética piloto
-- [ ] Demo local intacta
-- [ ] `STATUS.md` actualizado al cerrar
+- [ ] Proyecto Supabase creado o vinculado (paso manual, ver "Pasos manuales en Supabase")
+- [x] Migraciones `0001_core_domain.sql` + `0002_catalogo_storage.sql` listas y probadas
+- [x] Roles `dueno` / `cajero` en `comercio_usuarios` + `vincular_usuario_comercio()`
+- [x] RLS verificado por `comercio_id` (con un segundo comercio de otro rubro)
+- [x] Bucket de Storage `catalogo`, path por `comercio_id`, escritura solo del dueño
+- [x] Seed de la dietética piloto (`supabase/seed.sql`, generado desde `js/data.js`)
+- [x] Demo local intacta (no se tocó la UI)
+- [x] `STATUS.md` actualizado
+
+### Qué se agregó
+
+| Archivo | Qué hace |
+| --- | --- |
+| `supabase/migrations/0002_catalogo_storage.sql` | Seguridad de funciones, campos de catálogo, stock compartido, idempotencia con lock, catálogo público, Storage, alta de usuarios |
+| `supabase/seed.sql` | Comercio piloto `11111111-1111-4111-8111-111111111111` + 40 productos y sus variantes. Stock inicial por ledger |
+| `supabase/tools/generar_seed.mjs` | Regenera el seed desde `js/data.js` usando `window.Bulk` (mismos precios que la tienda) |
+| `supabase/tests/00_supabase_stub.sql` | Imita lo mínimo de Supabase en un PostgreSQL local (roles, `auth.uid()`, Storage, permisos por defecto) |
+| `supabase/tests/01_fase1.sql` | 15 pruebas de aceptación |
+| `supabase/tests/run_local.sh` | Base nueva + stub + migraciones + seed + pruebas |
+| `tests/regresion_demo.py` | Regresión de la demo en Chrome headless (catálogo, presentación, suelto, checkout, WhatsApp, panel), falla con errores de consola |
+
+### Hallazgo de seguridad corregido en 0002
+
+En Supabase, toda función nueva de `public` nace ejecutable por `anon` y `authenticated`.
+Con solo `0001`, cualquiera con la `anon` key podía llamar a `nucleo_aplicar_movimiento`
+por `/rest/v1/rpc/` (es `SECURITY DEFINER` y no verifica usuario) y mover stock de cualquier comercio.
+`0002` revoca la ejecución de todas las funciones internas. La prueba 3 lo verifica con los permisos por defecto de Supabase.
+
+### Decisiones tomadas (pendientes de aprobación de Nahuel)
+
+Cambian el modelo del Núcleo de forma aditiva (columnas nulas o con default, sin romper `0001`):
+
+1. **Stock compartido `variantes.stock_de`**: las presentaciones de un producto fraccionable (250 g, 500 g, 1 kg, suelto) descuentan del mismo bolsón, como hoy en la demo. Sin esto, cada presentación tenía su propio stock y vender 1 kg no bajaba el de 250 g. En ropa no se usa (cada talle tiene su stock).
+2. **`productos.numero`**: número corto por comercio. La tienda y el panel usan ids numéricos (`#/productos/12`); así no hay que reescribir la UI.
+3. **`productos.atributos` (JSON)**: guarda lo visual de la demo (etiquetas, destacado, novedad, mínimo y paso del suelto, precio por kg de referencia). Precio y stock siguen en `variantes`.
+4. **`variantes.orden` y `variantes.precio_anterior`**: orden de presentaciones y precio tachado de ofertas.
+5. **`registrar_venta` dividida** en `nucleo_registrar_venta` (interna, sin chequeo de usuario, no expuesta) + la RPC pública de siempre. Permite que un módulo con su propio control de acceso (el checkout público de la Fase 4) registre ventas sin duplicar la lógica.
+
+### Cómo verificar en local (sin Supabase)
+
+```bash
+# PostgreSQL 14+ corriendo; el script crea la base inna_test
+PGHOST=... PGPORT=... PGUSER=postgres supabase/tests/run_local.sh
+```
+
+Pruebas en verde (2026-12-20, PostgreSQL 16): tablas, seed, permisos de anon, catálogo público sin costos,
+RLS entre comercios, cajero sin edición de catálogo, venta sin stock sin restos, idempotencia,
+venta suelta del mismo bolsón, reserva + pago + cancelación, `ajustar_stock`, ledger inmutable,
+Zero-Core-Migration, Storage por comercio y dueño, integridad de `stock_de`.
+
+### Notas para revisar antes de producción
+
+- Alícuota de IVA: el seed carga 21% en todo. Revisar por producto antes de activar ARCA (Fase 6).
+- Precio del suelto: el Núcleo cobra precio por gramo × gramos (al centavo). La tienda redondea el total a $10. Puede haber unos pesos de diferencia entre el mensaje de WhatsApp y la venta registrada.
 
 ---
 
@@ -175,6 +221,15 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ## Cómo verificar la demo (regresión)
 
+Automático (requiere `pip install playwright` y Chrome o `playwright install chromium`):
+
+```bash
+python3 -m http.server 8000 &
+python3 tests/regresion_demo.py
+```
+
+A mano:
+
 1. `python3 -m http.server 8000`
 2. Abrir la tienda, agregar un producto y un suelto por gramos.
 3. Completar checkout y ver el código de pedido + botón de WhatsApp.
@@ -189,3 +244,4 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 | Fecha | Qué pasó |
 | --- | --- |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
+| 2026-12-20 | Fase 1 completada en código: `0002` (seguridad, catálogo, stock compartido, Storage), seed piloto, pruebas locales en verde. Falta aplicarla en el proyecto Supabase real (paso manual). |
