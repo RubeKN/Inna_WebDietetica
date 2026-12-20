@@ -184,8 +184,24 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ---
 
+## Rama `dietetica-raices` (cliente: Dietética Raíces)
+
+Sale de `main`. Solo cambia la capa visual de la tienda online; la lógica, `window.DB` y el Núcleo quedan igual.
+
+- `css/raices.css`: capa de marca que se carga después de `css/styles.css` (paleta crema manteca, salvia y verde raíz, títulos en Lilita One con borde "sellado", textos en Poppins).
+- `fonts/`: Lilita One y Poppins servidas desde el sitio (sin Google Fonts).
+- `img/raices/`: logo del cliente (árbol y versión horizontal, en verde y crema), favicon e ilustraciones de línea propias (olivo, semillas, bowl, trazo en bucle).
+- `index.html`: logo nuevo, filtro SVG de los títulos, banda de marca en el pie con la frase y la dirección.
+- `js/db.js` y `js/data.js`: datos por defecto de Raíces (nombre, frase, colores, Alem 575, Tandil) y clave propia de `localStorage` (`raices_demo_db`).
+- `js/app.js`: solo textos de botones y el logo de respaldo de la portada.
+- Pendiente de confirmar con el cliente: ciudad (se puso Tandil), WhatsApp real, horarios y redes.
+- `admin.html` no se tocó.
+
+Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, checkout con botón de WhatsApp, páginas informativas e ingreso al panel con el usuario demo.
+
 ## Bitácora
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-20 | Rama `dietetica-raices`: rediseño visual de la tienda con la identidad de Dietética Raíces. |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |

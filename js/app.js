@@ -260,7 +260,7 @@
           <div class="price-top">${off ? `<span class="off">${off}% OFF</span><span class="old">${money(p.oldPrice)}</span>` : ""}</div>
           <div class="now ${off ? "" : "now--plain"}">${money(p.price)}</div>
         </div>
-        <a class="btn" href="#/producto/${p.id}">VER Y PEDIR ›</a>
+        <a class="btn" href="#/producto/${p.id}">Ver y pedir</a>
       </div>
     </article>`;
   }
@@ -543,7 +543,7 @@
       return `<article class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
         <div class="container nv">
           <div class="nv__left">
-            <div class="nv__brand"><img src="${esc(STORE.logo || "img/logo-96.png")}" width="24" height="24" alt=""> ${esc(STORE.shortName || "")} <span>· Nuevo ingreso</span></div>
+            <div class="nv__brand"><img src="${esc(STORE.logo || "img/raices/arbol-96.png")}" width="24" height="24" alt=""> ${esc(STORE.shortName || "")} <span>· Nuevo ingreso</span></div>
             <h2 class="nv__title" style="--len:${Math.max(7, ...p.name.split(" ").map((w) => w.length))}"><span>${esc(first)}</span>${rest.length ? `<em>${esc(rest.join(" "))}</em>` : ""}</h2>
             <p class="nv__desc">${esc(p.desc)}</p>
             <div class="nv__ctas">
@@ -690,7 +690,7 @@
         <div class="pcard__now"><b>${money(transfer)}</b> <span>transferencia</span></div>
         <div class="pcard__other">${money(p.price)} otros medios</div>
       </div>
-      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir ›</a>
+      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir</a>
     </article>`;
   }
 
@@ -798,7 +798,7 @@
     </div>
 
     ${rowSection({ id: "rowBest", eyebrow: "Los favoritos de nuestros clientes", title: "Más vendidos",
-      link: `<a class="prow__link" href="#/productos">Ver catálogo →</a>`, list: masVendidos })}
+      link: `<a class="prow__link" href="#/productos">Ver catálogo</a>`, list: masVendidos })}
 
     ${promoHTML()}
 
@@ -807,7 +807,7 @@
             <span class="countdown__title">Termina en</span>
             <div class="countdown__nums" id="countdown"></div>
           </div>`,
-      link: `<a class="prow__link" href="#/ofertas">Ver todas →</a>`, list: off })}
+      link: `<a class="prow__link" href="#/ofertas">Ver todas</a>`, list: off })}
 
     <div class="container">
       ${reviewsHTML()}
