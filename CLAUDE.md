@@ -32,7 +32,9 @@ La demo no es un prototipo descartable. Es la UI que hay que conservar.
 | `css/styles.css` | Estilos de la tienda |
 | `css/admin.css` | Estilos del panel |
 | `js/data.js` | Semilla: `STORE`, `CATEGORIES`, `TAGS`, `PRODUCTS`, `REVIEWS` |
-| `js/db.js` | Capa `window.DB` + helpers `window.Bulk` |
+| `js/config.js` | Switch `mode: "demo" \| "supabase"` + URL y anon key (por defecto `demo`) |
+| `js/config.example.js` | Plantilla documentada de `js/config.js` para producción |
+| `js/db.js` | Capa `window.DB` (adaptadores Demo y Supabase) + `window.Bulk` + `window.NucleoMap` |
 | `js/app.js` | Lógica de la tienda |
 | `js/admin.js` | Lógica del panel |
 | `js/calc.js` | Calculadora del panel |
@@ -60,7 +62,9 @@ No modifiques `index.html`, `admin.html`, `css/` ni `js/` salvo que la fase en c
 
 La tienda y el panel **nunca** leen ni escriben datos por su cuenta. Todo pasa por `window.DB`.
 
-Adaptador actual: Demo.
+Adaptadores: Demo (por defecto) y Supabase (Fase 2). Se elige en `js/config.js`.
+
+Demo:
 
 - Arranca con `js/data.js`.
 - Guarda cambios en `localStorage` (`sinter_demo_db`, `VERSION = 6`).
@@ -85,8 +89,9 @@ login(email, pass) / logout() / currentUser()
 reset()
 ```
 
-El plan es enchufar Supabase **detrás** de esta misma interfaz, con un switch `demo` | `supabase`.
-Mientras el switch esté en `demo`, el comportamiento actual no cambia.
+Supabase está enchufado **detrás** de esta misma interfaz (`crearSupabaseAdapter` en `js/db.js`).
+Mientras el switch esté en `demo`, el comportamiento es el de siempre y no hay ninguna llamada a Supabase.
+El mapeo producto demo <-> productos + variantes vive en `window.NucleoMap` y lo usan el adaptador y el generador del seed.
 
 `window.Bulk` (también en `js/db.js`) calcula gramos, precio por kg y precio de venta suelta. La tienda y el panel lo usan. No lo dupliques en otro archivo.
 

@@ -6,7 +6,7 @@
 //
 // Carga js/data.js y js/db.js tal cual (con un window falso) para usar las
 // mismas reglas de precios que la tienda (window.Bulk) y el mismo mapeo
-// demo -> Núcleo que usa el adaptador Supabase (window.NucleoMap, si existe).
+// demo -> Núcleo que usa el adaptador Supabase (window.NucleoMap).
 // Así el seed y el adaptador no pueden divergir.
 // =============================================================================
 
@@ -41,55 +41,10 @@ function cargarDemo() {
 }
 
 const w = cargarDemo();
-const { Bulk } = w;
 
-// Mapeo demo -> Núcleo. Si js/db.js ya trae NucleoMap (Fase 2), se usa ese.
-const mapear = w.NucleoMap ? (p) => w.NucleoMap.productoANucleo(p) : (p) => productoANucleoLocal(p);
-
-function productoANucleoLocal(p) {
-  const vs = p.variants && p.variants.length ? p.variants : [{ label: "Unidad", mult: 1 }];
-  const enGramos = vs.every((v) => Bulk.grams(v.label));
-  const suelto = !!p.bulk && enGramos && Bulk.kgPrice(p) > 0;
-  const variantes = vs.map((v, i) => ({
-    clave: "p" + i,
-    nombre: v.label,
-    orden: i,
-    precio_venta: Number(Bulk.unit(p, i)) || 0,
-    precio_anterior: Number(Bulk.unit(p, i, true)) || null,
-    factor_stock: enGramos ? Bulk.grams(v.label) : Math.max(1, Math.round(v.mult || 1)),
-    es_suelto: false,
-    activo: true,
-    stock_de: i === 0 ? null : "p0"
-  }));
-  if (suelto) {
-    const kgOld = Bulk.price(p, 1000, true);
-    variantes.push({
-      clave: "suelto",
-      nombre: "Suelto",
-      orden: variantes.length,
-      precio_venta: Math.round(Bulk.kgPrice(p) * 100 / 1000) / 100,
-      precio_anterior: kgOld ? Math.round(kgOld * 100 / 1000) / 100 : null,
-      factor_stock: 1,
-      es_suelto: true,
-      activo: true,
-      stock_de: "p0"
-    });
-  }
-  const { id, name, desc, cat, image, stock, paused, ...ui } = p;
-  return {
-    numero: id,
-    nombre: name,
-    descripcion: desc || null,
-    categoria: cat || null,
-    imagen_url: image || null,
-    venta_fraccionable: suelto,
-    unidad_stock: enGramos ? "g" : "unidad",
-    activo: !paused,
-    atributos: { ui },
-    variantes,
-    stock_inicial: (Number(stock) || 0) * variantes[0].factor_stock
-  };
-}
+// Mapeo demo -> Núcleo: el mismo que usa el adaptador Supabase (window.NucleoMap en js/db.js).
+if (!w.NucleoMap) throw new Error("js/db.js no expone window.NucleoMap");
+const mapear = (p) => w.NucleoMap.productoANucleo(p);
 
 // ---------------------------------------------------------------------------
 
@@ -107,7 +62,7 @@ const tienda = { ...w.DB.storeDefaults, ...catalogo.STORE };
 const configuracion = {
   tienda,
   categorias: catalogo.CATEGORIES,
-  etiquetas: catalogo.TAGS,
+  etiquetas: Object.entries(catalogo.TAGS),   // pares [clave, nombre]: jsonb no conserva el orden de un objeto
   resenas: catalogo.REVIEWS,
   historial_precios: [],
   clientes_notas: {},

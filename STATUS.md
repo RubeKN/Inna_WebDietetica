@@ -14,13 +14,13 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | --- | --- | --- | --- |
 | 0 | Demo estática | **Completada** (modo Demo) | Tienda + panel sobre `localStorage` |
 | 1 | Cimientos de backend (Core Supabase) | **Completada en código** (falta aplicar en el proyecto real) | `0001` + `0002`, `seed.sql`, pruebas locales en verde |
-| 2 | Adaptador `js/db.js` real + Realtime | Pendiente | Próxima fase |
+| 2 | Adaptador `js/db.js` real + Realtime | **Completada en código** (falta probar contra el proyecto real) | Switch en `js/config.js`, adaptador Supabase, `0003`, pruebas de integración |
 | 3 | Módulo `VentasMostrador` (POS) | Pendiente | Requiere Fase 2 |
 | 4 | Módulo `CheckoutWhatsApp` en producción | Pendiente | Requiere Fase 2 |
 | 5 | Etapa 2: `PagosOnline` / Mercado Pago | Pendiente | Requiere ventas persistidas |
 | 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
 
-**Próximo paso:** Fase 2.
+**Próximo paso:** Fase 4 (el pedido de la tienda se persiste con el módulo CheckoutWhatsApp; cierra el criterio 4 de la Fase 2).
 
 ---
 
@@ -160,6 +160,60 @@ Zero-Core-Migration, Storage por comercio y dueño, integridad de `stock_de`.
 
 ---
 
+## Fase 2: completada en código
+
+Objetivo: enchufar Supabase detrás de `window.DB` sin rediseñar la UI.
+
+### Qué se agregó
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/config.js` | Switch `mode: "demo"` (por defecto). Sin credenciales. Se carga antes de `js/db.js` |
+| `js/config.example.js` | Plantilla para producción con `mode: "supabase"`, URL, anon key y comercio |
+| `js/db.js` | `NucleoMap` (mapeo demo <-> productos + variantes) y adaptador Supabase con los 30 miembros de `window.DB`. El adaptador Demo no cambió |
+| `supabase/migrations/0003_adaptador_panel.sql` | `guardar_producto`, `eliminar_producto`, `guardar_configuracion`, `mi_comercio` y Realtime (`ventas`, `variantes`, `eventos_nucleo`) |
+| `tests/adaptador_supabase.mjs` + `tests/lib/supabase_falso.mjs` | Integración del adaptador contra PostgreSQL local con las migraciones, el seed, RLS y permisos reales |
+| `index.html`, `admin.html` | Solo se agregó `<script src="js/config.js">` antes de `db.js` (y versión de caché) |
+| `js/admin.js` | 2 líneas: en modo Supabase oculta "Restablecer demo", el cartel "Modo demo" y el recuadro de acceso de demostración |
+
+### Cómo funciona el switch
+
+- `mode: "demo"`: igual que siempre, cero llamadas a Supabase.
+- `mode: "supabase"` con URL + anon key + comercio: adaptador real. La librería `supabase-js` se carga sola desde jsDelivr.
+- Fallback seguro a demo (con aviso en consola) si falta algo, si quedó el texto de ejemplo, o si la clave es `service_role` / `sb_secret_...`.
+
+### Cómo traduce el adaptador
+
+- Tienda sin sesión: `catalogo_publico` (solo lectura, sin costos). Panel: tablas con RLS + RPC.
+- Producto demo <-> producto + variantes (`NucleoMap`): presentaciones en g usan factor en gramos y comparten el bolsón de la principal; el suelto es una variante `es_suelto` con precio por gramo. Lo visual viaja en `atributos.ui`. Si un precio se cambia desde otra herramienta, el panel muestra el del Núcleo.
+- Stock: `adjustStock` -> `ajustar_stock` sobre la variante titular (reposición = entrada, ajuste = entrada/salida, sin bajar de 0). Los ajustes que el panel hace al confirmar/cancelar pedidos se ignoran: en Supabase el stock de pedidos lo mueven las RPC de ventas.
+- Fotos, logo y banners nuevos (data URL) se suben a Storage en `<comercio_id>/productos/` o `<comercio_id>/tienda/`.
+- Configuración de tienda, categorías, etiquetas, reseñas, historial de aumentos y notas de clientes: `comercios.configuracion`, una clave por escritura (`guardar_configuracion`). Las etiquetas se guardan como lista de pares porque `jsonb` no conserva el orden de las claves.
+- Pedidos: `listOrders` lee `ventas` + `detalle_venta` (+ datos del módulo CheckoutWhatsApp cuando exista). `createOrder` y `updateOrder` llaman a las RPC del módulo (Fase 4).
+- Realtime: con sesión, el panel se suscribe a `ventas`, `variantes` y `pedidos_whatsapp` del comercio y reutiliza el refresco que la demo ya hace con el evento `storage` (sin tocar la UI).
+- Login real con Supabase Auth + pertenencia al comercio (`mi_comercio`). Un usuario de otro comercio no entra.
+
+### Verificación (2026-12-20)
+
+- `tests/adaptador_supabase.mjs`: misma interfaz que Demo, switch y fallbacks, catálogo de Supabase idéntico al de la demo en los 40 productos, login, edición y alta de productos (foto a Storage, stock inicial por ledger), ajustes de stock y ledger, aumento masivo, pausa, baja lógica, quitar presentación, configuración, pedidos desde `ventas`, Realtime simulado, cajero sin permisos de catálogo, y que `db.js` no escribe tablas ni stock directo.
+- `tests/regresion_demo.py`: demo intacta y sin errores de consola.
+- `supabase/tests/run_local.sh`: Fase 1 sigue en verde.
+
+Criterios de aceptación:
+
+1. La interfaz no pierde métodos: **ok**.
+2. Modo Demo igual que la Fase 0: **ok** (regresión automática).
+3. Modo Supabase: catálogo, productos, pedidos y login: **ok contra PostgreSQL local**; falta repetirlo contra el proyecto real.
+4. Pedido de la tienda que aparece en `/admin` por Realtime: **depende de la Fase 4** (el pedido se persiste con el módulo CheckoutWhatsApp).
+5. `ajustar_stock` reflejado en el panel por Realtime: **ok** (suscripción a `variantes`; probado con evento simulado).
+6. Recargar la tienda no pierde el modo Demo: **ok** (el modo sale de `js/config.js`).
+
+### Limitaciones conocidas
+
+- Lo probé con un cliente Supabase falso que corre SQL real (RLS, RPC y permisos de verdad). No se probó la capa HTTP de PostgREST ni Realtime real: hay que hacer una pasada con el proyecto creado.
+- Productos con stock propio por variante (ej. talles): el panel actual muestra un solo stock por producto (el de la primera variante). El Núcleo lo soporta; falta UI para editar stock por talle.
+- Si Supabase o jsDelivr no responden, la tienda no muestra el catálogo (no cae a la demo a propósito, para no mostrar precios viejos).
+
 ## Prompts listos para copiar y pegar en Claude Code
 
 ### Prompt A: arrancar la Fase 1 completa
@@ -245,3 +299,4 @@ A mano:
 | --- | --- |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
 | 2026-12-20 | Fase 1 completada en código: `0002` (seguridad, catálogo, stock compartido, Storage), seed piloto, pruebas locales en verde. Falta aplicarla en el proyecto Supabase real (paso manual). |
+| 2026-12-20 | Fase 2 completada en código: switch `js/config.js`, adaptador Supabase en `js/db.js`, `0003`, pruebas de integración y regresión de la demo en verde. El criterio 4 se cierra con la Fase 4. |

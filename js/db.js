@@ -368,7 +368,515 @@
     reset() { ls.del(KEY); memory = null; read(); return ok(true); }
   };
 
-  window.DB = DemoAdapter;
+  /* =========================================================================
+     Mapeo demo <-> Núcleo (productos + variantes)
+     -------------------------------------------------------------------------
+     La UI trabaja con el producto de la demo (precio, presentaciones con
+     multiplicador, precio por kg, stock único). El Núcleo guarda productos y
+     variantes, con precio y stock en cada variante:
+       - Presentaciones en g/kg: unidad_stock "g", factor = gramos.
+       - Otras (unidad, cápsulas, ml): unidad_stock "unidad", factor = mult.
+       - Venta suelta: variante "Suelto" (es_suelto, factor 1, precio por g).
+       - La presentación principal (orden 0) guarda el stock; el resto lo
+         comparte con stock_de (el "bolsón").
+       - Lo visual de la demo viaja en productos.atributos.ui.
+     Lo usan el adaptador Supabase y supabase/tools/generar_seed.mjs.
+     ========================================================================= */
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const UI_FUERA = ["id", "name", "desc", "cat", "image", "stock", "paused"];
+  const NucleoMap = {
+    productoANucleo(p) {
+      const vs = p.variants && p.variants.length ? p.variants : [{ label: "Unidad", mult: 1 }];
+      const enGramos = vs.every((v) => Bulk.grams(v.label));
+      const suelto = !!p.bulk && enGramos && Bulk.kgPrice(p) > 0;
+      const variantes = vs.map((v, i) => ({
+        clave: "p" + i,
+        nombre: String(v.label || "Unidad").trim() || "Unidad",
+        orden: i,
+        precio_venta: Number(Bulk.unit(p, i)) || 0,
+        precio_anterior: Number(Bulk.unit(p, i, true)) || null,
+        factor_stock: enGramos ? Bulk.grams(v.label) : Math.max(1, Math.round(v.mult || 1)),
+        es_suelto: false,
+        activo: true,
+        stock_de: i === 0 ? null : "p0"
+      }));
+      if (suelto) {
+        const kgOld = Bulk.price(p, 1000, true);
+        variantes.push({
+          clave: "suelto", nombre: "Suelto", orden: variantes.length,
+          precio_venta: round2(Bulk.kgPrice(p) / 1000),
+          precio_anterior: kgOld ? round2(kgOld / 1000) : null,
+          factor_stock: 1, es_suelto: true, activo: true, stock_de: "p0"
+        });
+      }
+      const ui = {};
+      Object.keys(p).forEach((k) => { if (!UI_FUERA.includes(k)) ui[k] = p[k]; });
+      return {
+        numero: p.id ?? null,
+        nombre: String(p.name || "").trim(),
+        descripcion: p.desc || null,
+        categoria: p.cat || null,
+        imagen_url: p.image || null,
+        venta_fraccionable: suelto,
+        unidad_stock: enGramos ? "g" : "unidad",
+        activo: !p.paused,
+        atributos: { ui: clone(ui) },
+        variantes,
+        stock_inicial: (Number(p.stock) || 0) * variantes[0].factor_stock
+      };
+    },
+
+    // row: producto del Núcleo con sus variantes (tabla o catalogo_publico)
+    nucleoAProducto(row) {
+      const vs = (row.variantes || []).filter((v) => v.activo !== false);
+      const pres = vs.filter((v) => !v.es_suelto).sort((a, b) => a.orden - b.orden);
+      const suelto = vs.find((v) => v.es_suelto) || null;
+      const titular = pres.find((v) => !v.stock_de) || pres[0] || suelto;
+      const saldo = titular ? Number(titular.stock_disponible ?? titular.stock_actual ?? 0) : 0;
+      const factor = titular ? Number(titular.factor_stock) || 1 : 1;
+      const num = (x) => (x == null ? null : Number(x));
+      const ui = row.atributos && row.atributos.ui;
+      let p;
+      if (ui && Array.isArray(ui.variants) && ui.variants.length === pres.length) {
+        p = clone(ui);
+      } else {
+        // Producto cargado por fuera del panel (SQL, otra herramienta): se arma con sus variantes
+        const enGramos = pres.length && pres.every((v) => Bulk.grams(v.nombre));
+        const g0 = enGramos ? Bulk.grams(pres[0].nombre) : 0;
+        p = {
+          tags: [], featured: false, isNew: false, bulk: !!(row.venta_fraccionable && suelto), perKg: false,
+          variants: pres.map((v) => ({ label: v.nombre, mult: g0 ? Math.round(Bulk.grams(v.nombre) / g0 * 10000) / 10000 : Number(v.factor_stock) || 1,
+            price: num(v.precio_venta), old: num(v.precio_anterior) })),
+          price: num(pres[0]?.precio_venta) || 0, oldPrice: num(pres[0]?.precio_anterior)
+        };
+        if (!p.variants.length) p.variants = [{ label: "Unidad", mult: 1, price: num(suelto?.precio_venta) || 0, old: null }];
+        if (p.bulk && g0) {
+          p.perKg = true;
+          p.variants = p.variants.map(({ label, mult }) => ({ label, mult }));
+          p.kgPrice = round10(Number(suelto.precio_venta) * 1000);
+          p.kgOld = suelto.precio_anterior != null ? round10(Number(suelto.precio_anterior) * 1000) : null;
+          Bulk.derive(p);
+        }
+      }
+      // El precio que manda es el del Núcleo. Se compara con lo que daría el mismo mapeo:
+      // si coincide no se toca nada; si alguien lo cambió desde otra herramienta, se refleja.
+      const esperado = NucleoMap.productoANucleo({ ...p, id: row.numero, name: row.nombre }).variantes;
+      const real = [...pres, ...(suelto ? [suelto] : [])];
+      const igual = (a, b) => (a == null ? null : Number(a)) === (b == null ? null : Number(b));
+      const distinto = esperado.length !== real.length ||
+        esperado.some((e, i) => !igual(e.precio_venta, real[i].precio_venta) || !igual(e.precio_anterior, real[i].precio_anterior));
+      if (distinto && p.perKg) {
+        const g0 = Bulk.grams(p.variants?.[0]?.label);
+        if (suelto) {
+          p.kgPrice = round10(Number(suelto.precio_venta) * 1000);
+          p.kgOld = suelto.precio_anterior != null ? round10(Number(suelto.precio_anterior) * 1000) : null;
+        } else if (g0 && pres[0]) {
+          p.kgPrice = round10(Number(pres[0].precio_venta) * 1000 / g0);
+          p.kgOld = pres[0].precio_anterior != null ? round10(Number(pres[0].precio_anterior) * 1000 / g0) : null;
+        }
+        Bulk.derive(p);
+      } else if (distinto) {
+        p.variants = p.variants.map((v, i) => ({ ...v, price: num(pres[i]?.precio_venta) || 0, old: num(pres[i]?.precio_anterior) }));
+        p.price = p.variants[0].price; p.oldPrice = p.variants[0].old || null;
+      }
+      return Object.assign(p, {
+        id: Number(row.numero), name: row.nombre, desc: row.descripcion || "", cat: row.categoria || "",
+        image: row.imagen_url || "", paused: row.activo === false, stock: round2(saldo / factor),
+        tags: Array.isArray(p.tags) ? p.tags : []
+      });
+    }
+  };
+  window.NucleoMap = NucleoMap;
+
+  /* =========================================================================
+     Adaptador SUPABASE
+     -------------------------------------------------------------------------
+     Mismos métodos que el adaptador Demo, contra el Núcleo en Supabase.
+     - Tienda sin sesión: catalogo_publico (RPC de solo lectura).
+     - Panel: login real, tablas con RLS y RPC del Núcleo.
+     - Stock: SOLO con ajustar_stock / ventas (nunca UPDATE de stock_actual).
+     - Fotos: las imágenes nuevas (data URL) se suben a Storage.
+     - Realtime: un cambio en ventas o stock refresca el panel solo.
+     Usa únicamente la clave pública (anon/publishable) + RLS.
+     ========================================================================= */
+  // Las etiquetas tienen orden (así se muestran) y jsonb no conserva el orden de las
+  // claves de un objeto: en Supabase se guardan como lista de pares [clave, nombre].
+  const etiquetasDe = (e) => (Array.isArray(e) ? Object.fromEntries(e) : e || {});
+  const SB_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+  const ESTADO_A_DEMO = { pendiente: "sin_confirmar", pagada: "nuevo", preparando: "preparando", entregada: "entregado", cancelada: "cancelado" };
+  const ERRORES = {
+    no_autorizado: "Tu usuario no tiene permiso para esta acción",
+    stock_insuficiente: "No hay stock suficiente",
+    variante_con_stock: "No se puede quitar una presentación que tiene stock. Pasá el stock a cero primero.",
+    nombre_requerido: "Poné un nombre",
+    "Invalid login credentials": "Email o contraseña incorrectos"
+  };
+
+  function rolDeClave(key) {
+    if (/^sb_secret_/.test(key)) return "service_role";
+    if (/^sb_publishable_/.test(key)) return "anon";
+    try {
+      const b64 = String(key).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4))).role || "";
+    } catch { return ""; }
+  }
+
+  function configSupabase() {
+    const c = window.INNA_CONFIG || {};
+    if (c.mode !== "supabase") return null;
+    if (!c.supabaseUrl || !c.supabaseAnonKey || !c.comercioId || /TU-PROYECTO|PEGAR-ACA/.test(c.supabaseUrl + c.supabaseAnonKey)) {
+      console.warn("[INNA] mode \"supabase\" sin URL, anon key o comercio cargados en js/config.js: se usa el modo demo.");
+      return null;
+    }
+    const rol = rolDeClave(c.supabaseAnonKey);
+    if (rol === "service_role") {
+      console.warn("[INNA] js/config.js tiene una clave service_role. Esa clave NUNCA va en el navegador: se usa el modo demo. Cargá la anon key pública.");
+      return null;
+    }
+    return c;
+  }
+
+  function crearSupabaseAdapter(cfg) {
+    const C = cfg.comercioId;
+    const BUCKET = cfg.storageBucket || "catalogo";
+    let sbP = null;
+    // Caché corta: agrupa las lecturas en paralelo del panel, pero no depende de
+    // Realtime para ver datos nuevos (si Realtime falla, navegar igual refresca).
+    const TTL = 4000;
+    const cache = {}; const cacheEn = {};
+    const fresco = (k) => cache[k] != null && Date.now() - cacheEn[k] < TTL;
+    const guardar = (k, v) => { cache[k] = v; cacheEn[k] = Date.now(); return v; };
+    const invalidar = (...k) => { (k.length ? k : ["conf", "rows", "orders"]).forEach((x) => { cache[x] = null; }); };
+
+    function cargarLib(url) {
+      if (window.supabase && window.supabase.createClient) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = url; s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("No se pudo cargar la librería de Supabase"));
+        document.head.appendChild(s);
+      });
+    }
+    function sb() {
+      if (!sbP) {
+        sbP = cargarLib(cfg.supabaseJsUrl || SB_LIB).then(() => window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, storageKey: "inna_auth_" + C }
+        }));
+        sbP.catch(() => { sbP = null; });
+      }
+      return sbP;
+    }
+    const fallo = (error) => {
+      const m = String(error?.message || error || "Error");
+      const k = Object.keys(ERRORES).find((x) => m.includes(x));
+      return new Error(k ? ERRORES[k] : m);
+    };
+    async function q(fn) { const r = await fn(await sb()); if (r.error) throw fallo(r.error); return r.data; }
+    const rpc = (name, args) => q((s) => s.rpc(name, args));
+    async function sesion() { const s = await sb(); const { data } = await s.auth.getSession(); return data.session; }
+
+    /* ---------- Configuración del comercio ---------- */
+    async function conf() {
+      if (fresco("conf")) return cache.conf;
+      if (await sesion()) {
+        const row = await q((s) => s.from("comercios").select("configuracion, modulos_activos").eq("id", C).maybeSingle());
+        if (row) return guardar("conf", { ...(row.configuracion || {}), _modulos: row.modulos_activos || {} });
+      }
+      const pub = await catalogoPublico();
+      return guardar("conf", { tienda: pub.tienda, categorias: pub.categorias, etiquetas: pub.etiquetas, resenas: pub.resenas, _modulos: pub.modulos || {} });
+    }
+    async function guardarConf(clave, valor) {
+      await rpc("guardar_configuracion", { p_comercio_id: C, p_clave: clave, p_valor: valor });
+      if (cache.conf) cache.conf[clave] = clone(valor);   // la escritura ya está confirmada
+      return valor;
+    }
+    let pubP = null;
+    function catalogoPublico() {
+      if (!pubP) {
+        pubP = rpc("catalogo_publico", { p_comercio_id: C }).then((d) => {
+          if (!d) throw new Error("El comercio configurado en js/config.js no existe en Supabase");
+          return d;
+        });
+        pubP.catch(() => { pubP = null; });
+      }
+      return pubP;
+    }
+
+    /* ---------- Productos ---------- */
+    const SEL_PROD = "id,numero,nombre,descripcion,categoria,imagen_url,venta_fraccionable,unidad_stock,activo,atributos," +
+      "variantes(id,nombre,precio_venta,precio_anterior,factor_stock,es_suelto,orden,stock_de,stock_actual,stock_minimo,activo)";
+    async function filas() {
+      if (fresco("rows")) return cache.rows;
+      let rows;
+      if (await sesion()) {
+        rows = await q((s) => s.from("productos").select(SEL_PROD).eq("comercio_id", C).order("numero"));
+        rows = rows.filter((r) => !(r.atributos && r.atributos.eliminado));
+      } else {
+        rows = (await catalogoPublico()).productos || [];
+      }
+      return guardar("rows", new Map(rows.map((r) => [Number(r.numero), r])));
+    }
+    async function productos() { return [...(await filas()).values()].map((r) => NucleoMap.nucleoAProducto(r)); }
+    async function producto(id) { const r = (await filas()).get(Number(id)); return r ? NucleoMap.nucleoAProducto(r) : null; }
+    const titularDe = (row) => {
+      const vs = (row.variantes || []).filter((v) => v.activo !== false && !v.es_suelto).sort((a, b) => a.orden - b.orden);
+      return vs.find((v) => !v.stock_de) || vs[0] || (row.variantes || [])[0];
+    };
+
+    // Sube una imagen en data URL a Storage y devuelve la URL pública
+    async function subirImagen(dataUrl, carpeta) {
+      if (!dataUrl || !/^data:image\//.test(dataUrl)) return dataUrl;
+      const [meta, b64] = dataUrl.split(",");
+      const tipo = (meta.match(/^data:([^;]+)/) || [])[1] || "image/webp";
+      const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ext = (tipo.split("/")[1] || "webp").replace("jpeg", "jpg").replace("svg+xml", "svg");
+      const path = `${C}/${carpeta}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const s = await sb();
+      const up = await s.storage.from(BUCKET).upload(path, new Blob([bytes], { type: tipo }), { contentType: tipo, upsert: false });
+      if (up.error) throw fallo(up.error);
+      return s.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+
+    async function guardarProducto(p) {
+      const prev = (await filas()).get(Number(p.id));
+      const image = await subirImagen(p.image, "productos");
+      const n = NucleoMap.productoANucleo({ ...p, image });
+      if (!prev) n.numero = p.id ?? null;
+      const r = await rpc("guardar_producto", { p_comercio_id: C, p_producto: n });
+      // Alta con stock inicial: entra por el ledger como reposición
+      if (r.creado && n.stock_inicial > 0) {
+        await rpc("ajustar_stock", { p_variante_id: r.variantes.p0, p_tipo: "entrada", p_cantidad: n.stock_inicial, p_nota: "Stock inicial", p_origen: "reposicion" });
+      }
+      invalidar("rows"); pubP = null;
+      return producto(r.numero);
+    }
+
+    /* ---------- Pedidos (ventas del Núcleo + datos del módulo de canal) ---------- */
+    async function pedidos() {
+      if (fresco("orders")) return cache.orders;
+      const ventas = await q((s) => s.from("ventas")
+        .select("id,canal,estado,subtotal,descuento,recargo_envio,total,notas,creado_en,actualizado_en,cliente:clientes(nombre,telefono)," +
+          "detalle_venta(variante_id,descripcion,cantidad,precio_unitario,subtotal,variante:variantes(nombre,es_suelto,producto:productos(numero,nombre)))")
+        .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(1000));
+      // Datos propios del canal (código, envío, pago, historial): módulo CheckoutWhatsApp (Fase 4)
+      let extra = new Map();
+      const mod = await (await sb()).from("pedidos_whatsapp").select("*").eq("comercio_id", C);
+      if (!mod.error) extra = new Map(mod.data.map((x) => [x.venta_id, x]));
+      return guardar("orders", ventas.map((v) => ventaAPedido(v, extra.get(v.id))));
+    }
+    function ventaAPedido(v, m) {
+      const items = (v.detalle_venta || []).map((d) => {
+        const suelto = d.variante?.es_suelto;
+        return {
+          id: Number(d.variante?.producto?.numero), name: d.variante?.producto?.nombre || d.descripcion,
+          variant: suelto ? Bulk.label(Number(d.cantidad)) : d.variante?.nombre || "",
+          qty: suelto ? 1 : Number(d.cantidad), unit: suelto ? Number(d.subtotal) : Number(d.precio_unitario),
+          ...(suelto ? { grams: Number(d.cantidad) } : {})
+        };
+      });
+      const pagado = ["pagada", "preparando", "entregada"].includes(v.estado);
+      const base = {
+        id: "V" + v.id.replace(/-/g, "").slice(0, 6).toUpperCase(), ventaId: v.id, canal: v.canal,
+        createdAt: v.creado_en, status: ESTADO_A_DEMO[v.estado] || v.estado,
+        customer: { name: v.cliente?.nombre || (v.canal === "mostrador" ? "Venta de mostrador" : "Cliente"), phone: v.cliente?.telefono || "", address: "" },
+        delivery: "retiro", pay: "", notes: v.notas || "", items,
+        subtotal: Number(v.subtotal), discount: Number(v.descuento), shipping: Number(v.recargo_envio), total: Number(v.total),
+        paid: pagado ? { method: "Registrado", at: v.actualizado_en } : null, stockApplied: v.estado !== "cancelada"
+      };
+      if (!m) return base;
+      const d = m.datos || {};
+      return {
+        ...base, ...d, id: m.codigo, ventaId: v.id, createdAt: v.creado_en, status: m.estado_ui || base.status,
+        items: d.items && d.items.length ? d.items : items,
+        subtotal: base.subtotal, discount: base.discount, shipping: base.shipping, total: base.total,
+        paid: m.pago || (pagado ? base.paid : null)
+      };
+    }
+
+    /* ---------- Realtime (solo con sesión: el panel) ---------- */
+    let canales = []; let aviso = null;
+    function avisarCambio() {
+      invalidar("rows", "orders"); pubP = null;
+      clearTimeout(aviso);
+      // El panel ya escucha el evento "storage" de la demo para refrescarse: se reutiliza.
+      aviso = setTimeout(() => {
+        try { window.dispatchEvent(new StorageEvent("storage", { key: KEY })); } catch { /* navegador viejo */ }
+      }, 300);
+    }
+    async function escuchar() {
+      if (canales.length || !(await sesion())) return;
+      const s = await sb();
+      // Un canal por tabla: si una tabla no está publicada (ej. un módulo apagado), las otras siguen.
+      canales = ["ventas", "variantes", "pedidos_whatsapp"].map((t) => s.channel(`inna-${C}-${t}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: t, filter: "comercio_id=eq." + C }, avisarCambio)
+        .subscribe());
+    }
+
+    /* ---------- Sesión ---------- */
+    let yo = null;
+    async function usuarioActual() {
+      const ses = await sesion();
+      if (!ses) { yo = null; return null; }
+      if (yo && yo.uid === ses.user.id) return yo;
+      const m = await rpc("mi_comercio", { p_comercio_id: C });
+      if (!m) return null;
+      const meta = ses.user.user_metadata || {};
+      yo = { uid: ses.user.id, email: ses.user.email, name: meta.name || meta.nombre || ses.user.email, rol: m.rol };
+      invalidar();
+      escuchar();
+      return yo;
+    }
+    const publico = (u) => (u ? { email: u.email, name: u.name, rol: u.rol } : null);
+
+    return {
+      mode: "supabase",
+      comercioId: C,
+      async loadCatalog() {
+        const pub = await catalogoPublico();
+        const PRODUCTS = (pub.productos || []).map((r) => NucleoMap.nucleoAProducto(r));
+        return clone({ STORE: withDefaults(pub.tienda || {}), CATEGORIES: pub.categorias || [], TAGS: etiquetasDe(pub.etiquetas), PRODUCTS, REVIEWS: pub.resenas || [] });
+      },
+
+      /* Productos */
+      async getProducts() { return clone(await productos()); },
+      async saveProduct(p) { return clone(await guardarProducto(clone(p))); },
+      async saveProducts(list) {
+        const antes = new Map((await productos()).map((x) => [x.id, JSON.stringify(x)]));
+        for (const p of list) { if (antes.get(p.id) !== JSON.stringify(p)) await guardarProducto(clone(p)); }
+        return clone(await productos());
+      },
+      async deleteProduct(id) {
+        await rpc("eliminar_producto", { p_comercio_id: C, p_numero: Number(id) });
+        invalidar("rows"); pubP = null; return true;
+      },
+
+      /* Tienda, categorías, etiquetas y reseñas */
+      async getStore() { return clone(withDefaults((await conf()).tienda || {})); },
+      async saveStore(patch) {
+        const t = { ...((await conf()).tienda || {}), ...clone(patch) };
+        if (t.logo) t.logo = await subirImagen(t.logo, "tienda");
+        if (Array.isArray(t.banners)) {
+          for (const b of t.banners) {
+            if (b.image) b.image = await subirImagen(b.image, "tienda");
+            if (b.imageMobile) b.imageMobile = await subirImagen(b.imageMobile, "tienda");
+          }
+        }
+        await guardarConf("tienda", t); pubP = null;
+        return clone(withDefaults(t));
+      },
+      storeDefaults: STORE_DEFAULTS,
+      async getCategories() { return clone((await conf()).categorias || []); },
+      async saveCategories(list) { await guardarConf("categorias", clone(list)); pubP = null; return clone(list); },
+      async getTags() { return clone(etiquetasDe((await conf()).etiquetas)); },
+      async saveTags(tags) { await guardarConf("etiquetas", Object.entries(clone(tags))); pubP = null; return clone(tags); },
+      async getReviews() { return clone((await conf()).resenas || []); },
+      async saveReviews(list) { await guardarConf("resenas", clone(list)); pubP = null; return clone(list); },
+
+      /* Historial de aumentos masivos */
+      async listPriceHistory() { return clone((await conf()).historial_precios || []); },
+      async addPriceHistory(entry) {
+        const l = [entry, ...((await conf()).historial_precios || [])].slice(0, 20);
+        await guardarConf("historial_precios", l); return clone(entry);
+      },
+      async removePriceHistory(id) {
+        await guardarConf("historial_precios", ((await conf()).historial_precios || []).filter((h) => h.id !== id)); return true;
+      },
+
+      /* Stock: siempre por ajustar_stock (queda en el ledger) */
+      async adjustStock(id, delta, reason, ref) {
+        const row = (await filas()).get(Number(id));
+        if (!row) return null;
+        // Los pedidos mueven stock con las RPC de ventas (registrar / confirmar / cancelar):
+        // el panel no tiene que volver a descontarlo.
+        if (ref && /^Pedido/.test(String(reason || ""))) return producto(id);
+        const t = titularDe(row);
+        const factor = Number(t.factor_stock) || 1;
+        const saldo = Number(t.stock_actual) || 0;
+        let cant = Math.abs(Number(delta) || 0) * factor;
+        if (delta < 0) cant = Math.min(cant, saldo);   // como la demo: el stock no queda negativo
+        if (cant > 0) {
+          await rpc("ajustar_stock", {
+            p_variante_id: t.id, p_tipo: delta > 0 ? "entrada" : "salida", p_cantidad: Math.round(cant * 1000) / 1000,
+            p_nota: reason || null, p_origen: /reposici/i.test(reason || "") ? "reposicion" : "ajuste_manual"
+          });
+        }
+        invalidar("rows"); pubP = null;
+        return producto(id);
+      },
+      async listStockLog(id) {
+        const rows = await filas();
+        const titulares = new Map();
+        rows.forEach((r) => { const t = titularDe(r); if (t) titulares.set(t.id, { num: Number(r.numero), factor: Number(t.factor_stock) || 1 }); });
+        let qy = (s) => s.from("movimientos_stock").select("id,variante_id,tipo,cantidad,stock_resultante,origen,referencia_id,nota,creado_en")
+          .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(500);
+        if (id != null) {
+          const t = titularDe(rows.get(Number(id)) || {});
+          if (!t) return [];
+          const base = qy; qy = (s) => base(s).eq("variante_id", t.id);
+        }
+        const signo = { entrada: 1, devolucion: 1, liberacion: 1, salida: -1, reserva: -1, ajuste: 0 };
+        return (await q(qy)).map((m) => {
+          const t = titulares.get(m.variante_id) || { num: null, factor: 1 };
+          const cant = Number(m.cantidad) / t.factor;
+          const s = signo[m.tipo];
+          return {
+            id: m.id, productId: t.num, at: m.creado_en, stock: round2(Number(m.stock_resultante) / t.factor),
+            delta: round2(s === 0 ? cant : s * cant), reason: m.nota || m.origen, ref: m.referencia_id || "", tipo: m.tipo
+          };
+        });
+      },
+
+      /* Clientes: nota interna por cliente */
+      async getCustomerMeta() { return clone((await conf()).clientes_notas || {}); },
+      async saveCustomerMeta(key, patch) {
+        const all = { ...((await conf()).clientes_notas || {}) };
+        all[key] = { ...(all[key] || {}), ...clone(patch) };
+        await guardarConf("clientes_notas", all); return clone(all[key]);
+      },
+
+      /* Pedidos */
+      async listOrders() { if (!(await usuarioActual())) return []; return clone(await pedidos()); },
+      async createOrder(o) {
+        // Checkout público: módulo CheckoutWhatsApp (migración 0004, Fase 4)
+        const r = await rpc("whatsapp_crear_pedido", { p_comercio_id: C, p_pedido: clone(o) });
+        invalidar("orders", "rows"); pubP = null;
+        return { ...o, ...(r && r.codigo ? { id: r.codigo } : {}) };
+      },
+      async updateOrder(id, patch) {
+        const o = (await pedidos()).find((x) => x.id === id);
+        if (!o) return null;
+        await rpc("whatsapp_actualizar_pedido", { p_comercio_id: C, p_codigo: id, p_cambios: clone(patch) });
+        invalidar("orders", "rows"); pubP = null;
+        return clone((await pedidos()).find((x) => x.id === id) || null);
+      },
+
+      /* Acceso al panel: Supabase Auth + pertenencia al comercio */
+      async login(email, pass) {
+        const s = await sb();
+        const { error } = await s.auth.signInWithPassword({ email: String(email).trim(), password: pass });
+        if (error) throw fallo(error);
+        yo = null;
+        const u = await usuarioActual();
+        if (!u) { await s.auth.signOut(); throw new Error("Tu usuario no tiene acceso a este comercio"); }
+        return publico(u);
+      },
+      async logout() {
+        const s = await sb(); await s.auth.signOut();
+        canales.forEach((c) => s.removeChannel(c)); canales = [];
+        yo = null; invalidar(); return true;
+      },
+      async currentUser() { try { return publico(await usuarioActual()); } catch { return null; } },
+      demoCredentials: null,
+
+      // En producción no hay "demo" que restablecer: solo se limpian las copias locales.
+      async reset() { invalidar(); pubP = null; return true; }
+    };
+  }
+
+  const SB_CFG = configSupabase();
+  window.DB = SB_CFG ? crearSupabaseAdapter(SB_CFG) : DemoAdapter;
 
   /* ---------- Venta suelta (por peso) ----------
      Un producto se vende suelto si lo dice el producto (bulk: true/false).

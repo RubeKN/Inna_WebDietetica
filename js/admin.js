@@ -65,6 +65,7 @@
     const c = DB.demoCredentials;
     $("#demoCreds").innerHTML = c ? `Email: <code>${esc(c.email)}</code> · Contraseña: <code>${esc(c.pass)}</code>` : "";
     $("#fillDemo").hidden = !c;
+    const demoBox = $(".login__demo"); if (demoBox) demoBox.hidden = !c;
     $("#loginForm").email.focus();
   }
 
@@ -94,6 +95,8 @@
     const user = await DB.currentUser();
     if (!user) return showLogin();
     $("#login").hidden = true; $("#shell").hidden = false;
+    // Con datos reales (Supabase) no hay demo que restablecer ni cartel de "Modo demo"
+    if (DB.mode !== "demo") { $("#resetDemo").hidden = true; const bd = $(".badge-demo"); if (bd) bd.hidden = true; }
     $("#userName").textContent = user.name; $("#userEmail").textContent = user.email;
     $("#avatar").textContent = (user.name || "A").charAt(0).toUpperCase();
     $("#sideNav").innerHTML = SECTIONS.map((s) =>

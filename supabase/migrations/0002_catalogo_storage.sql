@@ -819,7 +819,7 @@ AS $$
     'modulos', c.modulos_activos,
     'tienda', COALESCE(c.configuracion -> 'tienda', '{}'::jsonb),
     'categorias', COALESCE(c.configuracion -> 'categorias', '[]'::jsonb),
-    'etiquetas', COALESCE(c.configuracion -> 'etiquetas', '{}'::jsonb),
+    'etiquetas', COALESCE(c.configuracion -> 'etiquetas', '[]'::jsonb),
     'resenas', COALESCE(c.configuracion -> 'resenas', '[]'::jsonb),
     'productos', COALESCE((
       SELECT jsonb_agg(
