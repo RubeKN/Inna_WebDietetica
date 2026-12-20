@@ -271,7 +271,7 @@ ok("login real: contraseña mala, usuario de otro comercio y dueño");
   const s7 = (await S.getProducts()).find((p) => p.id === 7).stock;
   const t = await S.registerSale({ items: [{ id: 7, v: 1, qty: 2 }, { id: 7, grams: 250 }], pay: "Transferencia", discount: 100, key: "k-test-1" });
   assert.equal(t.id, "M00001"); assert.equal(t.pay, "Transferencia"); assert.equal(t.items.length, 2);
-  assert.equal(t.items[1].grams, 250);
+  assert.equal(t.items.find((it) => it.grams)?.grams, 250, "la línea suelta lleva sus gramos");
   const lino = (await S.getProducts()).find((p) => p.id === 7);
   assert.equal(t.subtotal, 2 * Bulk.unit(lino, 1) + Bulk.price(lino, 250), "el ticket coincide con los precios del panel");
   assert.equal(t.total, t.subtotal - 100);
@@ -290,6 +290,31 @@ ok("login real: contraseña mala, usuario de otro comercio y dueño");
   const min = execFileSync("psql", ["-X", "-At", "-d", DB, "-c", `SELECT v.stock_minimo FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE p.numero=7 AND v.orden=0 AND NOT v.es_suelto`], { encoding: "utf8" }).trim();
   assert.equal(Number(min), 30 * 250, "el mínimo llega al Núcleo en gramos");
   ok("stock mínimo del producto se guarda en variantes.stock_minimo de la titular");
+
+  // Local vs online: quién atendió, anular, caja abierta y cierre
+  assert.equal(t.cajero, "Dueña Piloto", "el ticket guarda quién atendió");
+  const movs7 = await S.listStockLog(7);
+  assert.ok(movs7.some((m) => m.canal === "local" && m.delta < 0), "la salida de la caja figura como Local");
+  const movs19 = await S.listStockLog(19);
+  assert.ok(movs19.some((m) => m.canal === "online"), "la reserva/salida del pedido figura como Online");
+  assert.ok(movs7.some((m) => m.canal === "ajuste"), "el stock inicial figura como Ajuste");
+
+  const t2 = await S.registerSale({ items: [{ id: 7, v: 0, qty: 1 }], pay: "Efectivo", key: "k-test-2" });
+  let r = await S.getCashSummary();
+  assert.equal(r.cantidad, 2); assert.equal(r.efectivoEsperado, t2.total);
+  assert.equal(r.porCajero["Dueña Piloto"].ventas, 2);
+  const sAntes = (await S.getProducts()).find((p) => p.id === 7).stock;
+  const anulada = await S.voidSale(t.id, "error de carga");
+  assert.equal(anulada.status, "cancelado"); assert.equal(anulada.anulada.motivo, "error de carga");
+  assert.equal((await S.getProducts()).find((p) => p.id === 7).stock, sAntes + 5, "anular devuelve el stock");
+  r = await S.getCashSummary();
+  assert.equal(r.cantidad, 1); assert.equal(r.anuladas, 1);
+  const c = await S.closeCash({ counted: t2.total - 100, note: "faltan 100" });
+  assert.equal(c.id, "C0001"); assert.equal(c.diferencia, -100); assert.equal(c.cerradoPor, "Dueña Piloto");
+  assert.equal((await S.getCashSummary()).cantidad, 0, "después del cierre la caja arranca vacía");
+  assert.equal((await S.listCashCloses())[0].id, "C0001");
+  await assert.rejects(S.voidSale(t2.id, "tarde"), /venta_en_caja_cerrada/);
+  ok("local vs online: cajero en el ticket, canal en movimientos, anular devuelve stock, caja abierta y cierre con diferencia");
 }
 
 // ---------- 6. Cajero: no edita catálogo ----------
@@ -299,6 +324,7 @@ ok("login real: contraseña mala, usuario de otro comercio y dueño");
   const p = (await S.getProducts()).find((x) => x.id === 2);
   await assert.rejects(S.saveProduct({ ...p, name: "x" }), /no tiene permiso/);
   await assert.rejects(S.saveStore({ name: "x" }), /no tiene permiso/);
+  await assert.rejects(S.voidSale("M00003", "x"), /no tiene permiso|Venta inexistente/);
   ok("cajero: no puede editar productos ni la configuración");
   await S.logout();
 }

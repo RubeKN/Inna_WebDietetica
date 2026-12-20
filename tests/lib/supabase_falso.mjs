@@ -76,7 +76,9 @@ export function crearClienteFalso({ db, usuarios, psqlEnv = process.env }) {
   const canales = [];
 
   function correr(sql, crudo = false) {
-    const claims = session ? { sub: session.user.id, role: "authenticated" } : { role: "anon" };
+    const claims = session
+      ? { sub: session.user.id, role: "authenticated", email: session.user.email, user_metadata: session.user.user_metadata || {} }
+      : { role: "anon" };
     const rol = session ? "authenticated" : "anon";
     try {
       const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-d", db,
@@ -96,6 +98,7 @@ export function crearClienteFalso({ db, usuarios, psqlEnv = process.env }) {
     const api = {
       select(s) { st.sel = s; return api; },
       eq(c, v) { st.filtros.push(`${ident(c)} = ${lit(v)}`); return api; },
+      in(c, vs) { st.filtros.push(`${ident(c)}::text = ANY (ARRAY[${vs.map(lit).join(",") || "NULL"}]::text[])`); return api; },
       order(c, o = {}) { st.orden = `${ident(c)} ${o.ascending === false ? "DESC" : "ASC"}`; return api; },
       limit(k) { st.limite = k; return api; },
       maybeSingle() { st.uno = true; return api; },

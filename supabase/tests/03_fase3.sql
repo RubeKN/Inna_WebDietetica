@@ -6,7 +6,7 @@
 \set QUIET 1
 \o /dev/null
 
-\echo '1. Cobro de mostrador: venta + detalle + salida, pagada y entregada, con ticket'
+\echo '1. Cobro de mostrador: venta + detalle + salida, pagada, con ticket y quién atendió'
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-8000-000000000002","role":"authenticated"}', false);
 DO $$
@@ -18,7 +18,8 @@ BEGIN
                       jsonb_build_object('variante_id', test_var(7, 'Suelto'), 'cantidad', 150)),
     'Débito', 100, 'caja-1');
   v := (r -> 'venta' ->> 'id')::uuid;
-  ASSERT (r -> 'venta' ->> 'canal') = 'mostrador' AND (r -> 'venta' ->> 'estado') = 'entregada', 'estado: ' || (r -> 'venta' ->> 'estado');
+  ASSERT (r -> 'venta' ->> 'canal') = 'mostrador' AND (r -> 'venta' ->> 'estado') = 'pagada', 'estado: ' || (r -> 'venta' ->> 'estado');
+  ASSERT (r -> 'ticket' ->> 'cajero_nombre') IS NOT NULL, 'el ticket no guardó quién atendió';
   ASSERT jsonb_array_length(r -> 'detalle') = 2, 'faltan líneas';
   ASSERT test_stock(7) = s0 - 1150, 'el stock no bajó en el acto';
   ASSERT (SELECT count(*) FROM movimientos_stock WHERE referencia_id = v AND tipo = 'salida') = 2;
@@ -105,6 +106,49 @@ BEGIN
 END $$;
 RESET ROLE;
 UPDATE comercios SET modulos_activos = modulos_activos || '{"ventas_mostrador": true}' WHERE id = '11111111-1111-4111-8111-111111111111';
+
+\echo 'Anular: solo el dueño, devuelve el stock; cierre de caja con efectivo contado'
+RESET ROLE;
+-- La caja abierta arranca limpia para esta prueba
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-8000-000000000002","role":"authenticated","email":"cajero@piloto.test","user_metadata":{"name":"Lucía"}}', false);
+DO $$
+DECLARE r1 jsonb; r2 jsonb; s0 numeric; res jsonb; c jsonb;
+BEGIN
+  PERFORM mostrador_cerrar_caja('11111111-1111-4111-8111-111111111111', 0, 'arranque de la prueba');
+  s0 := test_stock(9);
+  r1 := mostrador_cobrar('11111111-1111-4111-8111-111111111111',
+    jsonb_build_array(jsonb_build_object('variante_id', test_var(9, '250 g'), 'cantidad', 2)), 'Efectivo', 0, 'anular-1');
+  r2 := mostrador_cobrar('11111111-1111-4111-8111-111111111111',
+    jsonb_build_array(jsonb_build_object('variante_id', test_var(9, '250 g'), 'cantidad', 1)), 'Débito', 0, 'anular-2');
+  ASSERT (r1 -> 'ticket' ->> 'cajero_nombre') = 'Lucía', 'cajero: ' || (r1 -> 'ticket' ->> 'cajero_nombre');
+  BEGIN
+    PERFORM mostrador_anular('11111111-1111-4111-8111-111111111111', (r1 -> 'venta' ->> 'id')::uuid, 'error');
+    RAISE EXCEPTION 'el cajero pudo anular';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE '%no_autorizado%' THEN RAISE; END IF;
+  END;
+  -- el dueño anula la primera
+  PERFORM set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","role":"authenticated","email":"dueno@piloto.test"}', false);
+  PERFORM mostrador_anular('11111111-1111-4111-8111-111111111111', (r1 -> 'venta' ->> 'id')::uuid, 'se equivocó de producto');
+  ASSERT test_stock(9) = s0 - 250, 'anular no devolvió el stock: ' || test_stock(9);
+  ASSERT (SELECT estado FROM ventas WHERE id = (r1 -> 'venta' ->> 'id')::uuid) = 'cancelada';
+  res := mostrador_resumen('11111111-1111-4111-8111-111111111111');
+  ASSERT (res ->> 'cantidad')::int = 1 AND (res ->> 'anuladas')::int = 1, 'resumen: ' || res;
+  ASSERT (res ->> 'efectivo_esperado')::numeric = 0, 'la anulada no cuenta como efectivo';
+  ASSERT (res -> 'por_medio' ->> 'Débito')::numeric = (r2 -> 'venta' ->> 'total')::numeric;
+  ASSERT (res -> 'por_cajero' -> 'Lucía' ->> 'ventas')::int = 1, 'por cajero: ' || res;
+  c := mostrador_cerrar_caja('11111111-1111-4111-8111-111111111111', 500, 'sobraron 500');
+  ASSERT (c ->> 'diferencia')::numeric = 500 AND (c ->> 'cantidad')::int = 1, 'cierre: ' || c;
+  ASSERT (mostrador_resumen('11111111-1111-4111-8111-111111111111') ->> 'cantidad')::int = 0, 'la caja no quedó vacía';
+  BEGIN
+    PERFORM mostrador_anular('11111111-1111-4111-8111-111111111111', (r2 -> 'venta' ->> 'id')::uuid, 'tarde');
+    RAISE EXCEPTION 'anuló una venta de una caja cerrada';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE '%venta_en_caja_cerrada%' THEN RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
 
 \echo 'Zero-Core-Migration: el módulo no agregó columnas al Núcleo'
 DO $$

@@ -123,6 +123,33 @@ with sync_playwright() as p:
     adm.locator("#ticketClose").click()
     paso("caja: cobro, ticket con 'Documento no válido como factura' y stock descontado")
 
+    # Local vs online: la venta del local no aparece en Pedidos; ventas del local y cierre
+    adm.goto(BASE + "/admin.html#/ventas-local")
+    adm.wait_for_selector("#vlTabs")
+    assert adm.locator("[data-void]").count() >= 1, "el dueño no ve el botón Anular"
+    adm.goto(BASE + "/admin.html#/cierre")
+    adm.wait_for_selector("#ciContado")
+    adm.fill("#ciContado", "0")
+    adm.once("dialog", lambda d: d.accept())
+    adm.locator("#ciCerrar").click()
+    adm.wait_for_selector("#ticketModal")
+    adm.locator("#ticketClose").click()
+    paso("ventas del local y cierre de caja")
+
+    # Cajero: entra directo a la caja y no ve precios ni configuración
+    adm.locator("#logoutBtn").click()
+    adm.wait_for_selector("#loginForm", state="visible")
+    adm.locator("#fillCajero").click()
+    adm.locator("#loginForm [type=submit]").click()
+    adm.wait_for_selector("#posQ")
+    assert adm.locator('.side__link[data-sec="productos"]').count() == 0, "el cajero ve Productos"
+    adm.locator("#logoutBtn").evaluate("b => b.click()")
+    adm.wait_for_selector("#loginForm", state="visible")
+    adm.locator("#fillDemo").click()
+    adm.locator("#loginForm [type=submit]").click()
+    adm.wait_for_selector("#shell:not([hidden])")
+    paso("cajero: entra a la caja y no ve el catálogo")
+
     # 5. Restablecer demo
     assert adm.locator("#resetDemo").count() == 1, "no está el botón Restablecer demo"
     paso("botón Restablecer demo presente")

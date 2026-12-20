@@ -29,6 +29,9 @@
      login(email, pass) / logout() / currentUser()
      getModules()                  -> módulos activos { ventas_mostrador, checkout_whatsapp, ... }
      registerSale(venta)           -> cobro de mostrador (módulo VentasMostrador)
+     voidSale(id, motivo)          -> anula una venta del local (solo dueño; devuelve stock)
+     getCashSummary()              -> caja abierta: ventas desde el último cierre
+     closeCash({ counted, note })  -> cierre de caja / listCashCloses() -> cierres anteriores
      reset()                       -> restablece la demo
    ========================================================================= */
 (() => {
@@ -39,7 +42,9 @@
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
-  const DEMO_USER = { email: "demo@sinter.com", pass: "demo1234", name: "Administrador" };
+  const DEMO_USER = { email: "demo@sinter.com", pass: "demo1234", name: "Administrador", rol: "dueno" };
+  // Empleado de mostrador: ve la caja y los pedidos, no precios ni configuración
+  const DEMO_CAJERO = { email: "cajero@sinter.com", pass: "demo1234", name: "Cajero de turno", rol: "cajero" };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -56,6 +61,26 @@
     autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });
+  // Resumen de la caja abierta (ventas del local sin cierre). Mismo formato en Demo y Supabase.
+  function resumenDe(ventas, desde) {
+    const ok_ = ventas.filter((o) => !o.anulada);
+    const porMedio = {}; const porCajero = {};
+    ok_.forEach((o) => {
+      porMedio[o.pay] = (porMedio[o.pay] || 0) + o.total;
+      const k = o.cajero || "Sin nombre";
+      porCajero[k] = porCajero[k] || { ventas: 0, total: 0 };
+      porCajero[k].ventas++; porCajero[k].total += o.total;
+    });
+    return {
+      desde: desde || (ventas.length ? ventas[ventas.length - 1].createdAt : null),
+      ventas, cantidad: ok_.length, anuladas: ventas.length - ok_.length,
+      total: ok_.reduce((a, o) => a + o.total, 0), porMedio, porCajero, efectivoEsperado: porMedio.Efectivo || 0
+    };
+  }
+  function resumenCaja(db) {
+    const ventas = db.orders.filter((o) => o.canal === "mostrador" && !o.cierreId);
+    return clone(resumenDe(ventas, (db.cierres || [])[0]?.hasta));
+  }
   const MODULOS_DEMO = { ventas_mostrador: true, checkout_whatsapp: true, pagos_online: false, facturacion_arca: false };
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -337,7 +362,12 @@
       }
       write(db); return ok(p);
     },
-    listStockLog(id) { const l = read().stockLog || []; return ok(id == null ? l : l.filter((m) => m.productId === id)); },
+    listStockLog(id) {
+      // canal: "local" (caja), "online" (pedidos de la tienda) o "ajuste" (reposición, conteo)
+      const canalDe = (m) => (/^M\d/.test(m.ref || "") ? "local" : /^Pedido/.test(m.reason || "") ? "online" : "ajuste");
+      const l = (read().stockLog || []).map((m) => ({ ...m, canal: m.canal || canalDe(m) }));
+      return ok(id == null ? l : l.filter((m) => m.productId === id));
+    },
 
     /* Clientes: datos propios del cliente (nota interna), por teléfono */
     getCustomerMeta() { return ok(read().customers || {}); },
@@ -390,22 +420,59 @@
       const subtotal = lines.reduce((a, l) => a + l.unit * l.qty, 0);
       const discount = Math.min(subtotal, Math.max(0, Math.round(Number(sale.discount) || 0)));
       const pay = String(sale.pay || "Efectivo");
+      const yo = ls.get(SESSION) || {};
       const o = { id, canal: "mostrador", ticket: db.ticketSeq, createdAt: at, status: "entregado", history: [{ status: "entregado", at }],
+        cajero: yo.name || yo.email || "", stockUnits: Object.fromEntries(need), cierreId: null,
         customer: { name: "Venta de mostrador", phone: "", address: "" }, delivery: "retiro", pay, notes: "", items: lines,
         subtotal, discount, shipping: 0, total: subtotal - discount, paid: { method: pay, at }, stockApplied: true };
       db.orders.unshift(o); write(db); return ok(o);
     },
 
+    /* Anular una venta del local: solo el dueño, antes del cierre de caja. Devuelve el stock. */
+    voidSale(id, motivo) {
+      const yo = ls.get(SESSION) || {};
+      if (yo.rol !== "dueno") return Promise.reject(new Error("Solo el dueño puede anular ventas"));
+      const db = read(); const o = db.orders.find((x) => x.id === id && x.canal === "mostrador");
+      if (!o) return Promise.reject(new Error("Venta inexistente"));
+      if (o.anulada) return ok(clone(o));
+      if (o.cierreId) return Promise.reject(new Error("Esa venta ya está en una caja cerrada"));
+      const at = new Date().toISOString();
+      Object.entries(o.stockUnits || {}).forEach(([pid, n]) => {
+        const p = db.products.find((x) => x.id === Number(pid)); if (!p) return;
+        p.stock = (Number(p.stock) || 0) + n;
+        db.stockLog = [{ id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), productId: p.id,
+          delta: n, reason: "Anulación de venta del local", ref: o.id, at, stock: p.stock }, ...(db.stockLog || [])].slice(0, 500);
+      });
+      o.status = "cancelado"; o.anulada = { at, by: yo.name || yo.email, motivo: String(motivo || "").slice(0, 200) };
+      o.history = [...(o.history || []), { status: "cancelado", at }];
+      write(db); return ok(clone(o));
+    },
+
+    /* Caja abierta: ventas del local desde el último cierre */
+    getCashSummary() { return ok(resumenCaja(read())); },
+    closeCash({ counted, note } = {}) {
+      const db = read(); const r = resumenCaja(db); const yo = ls.get(SESSION) || {};
+      const at = new Date().toISOString(); const contado = Math.max(0, Math.round(Number(counted) || 0));
+      const c = { id: "C" + String((db.cierres || []).length + 1).padStart(4, "0"), numero: (db.cierres || []).length + 1,
+        desde: r.desde, hasta: at, ...r, contado, diferencia: contado - r.efectivoEsperado, nota: String(note || "").slice(0, 300),
+        cerradoPor: yo.name || yo.email || "" };
+      delete c.ventas;
+      db.orders.forEach((o) => { if (o.canal === "mostrador" && !o.cierreId) o.cierreId = c.id; });
+      db.cierres = [c, ...(db.cierres || [])];
+      write(db); return ok(clone(c));
+    },
+    listCashCloses() { return ok(clone(read().cierres || [])); },
+
     /* Acceso al panel (DEMO: credenciales fijas; REAL: login del proveedor) */
     login(email, pass) {
-      const okUser = String(email).trim().toLowerCase() === DEMO_USER.email && pass === DEMO_USER.pass;
-      if (!okUser) return Promise.reject(new Error("Email o contraseña incorrectos"));
-      const user = { email: DEMO_USER.email, name: DEMO_USER.name };
+      const u = [DEMO_USER, DEMO_CAJERO].find((x) => String(email).trim().toLowerCase() === x.email && pass === x.pass);
+      if (!u) return Promise.reject(new Error("Email o contraseña incorrectos"));
+      const user = { email: u.email, name: u.name, rol: u.rol };
       ls.set(SESSION, user); return ok(user);
     },
     logout() { ls.del(SESSION); return ok(true); },
-    currentUser() { return ok(ls.get(SESSION)); },
-    demoCredentials: { email: DEMO_USER.email, pass: DEMO_USER.pass },
+    currentUser() { const u = ls.get(SESSION); return ok(u ? { rol: "dueno", ...u } : null); },
+    demoCredentials: { email: DEMO_USER.email, pass: DEMO_USER.pass, cajero: { email: DEMO_CAJERO.email, pass: DEMO_CAJERO.pass } },
 
     reset() { ls.del(KEY); memory = null; read(); return ok(true); }
   };
@@ -714,13 +781,17 @@
         .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(1000);
       const filas = mod.error ? [] : mod.data;
       // Tickets de mostrador (módulo VentasMostrador), si está instalado
-      const tk = await (await sb()).from("ventas_mostrador").select("venta_id,numero_ticket,medio_pago").eq("comercio_id", C);
+      const tk = await (await sb()).from("ventas_mostrador")
+        .select("venta_id,numero_ticket,medio_pago,cajero_nombre,cierre_id,anulada_en,motivo_anulacion").eq("comercio_id", C);
       const tickets = new Map(tk.error ? [] : tk.data.map((t) => [t.venta_id, t]));
       const porVenta = new Map(filas.filter((m) => m.venta_id).map((m) => [m.venta_id, m]));
       const out = ventas.map((v) => {
         const o = ventaAPedido(v, porVenta.get(v.id)); const t = tickets.get(v.id);
-        return t ? { ...o, id: "M" + String(t.numero_ticket).padStart(5, "0"), ticket: Number(t.numero_ticket), pay: t.medio_pago,
-          paid: o.paid ? { method: t.medio_pago, at: o.paid.at } : null } : o;
+        return t ? { ...o, canal: "mostrador", id: "M" + String(t.numero_ticket).padStart(5, "0"), ticket: Number(t.numero_ticket), pay: t.medio_pago,
+          customer: { name: "Venta de mostrador", phone: "", address: "" }, cajero: t.cajero_nombre || "", cierreId: t.cierre_id || null,
+          status: t.anulada_en ? "cancelado" : "entregado",
+          anulada: t.anulada_en ? { at: t.anulada_en, motivo: t.motivo_anulacion || "" } : null,
+          paid: { method: t.medio_pago, at: o.createdAt } } : o;
       });
       // Pedidos sin venta todavía (sin stock al hacerlo, o con la reserva apagada)
       filas.filter((m) => !m.venta_id).forEach((m) => out.push(ventaAPedido(null, m)));
@@ -766,6 +837,15 @@
         paid: m.pago || null, stockApplied: ACTIVOS.includes(m.estado_ui), sinStock: !!d.sin_stock
       };
     }
+
+    const numeros = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, Number(v)]));
+    const cajeros = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, { ventas: Number(v.ventas), total: Number(v.total) }]));
+    const cierreDe = (c) => ({
+      id: "C" + String(c.numero).padStart(4, "0"), numero: Number(c.numero), desde: c.desde, hasta: c.hasta,
+      cantidad: Number(c.cantidad), anuladas: Number(c.anuladas), total: Number(c.total),
+      porMedio: numeros(c.por_medio), porCajero: cajeros(c.por_cajero), efectivoEsperado: Number(c.efectivo_esperado),
+      contado: Number(c.efectivo_contado), diferencia: Number(c.diferencia), nota: c.nota || "", cerradoPor: c.cerrado_por_nombre || ""
+    });
 
     /* ---------- Realtime (solo con sesión: el panel) ---------- */
     let canales = []; let aviso = null;
@@ -889,13 +969,18 @@
           const base = qy; qy = (s) => base(s).eq("variante_id", t.id);
         }
         const signo = { entrada: 1, devolucion: 1, liberacion: 1, salida: -1, reserva: -1, ajuste: 0 };
-        return (await q(qy)).map((m) => {
+        const movs = await q(qy);
+        // Canal de cada movimiento: el de la venta que lo generó (local = mostrador)
+        const refs = [...new Set(movs.map((m) => m.referencia_id).filter(Boolean))];
+        const canalVenta = new Map(refs.length ? (await q((s) => s.from("ventas").select("id,canal").in("id", refs))).map((v) => [v.id, v.canal]) : []);
+        return movs.map((m) => {
           const t = titulares.get(m.variante_id) || { num: null, factor: 1 };
           const cant = Number(m.cantidad) / t.factor;
           const s = signo[m.tipo];
           return {
             id: m.id, productId: t.num, at: m.creado_en, stock: round2(Number(m.stock_resultante) / t.factor),
-            delta: round2(s === 0 ? cant : s * cant), reason: m.nota || m.origen, ref: m.referencia_id || "", tipo: m.tipo
+            delta: round2(s === 0 ? cant : s * cant), reason: m.nota || m.origen, ref: m.referencia_id || "", tipo: m.tipo,
+            canal: canalVenta.has(m.referencia_id) ? (canalVenta.get(m.referencia_id) === "mostrador" ? "local" : "online") : "ajuste"
           };
         });
       },
@@ -972,8 +1057,34 @@
               qty: suelto ? 1 : Number(d.cantidad), unit: suelto ? Number(d.subtotal) : Number(d.precio_unitario), ...(suelto ? { grams: Number(d.cantidad) } : {}) };
           }),
           subtotal: Number(v.subtotal), discount: Number(v.descuento), shipping: 0, total: Number(v.total),
-          paid: { method: t.medio_pago, at: v.creado_en }, stockApplied: true
+          paid: { method: t.medio_pago, at: v.creado_en }, stockApplied: true, cajero: t.cajero_nombre || "", cierreId: null
         });
+      },
+
+      /* Anular una venta del local (solo dueño, antes del cierre): cancelar_venta devuelve el stock */
+      async voidSale(id, motivo) {
+        const o = (await pedidos()).find((x) => x.id === id && x.canal === "mostrador");
+        if (!o) throw new Error("Venta inexistente");
+        await rpc("mostrador_anular", { p_comercio_id: C, p_venta_id: o.ventaId, p_motivo: motivo || null });
+        invalidar("orders", "rows"); pubP = null;
+        return clone((await pedidos()).find((x) => x.id === id) || null);
+      },
+
+      /* Caja abierta y cierres */
+      async getCashSummary() {
+        const r = await rpc("mostrador_resumen", { p_comercio_id: C });
+        const ventas = (await pedidos()).filter((o) => o.canal === "mostrador" && !o.cierreId);
+        return clone({ desde: r.desde, ventas, cantidad: r.cantidad, anuladas: r.anuladas, total: Number(r.total),
+          porMedio: numeros(r.por_medio), porCajero: cajeros(r.por_cajero), efectivoEsperado: Number(r.efectivo_esperado) });
+      },
+      async closeCash({ counted, note } = {}) {
+        const c = await rpc("mostrador_cerrar_caja", { p_comercio_id: C, p_efectivo_contado: Math.max(0, Math.round(Number(counted) || 0)), p_nota: note || null });
+        invalidar("orders");
+        return clone(cierreDe(c));
+      },
+      async listCashCloses() {
+        const l = await q((s) => s.from("cierres_caja").select("*").eq("comercio_id", C).order("numero", { ascending: false }).limit(200));
+        return clone(l.map(cierreDe));
       },
 
       /* Acceso al panel: Supabase Auth + pertenencia al comercio */

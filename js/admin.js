@@ -40,20 +40,31 @@
   const paintIcons = (root = document) => $$("[data-ico]", root).forEach((el) => { el.innerHTML = icon(el.dataset.ico); });
 
   /* ---------- Secciones del panel ---------- */
+  // group: bloque del menú. roles: quién la ve (cajero = empleado de mostrador).
+  const TODOS = ["dueno", "cajero"]; const DUENO = ["dueno"];
+  const GROUPS = { local: "Local", online: "Tienda online", catalogo: "Catálogo" };
   const SECTIONS = [
-    { id: "inicio", label: "Inicio", ico: "home", ready: true },
-    { id: "productos", label: "Productos", ico: "box", ready: true, desc: "Crear, editar, duplicar y pausar productos. Fotos, presentaciones, etiquetas, stock y edición rápida de precios desde la lista." },
-    { id: "precios", label: "Aumento de precios", ico: "trend", ready: true, desc: "Subí o bajá precios en bloque por porcentaje, a toda la tienda o por categoría, con vista previa y redondeo." },
-    { id: "ofertas", label: "Ofertas", ico: "tag", ready: true, desc: "Marcá productos en oferta, definí la fecha de fin de la promo semanal y el descuento por transferencia." },
-    { id: "caja", label: "Caja", ico: "cash", ready: true, desc: "Venta en el local: buscá productos, cobrá y el stock baja en el acto. Ticket imprimible." },
-    { id: "pedidos", label: "Pedidos", ico: "bag", ready: true, desc: "Todos los pedidos de la tienda con su estado (nuevo, preparando, listo, entregado), detalle para armar y contacto por WhatsApp." },
-    { id: "clientes", label: "Clientes", ico: "users", ready: true, desc: "Todos los que te compraron: cuántas veces, cuánto gastaron, qué les gusta y su última compra." },
-    { id: "categorias", label: "Categorías", ico: "grid", ready: true, desc: "Creá, renombrá y ordená las categorías de la tienda." },
-    { id: "etiquetas", label: "Etiquetas", ico: "tag", ready: true, desc: "Creá etiquetas (Sin TACC, Vegano, Orgánico…) para marcar productos y filtrar en la tienda." },
-    { id: "portada", label: "Portada", ico: "image", ready: true, desc: "Elegí qué productos aparecen en el carrusel de novedades y en qué orden." },
-    { id: "resenas", label: "Reseñas", ico: "star", ready: true, desc: "Cargá, ocultá y ordená los comentarios de clientes que se muestran en el inicio." },
-    { id: "config", label: "Configuración", ico: "gear", ready: true, desc: "Nombre, logo, colores, WhatsApp, dirección, horarios y costos de envío de la tienda." }
+    { id: "inicio", label: "Inicio", ico: "home", ready: true, roles: DUENO },
+    { id: "caja", group: "local", label: "Caja", ico: "cash", ready: true, roles: TODOS, desc: "Venta en el local a pantalla completa: buscá, cobrá y el stock baja en el acto. Ticket imprimible." },
+    { id: "ventas-local", group: "local", label: "Ventas del local", ico: "receipt", ready: true, roles: TODOS, desc: "Lo vendido en el mostrador: reimprimir tickets y anular ventas antes del cierre." },
+    { id: "cierre", group: "local", label: "Cierre de caja", ico: "clock", ready: true, roles: TODOS, desc: "Totales por medio de pago y por cajero, efectivo contado y diferencia." },
+    { id: "pedidos", group: "online", label: "Pedidos", ico: "bag", ready: true, roles: TODOS, desc: "Pedidos de la tienda online con su estado (nuevo, preparando, listo, entregado), detalle para armar y contacto por WhatsApp." },
+    { id: "clientes", group: "online", label: "Clientes", ico: "users", ready: true, roles: DUENO, desc: "Todos los que te compraron online: cuántas veces, cuánto gastaron, qué les gusta y su última compra." },
+    { id: "portada", group: "online", label: "Portada", ico: "image", ready: true, roles: DUENO, desc: "Elegí qué productos aparecen en el carrusel de novedades y en qué orden." },
+    { id: "resenas", group: "online", label: "Reseñas", ico: "star", ready: true, roles: DUENO, desc: "Cargá, ocultá y ordená los comentarios de clientes que se muestran en el inicio." },
+    { id: "productos", group: "catalogo", label: "Productos", ico: "box", ready: true, roles: DUENO, desc: "Crear, editar, duplicar y pausar productos. Fotos, presentaciones, etiquetas, stock y edición rápida de precios desde la lista." },
+    { id: "precios", group: "catalogo", label: "Aumento de precios", ico: "trend", ready: true, roles: DUENO, desc: "Subí o bajá precios en bloque por porcentaje, a toda la tienda o por categoría, con vista previa y redondeo." },
+    { id: "ofertas", group: "catalogo", label: "Ofertas", ico: "tag", ready: true, roles: DUENO, desc: "Marcá productos en oferta, definí la fecha de fin de la promo semanal y el descuento por transferencia." },
+    { id: "categorias", group: "catalogo", label: "Categorías", ico: "grid", ready: true, roles: DUENO, desc: "Creá, renombrá y ordená las categorías de la tienda." },
+    { id: "etiquetas", group: "catalogo", label: "Etiquetas", ico: "tag", ready: true, roles: DUENO, desc: "Creá etiquetas (Sin TACC, Vegano, Orgánico…) para marcar productos y filtrar en la tienda." },
+    { id: "config", label: "Configuración", ico: "gear", ready: true, roles: DUENO, desc: "Nombre, logo, colores, WhatsApp, dirección, horarios y costos de envío de la tienda." }
   ];
+  let ME = { rol: "dueno" };
+  const puede = (sec) => !sec.roles || sec.roles.includes(ME.rol || "dueno");
+  // Ventas del local (caja) vs pedidos online
+  const esLocal = (o) => o.canal === "mostrador";
+  const soloOnline = (orders) => orders.filter((o) => !esLocal(o));
+
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -66,8 +77,15 @@
   async function showLogin() {
     $("#shell").hidden = true; $("#login").hidden = false;
     const c = DB.demoCredentials;
-    $("#demoCreds").innerHTML = c ? `Email: <code>${esc(c.email)}</code> · Contraseña: <code>${esc(c.pass)}</code>` : "";
+    $("#demoCreds").innerHTML = c ? `Dueño: <code>${esc(c.email)}</code> · Contraseña: <code>${esc(c.pass)}</code>` +
+      (c.cajero ? `<br>Cajero: <code>${esc(c.cajero.email)}</code> · Contraseña: <code>${esc(c.cajero.pass)}</code>` : "") : "";
     $("#fillDemo").hidden = !c;
+    if (c && c.cajero && !$("#fillCajero")) {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "fillCajero"; b.className = $("#fillDemo").className; b.textContent = "Completar cajero";
+      $("#fillDemo").after(b);
+      b.addEventListener("click", () => { const f = $("#loginForm"); f.email.value = c.cajero.email; f.pass.value = c.cajero.pass; });
+    }
     const demoBox = $(".login__demo"); if (demoBox) demoBox.hidden = !c;
     $("#loginForm").email.focus();
   }
@@ -102,8 +120,15 @@
     if (DB.mode !== "demo") { $("#resetDemo").hidden = true; const bd = $(".badge-demo"); if (bd) bd.hidden = true; }
     $("#userName").textContent = user.name; $("#userEmail").textContent = user.email;
     $("#avatar").textContent = (user.name || "A").charAt(0).toUpperCase();
-    $("#sideNav").innerHTML = SECTIONS.map((s) =>
-      `<a class="side__link" href="#/${s.id}" data-sec="${s.id}">${icon(s.ico)}<span>${s.label}</span>${s.ready ? "" : `<em>Pronto</em>`}</a>`).join("");
+    ME = { rol: "dueno", ...user };
+    $("#userEmail").textContent = ME.rol === "cajero" ? `Cajero · ${user.email}` : user.email;
+    let prevGroup = null;
+    $("#sideNav").innerHTML = SECTIONS.filter(puede).map((s) => {
+      const head = s.group !== prevGroup && s.group ? `<span class="side__group side__group--${s.group}">${GROUPS[s.group]}</span>` : (s.group !== prevGroup && prevGroup ? `<span class="side__sep"></span>` : "");
+      prevGroup = s.group;
+      return head + `<a class="side__link" href="#/${s.id}" data-sec="${s.id}">${icon(s.ico)}<span>${s.label}</span>${s.ready ? "" : `<em>Pronto</em>`}</a>`;
+    }).join("");
+    if (ME.rol === "cajero") { $("#resetDemo").hidden = true; }
     paintIcons();
     refreshBadge();
     paintBrand();
@@ -122,8 +147,11 @@
   async function route() {
     await expireUnconfirmed();
     const parts = location.hash.replace(/^#\/?/, "").split("/");
-    const id = parts[0] || "inicio";
-    const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
+    const inicio = ME.rol === "cajero" ? "caja" : "inicio";
+    let sec = SECTIONS.find((s) => s.id === (parts[0] || inicio)) || SECTIONS.find((s) => s.id === inicio);
+    if (!puede(sec)) sec = SECTIONS.find((s) => s.id === inicio);
+    // La caja ocupa toda la pantalla (modo mostrador)
+    document.body.classList.toggle("modo-caja", sec.id === "caja");
     $$(".side__link[data-sec]").forEach((a) => a.classList.toggle("active", a.dataset.sec === sec.id));
     $("#pageTitle").textContent = sec.label;
     document.title = `${sec.label} · Panel Sinter`;
@@ -133,6 +161,8 @@
     else if (sec.id === "precios") renderPrices();
     else if (sec.id === "pedidos") parts[1] ? renderOrder(decodeURIComponent(parts[1])) : renderOrders();
     else if (sec.id === "caja") renderCaja();
+    else if (sec.id === "ventas-local") renderVentasLocal();
+    else if (sec.id === "cierre") renderCierre();
     else if (sec.id === "ofertas") renderOffers();
     else if (sec.id === "portada") renderHero();
     else if (sec.id === "clientes") parts[1] ? renderClient(decodeURIComponent(parts[1])) : renderClients();
@@ -168,17 +198,32 @@
     entregado: { label: "Entregado", cls: "st--done" },
     cancelado: { label: "Cancelado", cls: "st--cancel" }
   };
+  const CANAL = { local: ["Local", "cn--local"], online: ["Online", "cn--online"], ajuste: ["Ajuste", "cn--ajuste"] };
+  const canalChip = (c) => { const x = CANAL[c] || CANAL.ajuste; return `<span class="cn ${x[1]}">${x[0]}</span>`; };
   const chip = (s) => `<span class="st ${STATUS[s]?.cls || ""}">${STATUS[s]?.label || esc(s)}</span>`;
 
   async function renderDashboard() {
-    const [orders, products, store] = await Promise.all([DB.listOrders(), DB.getProducts(), DB.getStore()]);
+    const [all, products, store] = await Promise.all([DB.listOrders(), DB.getProducts(), DB.getStore()]);
+    const orders = soloOnline(all);
     const now = new Date();
-    const valid = orders.filter((o) => !["cancelado", "sin_confirmar"].includes(o.status));
+    // Ventas válidas de los dos canales: pedidos online confirmados + ventas del local no anuladas
+    const valid = all.filter((o) => !["cancelado", "sin_confirmar"].includes(o.status));
+    const isToday = (o) => dayKey(o.createdAt) === dayKey(now);
+    const inMonth = (o) => { const d = new Date(o.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); };
     const unconfirmed = orders.filter((o) => o.status === "sin_confirmar");
     const today = valid.filter((o) => dayKey(o.createdAt) === dayKey(now));
     const last30 = valid.filter((o) => now - new Date(o.createdAt) < 30 * DAY);
     const prev30 = valid.filter((o) => { const a = now - new Date(o.createdAt); return a >= 30 * DAY && a < 60 * DAY; });
     const sum = (list) => list.reduce((a, o) => a + o.total, 0);
+    const split = (list) => ({ online: list.filter((o) => !esLocal(o)), local: list.filter(esLocal) });
+    const hoy = split(today); const mes = split(valid.filter(inMonth)); const m30 = split(last30);
+    const mesTotal = sum(mes.online) + sum(mes.local) || 1;
+    const canalCard = (cls, ico, label, list, href) => `<a class="canal ${cls}" href="${href}">
+        <span class="canal__ico">${icon(ico, 20)}</span>
+        <div class="canal__body"><span class="canal__label">${label}</span><b class="canal__value">${money(sum(list))}</b>
+          <span class="canal__sub">${list.length} venta${list.length === 1 ? "" : "s"} este mes · hoy ${money(sum(cls === "canal--online" ? hoy.online : hoy.local))}</span>
+          <span class="canal__bar"><span style="width:${Math.round(sum(list) / mesTotal * 100)}%"></span></span></div>
+        <em class="canal__pct">${Math.round(sum(list) / mesTotal * 100)}%</em></a>`;
     const pending = orders.filter((o) => ["sin_confirmar", "nuevo", "preparando", "listo"].includes(o.status));
     const avg = last30.length ? sum(last30) / last30.length : 0;
     const outOfStock = products.filter((p) => p.stock <= 0);
@@ -207,10 +252,15 @@
 
       ${unconfirmed.length ? `<a class="alert-unconf" href="#/pedidos" onclick="window.__ordersTab='sin_confirmar'">${icon("clock", 20)}<span><b>${unconfirmed.length} pedido${unconfirmed.length === 1 ? "" : "s"} sin confirmar.</b> Confirmalos cuando te llegue el WhatsApp del cliente con el código.</span><em>Ver ${icon("arrow", 14)}</em></a>` : ""}
       <section class="kpis">
-        ${kpi("cash", "Ventas de hoy", money(sum(today)), `${today.length} pedido${today.length === 1 ? "" : "s"}`)}
-        ${kpi("trend", "Últimos 30 días", money(sum(last30)), trendText(sum(last30), sum(prev30)) || `${last30.length} pedidos`)}
-        ${kpi("clock", "Pedidos pendientes", String(pending.length), pending.length ? "Para preparar o entregar" : "Todo al día", pending.length ? "warn" : "")}
-        ${kpi("receipt", "Ticket promedio", money(avg), "Por pedido, últimos 30 días")}
+        ${kpi("cash", "Ventas de hoy", money(sum(today)), `Online ${money(sum(hoy.online))} · Local ${money(sum(hoy.local))}`)}
+        ${kpi("trend", "Últimos 30 días", money(sum(last30)), trendText(sum(last30), sum(prev30)) || `Online ${m30.online.length} · Local ${m30.local.length} ventas`)}
+        ${kpi("clock", "Pedidos online pendientes", String(pending.length), pending.length ? "Para preparar o entregar" : "Todo al día", pending.length ? "warn" : "")}
+        ${kpi("receipt", "Ticket promedio", money(avg), "Por venta, últimos 30 días")}
+      </section>
+
+      <section class="canales" aria-label="Ventas del mes por canal">
+        ${canalCard("canal--online", "bag", "Tienda online", mes.online, "#/pedidos")}
+        ${canalCard("canal--local", "store", "Local", mes.local, "#/ventas-local")}
       </section>
 
       <section class="card chart-card">
@@ -224,7 +274,7 @@
 
       <div class="dash-cols">
         <section class="card">
-          <div class="card__head"><h3>Pedidos recientes</h3><a class="link" href="#/pedidos">Ver todos ${icon("arrow", 14)}</a></div>
+          <div class="card__head"><h3>Pedidos online recientes</h3><a class="link" href="#/pedidos">Ver todos ${icon("arrow", 14)}</a></div>
           <div class="table-wrap"><table class="tbl">
             <thead><tr><th>Pedido</th><th>Cliente</th><th class="col-date">Fecha</th><th class="num">Total</th><th>Estado</th></tr></thead>
             <tbody>${orders.slice(0, 7).map((o) => `<tr class="row-link" onclick="location.hash='#/pedidos/${esc(o.id)}'">
@@ -704,7 +754,7 @@
       if (isNew) return;
       const log = (await DB.listStockLog(d.id)).slice(0, 6);
       $("#movs").innerHTML = log.length ? log.map((m) => `<li><span class="mov__d ${m.delta > 0 ? "up" : "down"}">${m.delta > 0 ? "+" : "−"}${Math.abs(m.delta)}</span>
-        <span class="mov__r">${esc(m.reason)}${m.ref ? ` <a href="#/pedidos/${esc(m.ref)}">${esc(m.ref)}</a>` : ""}<small>${fmtDate(m.at)}</small></span><b>${m.stock}</b></li>`).join("")
+        <span class="mov__r">${canalChip(m.canal)} ${esc(m.reason)}${m.ref && m.canal !== "ajuste" ? ` <a href="${m.canal === "local" ? "#/ventas-local" : `#/pedidos/${esc(m.ref)}`}">${m.canal === "local" ? "ver venta" : esc(m.ref)}</a>` : ""}<small>${fmtDate(m.at)}</small></span><b>${m.stock}</b></li>`).join("")
         : `<li class="muted small">Todavía no hay movimientos. Se registran al confirmar o cancelar pedidos y al reponer.</li>`;
     };
     if (!isNew) {
@@ -979,7 +1029,7 @@
   }
 
   async function refreshBadge() {
-    const orders = await DB.listOrders();
+    const orders = soloOnline(await DB.listOrders());
     const n = orders.filter((o) => ["sin_confirmar", "nuevo"].includes(o.status)).length;
     const link = $('.side__link[data-sec="pedidos"]'); if (!link) return;
     let b = $(".side__count", link);
@@ -988,7 +1038,7 @@
   }
 
   async function renderOrders() {
-    const orders = await DB.listOrders();
+    const orders = soloOnline(await DB.listOrders());
     if (window.__ordersTab) { oState.status = window.__ordersTab; window.__ordersTab = null; }
     const counts = { activos: 0, sin_confirmar: 0, nuevo: 0, preparando: 0, listo: 0, entregado: 0, cancelado: 0, todos: orders.length };
     orders.forEach((o) => { counts[o.status] = (counts[o.status] || 0) + 1; if (["sin_confirmar", "nuevo", "preparando", "listo"].includes(o.status)) counts.activos++; });
@@ -1198,57 +1248,84 @@
   DB.listOrders().then((o) => { lastNew = o[0]?.id; });
 
   /* =======================================================================
-     Caja: venta de mostrador (módulo VentasMostrador)
-     Cada cobro pasa por DB.registerSale: en Supabase es registrar_venta con
-     canal "mostrador", pagada y sin reserva (el stock baja en el acto).
+     LOCAL: Caja (pantalla completa), Ventas del local y Cierre de caja
+     Módulo VentasMostrador. Cada cobro pasa por DB.registerSale: en Supabase
+     es registrar_venta con canal "mostrador", pagada y sin reserva.
      ======================================================================= */
   const MEDIOS = ["Efectivo", "Transferencia", "Débito", "Crédito", "Mercado Pago", "Otro"];
-  const caja = { lines: [], pay: "Efectivo", desc: 0, q: "", key: null };
+  const caja = { lines: [], pay: "Efectivo", desc: 0, q: "", cat: "", key: null };
   const sinTilde = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const lineUnit = (p, l) => (l.grams ? Bulk.price(p, l.grams) : Bulk.unit(p, l.v));
+  const horaCorta = (iso) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+  const fechaHora = (iso) => (iso ? new Date(iso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+  const cajaApagada = () => `<div class="soon"><span class="soon__ico">${icon("cash", 30)}</span><h2>Caja apagada</h2>
+    <p>El módulo de ventas de mostrador no está activo para este comercio. La tienda y los pedidos online siguen funcionando igual.</p>
+    <a class="btn btn--ghost" href="#/${ME.rol === "cajero" ? "pedidos" : "inicio"}">Volver</a></div>`;
 
   async function renderCaja() {
-    const [mods, products, store] = await Promise.all([DB.getModules(), DB.getProducts(), DB.getStore()]);
-    if (!mods.ventas_mostrador) {
-      view.innerHTML = `<div class="soon"><span class="soon__ico">${icon("cash", 30)}</span><h2>Caja apagada</h2>
-        <p>El módulo de ventas de mostrador no está activo para este comercio. La tienda y los pedidos siguen funcionando igual.</p>
-        <a class="btn btn--ghost" href="#/inicio">Volver al inicio</a></div>`;
-      return;
-    }
+    const [mods, products, store, cats, abierta] = await Promise.all([DB.getModules(), DB.getProducts(), DB.getStore(), DB.getCategories(), DB.getCashSummary()]);
+    if (!mods.ventas_mostrador) { document.body.classList.remove("modo-caja"); view.innerHTML = cajaApagada(); return; }
     const byId = new Map(products.map((p) => [p.id, p]));
     caja.lines = caja.lines.filter((l) => byId.get(l.id) && !byId.get(l.id).paused);
-    const low = products.filter((p) => !p.paused && (p.stock <= 0 || pocoStock(p))).sort((a, b) => a.stock - b.stock);
+    const activos = products.filter((p) => !p.paused);
+    const catsUsadas = cats.filter((c) => activos.some((p) => p.cat === c.id));
+    const low = activos.filter((p) => p.stock <= 0 || pocoStock(p));
+    const salir = ME.rol === "cajero" ? "pedidos" : "inicio";
     view.innerHTML = `
-      <div class="page-head"><div><h2>Caja</h2><p class="muted">Venta en el local. Al cobrar, el stock baja en el acto y la venta queda en Pedidos.</p></div></div>
-      ${low.length ? `<section class="card pos-alert"><h3 class="card__title">${icon("alert", 18)} Stock bajo <span class="muted">(${low.length})</span></h3>
-        <ul class="pos-alert__list">${low.slice(0, 8).map((p) => `<li><a href="#/productos/${p.id}">${esc(p.name)}</a><span class="st ${p.stock <= 0 ? "st--cancel" : "st--prep"}">${p.stock <= 0 ? "Sin stock" : `Quedan ${p.stock}`}</span></li>`).join("")}</ul></section>` : ""}
-      <div class="pos">
-        <section class="card pos__pick">
-          <label class="searchbox">${icon("search", 18)}<input id="posQ" type="search" placeholder="Buscar producto…" value="${esc(caja.q)}" autocomplete="off" aria-label="Buscar producto"></label>
-          <div class="pos__res" id="posRes"></div>
-        </section>
-        <section class="card pos__ticket">
-          <h3 class="card__title">${icon("receipt", 18)} Venta actual</h3>
-          <div id="posLines"></div>
-          <label class="f pos__desc">Descuento<span class="money"><i>$</i><input id="posDesc" type="number" min="0" step="10" value="${caja.desc || ""}" placeholder="0"></span></label>
-          <div class="pos__tot" id="posTot"></div>
-          <div class="pay-opts pos__pay">${MEDIOS.map((m) => `<label class="pay-opt"><input type="radio" name="posPay" value="${m}" ${caja.pay === m ? "checked" : ""}><span>${m}</span></label>`).join("")}</div>
-          <button class="btn btn--primary btn--block" type="button" id="posCobrar">${icon("cash", 18)} Cobrar</button>
-          <button class="btn btn--ghost btn--sm pos__clear" type="button" id="posVaciar">Vaciar venta</button>
-        </section>
+      <div class="cx">
+        <header class="cx__bar">
+          <div class="cx__brand">${icon("cash", 22)}<div><b>Caja</b><span>${esc(store.name || "Local")}</span></div></div>
+          <div class="cx__who"><span class="cx__dot"></span>Atiende <b>${esc(ME.name || ME.email || "")}</b><span class="cx__clock" id="cxClock"></span></div>
+          <nav class="cx__nav">
+            <a href="#/ventas-local">${icon("receipt", 18)}<span>Ventas del día</span><b class="cx__badge">${abierta.cantidad}</b></a>
+            <a href="#/cierre">${icon("clock", 18)}<span>Cierre de caja</span></a>
+            <a class="cx__exit" href="#/${salir}">Salir de la caja</a>
+          </nav>
+        </header>
+        ${low.length ? `<details class="cx__low"><summary>${icon("alert", 16)} ${low.length} producto${low.length === 1 ? "" : "s"} con stock bajo o sin stock</summary>
+          <ul>${low.sort((x, y) => x.stock - y.stock).map((p) => `<li><b>${esc(p.name)}</b><span class="st ${p.stock <= 0 ? "st--cancel" : "st--prep"}">${p.stock <= 0 ? "Sin stock" : `Quedan ${p.stock}`}</span></li>`).join("")}</ul></details>` : ""}
+        <div class="cx__main">
+          <section class="cx__pick">
+            <label class="cx__search">${icon("search", 22)}<input id="posQ" type="search" placeholder="Buscar producto…" title="Enter agrega el primero" value="${esc(caja.q)}" autocomplete="off" aria-label="Buscar producto"></label>
+            <div class="cx__cats" role="tablist">${[{ id: "", name: "Todos" }, ...catsUsadas].map((c) => `<button type="button" class="cx__cat ${caja.cat === c.id ? "on" : ""}" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>
+            <div class="cx__grid" id="posRes"></div>
+          </section>
+          <aside class="cx__ticket" id="cxTicket">
+            <div class="cx__thead"><h3>Venta actual</h3><button class="cx__clear" type="button" id="posVaciar">Vaciar</button></div>
+            <div class="cx__lines" id="posLines"></div>
+            <div class="cx__foot">
+              <label class="cx__desc">Descuento <span class="money"><i>$</i><input id="posDesc" type="number" min="0" step="10" value="${caja.desc || ""}" placeholder="0"></span></label>
+              <div class="cx__tot" id="posTot"></div>
+              <div class="cx__pay" role="radiogroup" aria-label="Medio de pago">${MEDIOS.map((m) => `<button type="button" class="cx__medio ${caja.pay === m ? "on" : ""}" data-pay="${m}" role="radio" aria-checked="${caja.pay === m}">${m}</button>`).join("")}</div>
+              <button class="cx__cobrar" type="button" id="posCobrar">${icon("cash", 22)} Cobrar <span id="posCobrarTot"></span></button>
+              <small class="cx__hint">Ctrl + Enter cobra</small>
+            </div>
+          </aside>
+        </div>
+        <button type="button" class="cx__mini" id="cxMini" hidden></button>
       </div>`;
+
+    // Reloj del mostrador
+    clearInterval(window.__cxClock);
+    const tick = () => { const el = $("#cxClock"); if (!el) return clearInterval(window.__cxClock); el.textContent = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }); };
+    tick(); window.__cxClock = setInterval(tick, 15000);
 
     const subtotal = () => caja.lines.reduce((a, l) => a + lineUnit(byId.get(l.id), l) * l.qty, 0);
     const drawTicket = () => {
-      $("#posLines").innerHTML = caja.lines.length ? `<ul class="pos__lines">${caja.lines.map((l, i) => {
+      $("#posLines").innerHTML = caja.lines.length ? `<ul>${caja.lines.map((l, i) => {
         const p = byId.get(l.id); const u = lineUnit(p, l);
-        return `<li><div class="pos__ln"><b>${esc(p.name)}</b><small>${esc(l.grams ? `${Bulk.label(l.grams)} suelto` : p.variants[l.v]?.label || "")} · ${money(u)}</small></div>
-          ${l.grams ? `<span class="pos__q">1</span>` : `<div class="pos__qty"><button type="button" class="icon-btn" data-q="${i}" data-d="-1" aria-label="Menos">−</button><span class="pos__q">${l.qty}</span><button type="button" class="icon-btn" data-q="${i}" data-d="1" aria-label="Más">+</button></div>`}
-          <b class="pos__amt">${money(u * l.qty)}</b>
-          <button type="button" class="icon-btn icon-btn--danger" data-rm="${i}" aria-label="Quitar">${icon("trash", 16)}</button></li>`;
-      }).join("")}</ul>` : `<p class="muted pos__empty">Buscá un producto y agregalo a la venta.</p>`;
+        return `<li><div class="cx__ln"><b>${esc(p.name)}</b><small>${esc(l.grams ? `${Bulk.label(l.grams)} suelto` : p.variants[l.v]?.label || "")} · ${money(u)}</small></div>
+          ${l.grams ? `<span class="cx__q">1</span>` : `<div class="cx__qty"><button type="button" data-q="${i}" data-d="-1" aria-label="Menos">−</button><span class="cx__q">${l.qty}</span><button type="button" data-q="${i}" data-d="1" aria-label="Más">+</button></div>`}
+          <b class="cx__amt">${money(u * l.qty)}</b>
+          <button type="button" class="cx__rm" data-rm="${i}" aria-label="Quitar">${icon("trash", 16)}</button></li>`;
+      }).join("")}</ul>` : `<div class="cx__empty">${icon("cash", 34)}<p>Tocá un producto para agregarlo.</p></div>`;
       const sub = subtotal(); const d = Math.min(sub, Math.max(0, Number(caja.desc) || 0));
-      $("#posTot").innerHTML = `<span>Subtotal <b>${money(sub)}</b></span>${d ? `<span>Descuento <b>−${money(d)}</b></span>` : ""}<span class="pos__total">Total <b>${money(sub - d)}</b></span>`;
+      $("#posTot").innerHTML = `<span>Subtotal <b>${money(sub)}</b></span>${d ? `<span>Descuento <b>−${money(d)}</b></span>` : ""}<span class="cx__total">Total <b>${money(sub - d)}</b></span>`;
+      $("#posCobrarTot").textContent = caja.lines.length ? money(sub - d) : "";
+      // En el celular: barra fija con el total que lleva a la venta
+      const n = caja.lines.reduce((a, l) => a + l.qty, 0);
+      $("#cxMini").hidden = !caja.lines.length;
+      $("#cxMini").innerHTML = `<span>${n} ítem${n === 1 ? "" : "s"}</span><b>${money(sub - d)}</b><em>Ver venta y cobrar</em>`;
       $("#posCobrar").disabled = !caja.lines.length;
       $$("[data-q]").forEach((b) => b.addEventListener("click", () => {
         const l = caja.lines[Number(b.dataset.q)]; l.qty = Math.max(1, l.qty + Number(b.dataset.d)); caja.key = null; drawTicket();
@@ -1262,12 +1339,13 @@
     };
     const drawRes = () => {
       const q = sinTilde(caja.q.trim());
-      const list = products.filter((p) => !p.paused && (!q || sinTilde(p.name).includes(q))).slice(0, q ? 20 : 8);
-      $("#posRes").innerHTML = list.length ? list.map((p) => `<div class="pos__item ${p.stock <= 0 ? "is-out" : ""}">
-          <div class="pos__name"><b>${esc(p.name)}</b><small>${p.stock <= 0 ? "Sin stock" : `Stock ${p.stock}`}</small></div>
-          <div class="pos__btns">${p.variants.map((v, i) => `<button type="button" class="chip-btn" data-add="${p.id}" data-v="${i}" ${p.stock <= 0 ? "disabled" : ""}>${esc(v.label)} <span>${money(Bulk.unit(p, i))}</span></button>`).join("")}
-          ${Bulk.enabled(p) ? `<span class="pos__g"><input type="number" min="${Bulk.min(p)}" step="${Bulk.step(p)}" placeholder="g" aria-label="Gramos de ${esc(p.name)}" data-g="${p.id}" ${p.stock <= 0 ? "disabled" : ""}><button type="button" class="chip-btn" data-addg="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>Suelto</button></span>` : ""}</div>
-        </div>`).join("") : `<p class="muted pos__empty">No hay productos con ese nombre.</p>`;
+      const list = activos.filter((p) => (!caja.cat || p.cat === caja.cat) && (!q || sinTilde(p.name).includes(q)));
+      $("#posRes").innerHTML = list.length ? list.map((p) => `<article class="cx__card ${p.stock <= 0 ? "is-out" : ""}">
+          <div class="cx__ctop">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="cx__noimg">${icon("box", 22)}</span>`}
+            <div><b>${esc(p.name)}</b><small class="${p.stock <= 0 ? "out" : pocoStock(p) ? "low" : ""}">${p.stock <= 0 ? "Sin stock" : `Stock ${p.stock}`}</small></div></div>
+          <div class="cx__vars">${p.variants.map((v, i) => `<button type="button" class="cx__var" data-add="${p.id}" data-v="${i}" ${p.stock <= 0 ? "disabled" : ""}><span>${esc(v.label)}</span><b>${money(Bulk.unit(p, i))}</b></button>`).join("")}</div>
+          ${Bulk.enabled(p) ? `<div class="cx__g"><input type="number" inputmode="numeric" min="${Bulk.min(p)}" step="${Bulk.step(p)}" placeholder="Gramos" aria-label="Gramos de ${esc(p.name)}" data-g="${p.id}" ${p.stock <= 0 ? "disabled" : ""}><button type="button" data-addg="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>Suelto · ${money(Bulk.kgPrice(p))}/kg</button></div>` : ""}
+        </article>`).join("") : `<p class="cx__none">No hay productos con ese nombre${caja.cat ? " en esta categoría" : ""}.</p>`;
       $$("[data-add]").forEach((b) => b.addEventListener("click", () => add(Number(b.dataset.add), Number(b.dataset.v))));
       $$("[data-addg]").forEach((b) => b.addEventListener("click", () => {
         const p = byId.get(Number(b.dataset.addg)); const inp = $(`[data-g="${p.id}"]`);
@@ -1279,56 +1357,199 @@
     };
     $("#posQ").addEventListener("input", (e) => { caja.q = e.target.value; drawRes(); });
     $("#posQ").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return; e.preventDefault();
+      if (e.key !== "Enter" || e.ctrlKey) return; e.preventDefault();
       const b = $("#posRes [data-add]:not([disabled])"); if (b) b.click();
     });
+    $$("[data-cat]").forEach((b) => b.addEventListener("click", () => {
+      caja.cat = b.dataset.cat; $$("[data-cat]").forEach((x) => x.classList.toggle("on", x === b)); drawRes();
+    }));
     $("#posDesc").addEventListener("input", (e) => { caja.desc = Math.max(0, Number(e.target.value) || 0); caja.key = null; drawTicket(); });
-    $$('input[name="posPay"]').forEach((r) => r.addEventListener("change", () => { caja.pay = r.value; }));
-    $("#posVaciar").addEventListener("click", () => { caja.lines = []; caja.desc = 0; caja.key = null; renderCaja(); });
-    $("#posCobrar").addEventListener("click", async (e) => {
-      if (!caja.lines.length) return;
-      const btn = e.currentTarget; btn.disabled = true;
+    $$("[data-pay]").forEach((b) => b.addEventListener("click", () => {
+      caja.pay = b.dataset.pay; $$("[data-pay]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+    }));
+    $("#posVaciar").addEventListener("click", () => { caja.lines = []; caja.desc = 0; caja.key = null; $("#posDesc").value = ""; drawTicket(); });
+    const cobrar = async () => {
+      const btn = $("#posCobrar"); if (!caja.lines.length || btn.disabled) return;
+      btn.disabled = true;
       // Misma clave si se reintenta el mismo cobro (no duplica la venta)
       caja.key = caja.key || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       try {
         const venta = await DB.registerSale({ items: caja.lines.map((l) => ({ ...l })), pay: caja.pay, discount: Math.round(Number(caja.desc) || 0), key: caja.key });
         caja.lines = []; caja.desc = 0; caja.key = null; caja.q = "";
-        refreshBadge();
-        showTicket(venta, store, mods);
+        showTicket(venta, store, mods, true);
         renderCaja();
       } catch (ex) {
         btn.disabled = false;
         toast(ex.message || "No se pudo cobrar");
       }
-    });
+    };
+    $("#posCobrar").addEventListener("click", cobrar);
+    $("#cxMini").addEventListener("click", () => $("#cxTicket").scrollIntoView({ behavior: "smooth", block: "start" }));
+    document.onkeydown = (e) => { if (e.key === "Enter" && e.ctrlKey && document.body.classList.contains("modo-caja") && !$("#ticketModal")) { e.preventDefault(); cobrar(); } };
     drawRes(); drawTicket();
     $("#posQ").focus();
   }
 
   // Ticket de mostrador. Mientras FacturacionARCA no esté activo: "Documento no válido como factura".
-  function showTicket(o, store, mods) {
+  function showTicket(o, store, mods, recienCobrada) {
     const prev = $("#ticketModal"); if (prev) prev.remove();
     const m = document.createElement("div");
     m.id = "ticketModal"; m.className = "tmodal";
     m.innerHTML = `<div class="tmodal__box" role="dialog" aria-modal="true" aria-label="Ticket ${esc(o.id)}">
+      ${recienCobrada ? `<p class="tmodal__ok">${icon("check", 18)} Venta cobrada</p>` : ""}
       <div class="ticket" id="ticketPrint">
         <div class="ticket__head"><b>${esc(store.name || "Comercio")}</b>${store.address ? `<span>${esc(store.address)}</span>` : ""}</div>
         <div class="ticket__meta"><span>Ticket ${esc(o.id)}</span><span>${fmtDate(o.createdAt, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
+        ${o.cajero ? `<div class="ticket__meta"><span>Atendió: ${esc(o.cajero)}</span></div>` : ""}
         <table class="ticket__items"><tbody>${o.items.map((it) => `<tr><td>${it.grams ? Bulk.label(it.grams) : `${it.qty} x`}</td><td>${esc(it.name)}${it.grams ? "" : ` <small>${esc(it.variant)}</small>`}</td><td class="num">${money(it.unit * it.qty)}</td></tr>`).join("")}</tbody></table>
         <div class="ticket__tot"><span>Subtotal <b>${money(o.subtotal)}</b></span>${o.discount ? `<span>Descuento <b>−${money(o.discount)}</b></span>` : ""}<span class="ticket__total">TOTAL <b>${money(o.total)}</b></span><span>Pago: ${esc(o.pay)}</span></div>
-        ${mods.facturacion_arca ? "" : `<p class="ticket__legal">Documento no válido como factura</p>`}
+        ${o.anulada ? `<p class="ticket__void">ANULADA${o.anulada.motivo ? ` · ${esc(o.anulada.motivo)}` : ""}</p>` : ""}
+        ${mods && mods.facturacion_arca ? "" : `<p class="ticket__legal">Documento no válido como factura</p>`}
         <p class="ticket__thanks">¡Gracias por su compra!</p>
       </div>
       <div class="tmodal__act">
         <button class="btn btn--primary" type="button" id="ticketPrintBtn">${icon("print", 18)} Imprimir</button>
-        <button class="btn btn--ghost" type="button" id="ticketClose">Nueva venta</button>
+        <button class="btn btn--ghost" type="button" id="ticketClose">${recienCobrada ? "Nueva venta" : "Cerrar"}</button>
       </div></div>`;
     document.body.appendChild(m);
     const close = () => { document.body.classList.remove("print-ticket"); m.remove(); $("#posQ")?.focus(); };
     $("#ticketPrintBtn").addEventListener("click", () => { document.body.classList.add("print-ticket"); window.print(); setTimeout(() => document.body.classList.remove("print-ticket"), 500); });
     $("#ticketClose").addEventListener("click", close);
     m.addEventListener("click", (e) => { if (e.target === m) close(); });
-    toast(`Venta ${o.id} cobrada · ${money(o.total)}`);
+    $("#ticketClose").focus();
+  }
+
+  /* ---------- Ventas del local ---------- */
+  let vlTab = "abierta";
+  async function renderVentasLocal() {
+    const [mods, all, store, abierta] = await Promise.all([DB.getModules(), DB.listOrders(), DB.getStore(), DB.getCashSummary()]);
+    if (!mods.ventas_mostrador) { view.innerHTML = cajaApagada(); return; }
+    const ventas = all.filter(esLocal);
+    const list = vlTab === "abierta" ? ventas.filter((o) => !o.cierreId) : ventas;
+    const esDueno = ME.rol !== "cajero";
+    const estado = (o) => (o.anulada ? `<span class="st st--cancel">Anulada</span>` : o.cierreId ? `<span class="st st--done">Cerrada · ${esc(o.cierreId)}</span>` : `<span class="st st--new">Cobrada</span>`);
+    view.innerHTML = `
+      <div class="page-head"><div><h2>Ventas del local</h2><p class="muted">Lo cobrado en el mostrador. Las ventas online están en <a href="#/pedidos">Pedidos</a>.</p></div>
+        <a class="btn btn--primary" href="#/caja">${icon("cash", 18)} Abrir caja</a></div>
+      <section class="kpis">
+        ${kpi("cash", "Caja abierta", money(abierta.total), abierta.desde ? `Desde ${fechaHora(abierta.desde)}` : "Sin ventas todavía")}
+        ${kpi("receipt", "Ventas", String(abierta.cantidad), abierta.anuladas ? `${abierta.anuladas} anulada${abierta.anuladas === 1 ? "" : "s"}` : "Sin anulaciones")}
+        ${kpi("store", "Efectivo en caja", money(abierta.efectivoEsperado), "Según lo cobrado en efectivo")}
+        ${kpi("clock", "Cierre de caja", "", `<a class="link" href="#/cierre">Ir al cierre ${icon("arrow", 14)}</a>`)}
+      </section>
+      <div class="otabs" id="vlTabs">
+        <button type="button" class="${vlTab === "abierta" ? "on" : ""}" data-t="abierta">Caja abierta<span>${ventas.filter((o) => !o.cierreId).length}</span></button>
+        <button type="button" class="${vlTab === "todas" ? "on" : ""}" data-t="todas">Todas<span>${ventas.length}</span></button>
+      </div>
+      <section class="card">
+        ${list.length ? `<div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Ticket</th><th class="col-date">Fecha</th><th>Atendió</th><th>Pago</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+          <tbody>${list.map((o) => `<tr class="${o.anulada ? "is-void" : ""}">
+            <td><b>${esc(o.id)}</b><small class="muted"> · ${o.items.length} ítem${o.items.length === 1 ? "" : "s"}</small></td>
+            <td class="muted col-date">${fechaHora(o.createdAt)}</td><td>${esc(o.cajero || "—")}</td><td>${esc(o.pay)}</td>
+            <td class="num"><b>${money(o.total)}</b></td><td>${estado(o)}</td>
+            <td class="vl__act"><button type="button" class="btn btn--ghost btn--sm" data-print="${esc(o.id)}">${icon("print", 16)} Ticket</button>
+              ${esDueno && !o.anulada && !o.cierreId ? `<button type="button" class="btn btn--danger-ghost btn--sm" data-void="${esc(o.id)}">Anular</button>` : ""}</td></tr>`).join("")}</tbody>
+        </table></div>` : `<p class="muted vl__empty">${vlTab === "abierta" ? "Todavía no hay ventas en esta caja." : "Todavía no hay ventas en el local."}</p>`}
+      </section>
+      ${esDueno ? "" : `<p class="muted small">Para anular una venta, pedíselo al dueño.</p>`}`;
+    $$("#vlTabs [data-t]").forEach((b) => b.addEventListener("click", () => { vlTab = b.dataset.t; renderVentasLocal(); }));
+    $$("[data-print]").forEach((b) => b.addEventListener("click", () => showTicket(ventas.find((o) => o.id === b.dataset.print), store, mods, false)));
+    $$("[data-void]").forEach((b) => b.addEventListener("click", async () => {
+      const o = ventas.find((x) => x.id === b.dataset.void);
+      const motivo = prompt(`Anular la venta ${o.id} por ${money(o.total)}. El stock vuelve.\n\n¿Por qué se anula?`);
+      if (motivo === null) return;
+      try { await DB.voidSale(o.id, motivo); toast(`Venta ${o.id} anulada. El stock volvió.`); renderVentasLocal(); }
+      catch (ex) { toast(ex.message || "No se pudo anular"); }
+    }));
+  }
+
+  /* ---------- Cierre de caja ---------- */
+  async function renderCierre() {
+    const [mods, r, cierres, store] = await Promise.all([DB.getModules(), DB.getCashSummary(), DB.listCashCloses(), DB.getStore()]);
+    if (!mods.ventas_mostrador) { view.innerHTML = cajaApagada(); return; }
+    const medios = Object.entries(r.porMedio).sort((a, b) => b[1] - a[1]);
+    const cajeros = Object.entries(r.porCajero).sort((a, b) => b[1].total - a[1].total);
+    view.innerHTML = `
+      <div class="page-head"><div><h2>Cierre de caja</h2><p class="muted">Caja abierta ${r.desde ? `desde el ${fechaHora(r.desde)}` : "sin ventas todavía"} · Al cerrar, las ventas quedan guardadas en el cierre y ya no se pueden anular.</p></div>
+        <a class="btn btn--ghost" href="#/caja">${icon("cash", 18)} Volver a la caja</a></div>
+      <div class="cierre">
+        <section class="card">
+          <h3 class="card__title">${icon("receipt", 18)} Lo vendido</h3>
+          <div class="cierre__big"><span>Total</span><b>${money(r.total)}</b><small>${r.cantidad} venta${r.cantidad === 1 ? "" : "s"}${r.anuladas ? ` · ${r.anuladas} anulada${r.anuladas === 1 ? "" : "s"}` : ""}</small></div>
+          <h4 class="cierre__h">Por medio de pago</h4>
+          ${medios.length ? `<table class="tbl tbl--mini"><tbody>${medios.map(([m, t]) => `<tr><td>${esc(m)}</td><td class="num"><b>${money(t)}</b></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Sin ventas.</p>`}
+          <h4 class="cierre__h">Por cajero</h4>
+          ${cajeros.length ? `<table class="tbl tbl--mini"><tbody>${cajeros.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="muted">${c.ventas} venta${c.ventas === 1 ? "" : "s"}</td><td class="num"><b>${money(c.total)}</b></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Sin ventas.</p>`}
+        </section>
+        <section class="card">
+          <h3 class="card__title">${icon("cash", 18)} Contar el efectivo</h3>
+          <div class="cierre__row"><span>Efectivo esperado</span><b>${money(r.efectivoEsperado)}</b></div>
+          <label class="f">Efectivo contado<span class="money"><i>$</i><input id="ciContado" type="number" min="0" step="10" inputmode="numeric" placeholder="0"></span></label>
+          <div class="cierre__dif" id="ciDif"></div>
+          <label class="f">Nota (opcional)<textarea id="ciNota" rows="2" maxlength="300" placeholder="Ej: se retiraron $10.000 para proveedores"></textarea></label>
+          <button class="btn btn--primary btn--block" type="button" id="ciCerrar">${icon("check", 18)} Cerrar caja</button>
+        </section>
+      </div>
+      <section class="card">
+        <div class="card__head"><h3>Cierres anteriores</h3></div>
+        ${cierres.length ? `<div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Cierre</th><th class="col-date">Fecha</th><th>Cerró</th><th class="num">Ventas</th><th class="num">Total</th><th class="num">Efectivo esperado</th><th class="num">Contado</th><th class="num">Diferencia</th><th></th></tr></thead>
+          <tbody>${cierres.map((c) => `<tr><td><b>${esc(c.id)}</b></td><td class="muted col-date">${fechaHora(c.hasta)}</td><td>${esc(c.cerradoPor || "—")}</td>
+            <td class="num">${c.cantidad}</td><td class="num"><b>${money(c.total)}</b></td><td class="num">${money(c.efectivoEsperado)}</td><td class="num">${money(c.contado)}</td>
+            <td class="num">${difChip(c.diferencia)}</td><td><button type="button" class="btn btn--ghost btn--sm" data-ci="${esc(c.id)}">${icon("print", 16)}</button></td></tr>`).join("")}</tbody>
+        </table></div>` : `<p class="muted vl__empty">Todavía no cerraste ninguna caja.</p>`}
+      </section>`;
+    const dif = () => {
+      const v = $("#ciContado").value; if (v === "") { $("#ciDif").innerHTML = ""; return; }
+      const d = Math.round(Number(v) || 0) - r.efectivoEsperado;
+      $("#ciDif").innerHTML = `<span>Diferencia</span>${difChip(d)}`;
+    };
+    $("#ciContado").addEventListener("input", dif);
+    $("#ciCerrar").addEventListener("click", async (e) => {
+      const v = $("#ciContado").value;
+      if (v === "") { $("#ciContado").focus(); return toast("Cargá el efectivo que contaste"); }
+      const d = Math.round(Number(v) || 0) - r.efectivoEsperado;
+      if (!confirm(`¿Cerrar la caja?\n\nTotal vendido: ${money(r.total)}\nEfectivo esperado: ${money(r.efectivoEsperado)}\nContado: ${money(Number(v) || 0)}\nDiferencia: ${d > 0 ? "+" : ""}${money(d)}`)) return;
+      e.currentTarget.disabled = true;
+      try {
+        const c = await DB.closeCash({ counted: Number(v) || 0, note: $("#ciNota").value });
+        toast(`Caja cerrada (${c.id})`);
+        await renderCierre();
+        showCierre(c, store);
+      } catch (ex) { e.currentTarget.disabled = false; toast(ex.message || "No se pudo cerrar la caja"); }
+    });
+    $$("[data-ci]").forEach((b) => b.addEventListener("click", () => showCierre(cierres.find((c) => c.id === b.dataset.ci), store)));
+  }
+  const difChip = (d) => `<b class="dif ${d === 0 ? "dif--ok" : d > 0 ? "dif--mas" : "dif--menos"}">${d === 0 ? "Justo" : `${d > 0 ? "Sobran" : "Faltan"} ${money(Math.abs(d))}`}</b>`;
+
+  // Comprobante interno del cierre (imprimible)
+  function showCierre(c, store) {
+    const prev = $("#ticketModal"); if (prev) prev.remove();
+    const m = document.createElement("div");
+    m.id = "ticketModal"; m.className = "tmodal";
+    m.innerHTML = `<div class="tmodal__box" role="dialog" aria-modal="true" aria-label="Cierre ${esc(c.id)}">
+      <div class="ticket">
+        <div class="ticket__head"><b>${esc(store.name || "Comercio")}</b><span>Cierre de caja ${esc(c.id)}</span></div>
+        <div class="ticket__meta"><span>Desde ${fechaHora(c.desde)}</span><span>Hasta ${fechaHora(c.hasta)}</span></div>
+        <div class="ticket__meta"><span>Cerró: ${esc(c.cerradoPor || "—")}</span><span>${c.cantidad} ventas${c.anuladas ? ` · ${c.anuladas} anul.` : ""}</span></div>
+        <table class="ticket__items"><tbody>${Object.entries(c.porMedio).map(([k, v]) => `<tr><td></td><td>${esc(k)}</td><td class="num">${money(v)}</td></tr>`).join("")}</tbody></table>
+        <table class="ticket__items"><tbody>${Object.entries(c.porCajero).map(([k, v]) => `<tr><td>${v.ventas} v.</td><td>${esc(k)}</td><td class="num">${money(v.total)}</td></tr>`).join("")}</tbody></table>
+        <div class="ticket__tot"><span class="ticket__total">TOTAL <b>${money(c.total)}</b></span>
+          <span>Efectivo esperado <b>${money(c.efectivoEsperado)}</b></span><span>Efectivo contado <b>${money(c.contado)}</b></span>
+          <span>Diferencia <b>${c.diferencia > 0 ? "+" : ""}${money(c.diferencia)}</b></span></div>
+        ${c.nota ? `<p class="ticket__thanks">${esc(c.nota)}</p>` : ""}
+        <p class="ticket__legal">Comprobante interno · No válido como factura</p>
+      </div>
+      <div class="tmodal__act">
+        <button class="btn btn--primary" type="button" id="ticketPrintBtn">${icon("print", 18)} Imprimir</button>
+        <button class="btn btn--ghost" type="button" id="ticketClose">Cerrar</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    const close = () => { document.body.classList.remove("print-ticket"); m.remove(); };
+    $("#ticketPrintBtn").addEventListener("click", () => { document.body.classList.add("print-ticket"); window.print(); setTimeout(() => document.body.classList.remove("print-ticket"), 500); });
+    $("#ticketClose").addEventListener("click", close);
+    m.addEventListener("click", (e) => { if (e.target === m) close(); });
   }
 
   /* =======================================================================

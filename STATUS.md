@@ -266,6 +266,35 @@ Objetivo: cobrar en el local desde `/admin`, con stock en vivo.
 
 Falta para cerrarla: Edge Function que tome los `pendiente_cae`, pida el ticket a WSAA, consulte el último número autorizado, llame a `FECAESolicitar` en `wsfev1`, genere el PDF en Storage (`<comercio_id>/comprobantes/`) y llame a `facturacion_registrar_cae`. Revisar las alícuotas de IVA del catálogo (el seed carga 21% en todo) y las percepciones IIBB / ARBA, que no están calculadas.
 
+## Local vs online (mejora de la Fase 3)
+
+Pedido del usuario: distinguir bien lo que se vende online de lo que se vende en el local, y una caja más completa y prolija.
+
+### Qué cambió
+
+- **Menú en bloques:** Inicio · **Local** (Caja, Ventas del local, Cierre de caja) · **Tienda online** (Pedidos, Clientes, Portada, Reseñas) · **Catálogo** (Productos, Aumento de precios, Ofertas, Categorías, Etiquetas) · Configuración. Pedidos muestra solo lo online.
+- **Inicio:** ventas de hoy y de 30 días separadas en Online y Local, y una tarjeta por canal con el total del mes y su porcentaje.
+- **Movimientos de stock:** cada uno marcado **Local**, **Online** o **Ajuste**.
+- **Caja a pantalla completa** (modo mostrador): barra con quién atiende y la hora, buscador grande, categorías, tarjetas con presentaciones y gramos sueltos, ticket fijo a la derecha, medios de pago, cobro con `Ctrl + Enter`. En el celular, una barra fija con el total lleva a la venta.
+- **Ticket** con "Atendió: <nombre>".
+- **Ventas del local:** caja abierta y todas, reimprimir ticket, **anular** (solo el dueño, antes del cierre; el stock vuelve por `cancelar_venta`).
+- **Cierre de caja:** totales por medio de pago y por cajero, efectivo esperado vs contado con la diferencia, nota, comprobante interno imprimible e historial de cierres.
+- **Empleados:** rol **cajero**. Entra directo a la caja; ve solo el bloque Local y Pedidos, sin acceso a precios, catálogo ni configuración. En la demo: `cajero@sinter.com` / `demo1234`.
+
+### Datos
+
+- `0005_modulo_ventas_mostrador.sql` (todavía no aplicada en ningún proyecto, se ajustó en el lugar): `ventas_mostrador` guarda quién atendió, cierre y anulación; tabla `cierres_caja`; `mostrador_anular`, `mostrador_resumen`, `mostrador_cerrar_caja`. Las ventas del local quedan `pagada` en el Núcleo (antes `entregada`) para poder anularlas con `cancelar_venta`.
+- `js/db.js`: `voidSale`, `getCashSummary`, `closeCash`, `listCashCloses` en los dos adaptadores; `canal` en `listStockLog`; usuario cajero en la demo.
+
+### Decisiones (fáciles de cambiar)
+
+- Anular una venta: solo el dueño, y antes del cierre de caja.
+- Cerrar la caja: dueño o cajero. Un cierre a la vez por comercio.
+
+### Verificación (2026-12-20)
+
+SQL (anular, permisos, resumen, cierre, diferencia, venta de caja cerrada no se anula), adaptador Supabase (cajero en el ticket, canal en movimientos, anular devuelve stock, cierre) y regresión de la demo (ventas del local, cierre, cajero sin catálogo): todo en verde.
+
 ## Fase 5: preparada sin credenciales
 
 Hecho todo lo que no necesita una cuenta de Mercado Pago. **No está cerrada**: el criterio 7 (sandbox verificado) necesita credenciales de prueba.
@@ -438,6 +467,7 @@ A mano:
 | 2026-12-20 | Fase 3 completada en código: Caja de mostrador en `/admin` (`0005`), ticket con leyenda legal, alertas de stock mínimo. Funciona en Demo y en Supabase. |
 | 2026-12-20 | Fase 5 preparada sin credenciales: `0006`, Edge Functions de Mercado Pago y pruebas; falta el sandbox. |
 | 2026-12-20 | Fase 6 preparada sin certificados: `0007`, comprobante 1:1 al escuchar `venta.pagada`; falta wsfev1. |
+| 2026-12-20 | Local vs online: menú en bloques, inicio y movimientos por canal, caja a pantalla completa, ventas del local con anulación, cierre de caja, rol cajero. |
 
 ---
 

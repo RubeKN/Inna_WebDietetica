@@ -77,7 +77,7 @@ DECLARE r jsonb;
 BEGIN
   r := mostrador_cobrar('11111111-1111-4111-8111-111111111111',
     jsonb_build_array(jsonb_build_object('variante_id', test_var(8, '250 g'), 'cantidad', 1)), 'Efectivo', 0, 'arca-4');
-  ASSERT (r -> 'venta' ->> 'estado') = 'entregada', 'el cobro falló por la facturación';
+  ASSERT (r -> 'venta' ->> 'estado') = 'pagada', 'el cobro falló por la facturación';
 END $$;
 RESET ROLE;
 ALTER TABLE comprobantes_legales DROP CONSTRAINT test_rompe;

@@ -70,7 +70,7 @@ Demo:
 - Guarda cambios en `localStorage` (`sinter_demo_db`, `VERSION = 6`).
 - Cada navegador tiene su copia. Sirve para mostrar el producto en la calle.
 - "Restablecer demo" vuelve al estado original.
-- Ingreso demo: `demo@sinter.com` / `demo1234`.
+- Ingreso demo: dueño `demo@sinter.com` / `demo1234`; cajero `cajero@sinter.com` / `demo1234`.
 
 Métodos actuales (todos devuelven promesas):
 
@@ -86,7 +86,8 @@ listOrders() / createOrder(o) / updateOrder(id, patch)
 adjustStock(id, delta, reason, ref) / listStockLog(id?)
 getCustomerMeta() / saveCustomerMeta(clave, cambios)
 login(email, pass) / logout() / currentUser()
-getModules() / registerSale(venta)
+getModules() / registerSale(venta) / voidSale(id, motivo)
+getCashSummary() / closeCash({ counted, note }) / listCashCloses()
 reset()
 ```
 
