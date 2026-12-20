@@ -188,7 +188,7 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 Sale de `main`. Solo cambia la capa visual de la tienda online; la lógica, `window.DB` y el Núcleo quedan igual.
 
-- `css/raices.css`: capa de marca que se carga después de `css/styles.css` (fondo crema manteca, tarjetas y fotos de producto en blanco, barra de categorías y buscador blancos, salvia y verde raíz, títulos en Lilita One con borde "sellado", textos en Poppins).
+- `css/raices.css`: capa de marca que se carga después de `css/styles.css` (fondo crema manteca, tarjetas en blanco, fotos de producto sobre crema, barra de categorías y buscador blancos, salvia y verde raíz, títulos en Lilita One con borde "sellado", textos en Poppins).
 - `fonts/`: Lilita One y Poppins servidas desde el sitio (sin Google Fonts).
 - `img/raices/`: logo del cliente (árbol y versión horizontal, en verde y crema), favicon e ilustraciones de línea propias (olivo, semillas, bowl, trazo en bucle).
 - `index.html`: logo nuevo, filtro SVG de los títulos, banda de marca en el pie con la frase y la dirección.
