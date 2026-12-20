@@ -86,8 +86,8 @@
   // Logo y nombre de la tienda también en el panel
   async function paintBrand() {
     const st = await DB.getStore(); const brand = $(".side__brand");
-    $("span", brand).textContent = st.shortName || "SINTER";
-    $("img", brand).src = st.logo || "img/logo-96.png";
+    $("span", brand).textContent = st.shortName || "LIBRE";
+    $("img", brand).src = st.logo || "img/libre/insignia-hueso.png";
   }
 
   async function start() {
@@ -1686,7 +1686,7 @@
   /* =======================================================================
      Configuración de la tienda
      ======================================================================= */
-  const PRESETS = [["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
+  const PRESETS = [["Libre", "#e2a433", "#0f3a31"], ["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
 
   // Acepta "@usuario", "usuario" o el link completo
   const fixUrl = (v, host) => {
@@ -1708,7 +1708,7 @@
               <label class="f">Nombre corto <small>(en el encabezado)</small><input name="shortName" value="${esc(d.shortName)}" maxlength="16"></label></div>
             <label class="f">Frase <small>(al lado del logo)</small><input name="tagline" value="${esc(d.tagline)}" placeholder="Ej: Almacén natural"></label>
             <div class="photo">
-              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/logo-192.png")}" alt=""></div>
+              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/libre/insignia.png")}" alt=""></div>
               <div class="photo__side">
                 <label class="drop">${icon("upload", 22)}<b>Subir logo</b><span>PNG o JPG cuadrado. Se optimiza solo.</span><input type="file" accept="image/*" id="logoIn" hidden></label>
                 <button type="button" class="btn btn--ghost btn--sm" id="logoReset" ${d.logo ? "" : "hidden"}>Usar el logo de ejemplo</button>
@@ -1760,7 +1760,7 @@
     const f = $("#cfg");
     const drawMini = () => {
       $("#mini").innerHTML = `
-        <div class="mini__head"><img src="${esc(d.logo || "img/logo-96.png")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
+        <div class="mini__head"><img src="${esc(d.logo || "img/libre/insignia.png")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
         <div class="mini__bar" style="background:${esc(d.colorBrand)}"><span>Todo</span><span>Novedades</span><span>Frutos secos</span></div>
         <div class="mini__body"><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div></div>
         <div class="mini__foot" style="background:${esc(d.colorDark)}"><b>${esc(d.name)}</b><span>${esc(d.address)} · ${esc(d.hours)}</span></div>`;

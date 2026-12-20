@@ -260,7 +260,7 @@
           <div class="price-top">${off ? `<span class="off">${off}% OFF</span><span class="old">${money(p.oldPrice)}</span>` : ""}</div>
           <div class="now ${off ? "" : "now--plain"}">${money(p.price)}</div>
         </div>
-        <a class="btn" href="#/producto/${p.id}">VER Y PEDIR ›</a>
+        <a class="btn" href="#/producto/${p.id}">Ver y pedir</a>
       </div>
     </article>`;
   }
@@ -543,7 +543,7 @@
       return `<article class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
         <div class="container nv">
           <div class="nv__left">
-            <div class="nv__brand"><img src="${esc(STORE.logo || "img/logo-96.png")}" width="24" height="24" alt=""> ${esc(STORE.shortName || "")} <span>· Nuevo ingreso</span></div>
+            <div class="nv__brand"><img src="img/libre/gaviotas.svg" width="40" height="18" alt=""> <span>Nuevo ingreso</span></div>
             <h2 class="nv__title" style="--len:${Math.max(7, ...p.name.split(" ").map((w) => w.length))}"><span>${esc(first)}</span>${rest.length ? `<em>${esc(rest.join(" "))}</em>` : ""}</h2>
             <p class="nv__desc">${esc(p.desc)}</p>
             <div class="nv__ctas">
@@ -554,6 +554,7 @@
           <div class="nv__right">
             <a class="nv__stage" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">
               <span class="nv__glow"></span><span class="nv__disc"></span>
+              <svg class="nv__ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="arco-a-${i}" d="M22 100a78 78 0 0 1 156 0"/><path id="arco-b-${i}" d="M12 100a88 88 0 0 0 176 0"/></defs><text><textPath href="#arco-a-${i}" startOffset="50%" text-anchor="middle">ALMACÉN + NATURAL</textPath></text><text><textPath href="#arco-b-${i}" startOffset="50%" text-anchor="middle">NUEVO INGRESO</textPath></text></svg>
               <span class="nv__prod">${p.image ? visual(p) : mono(p)}</span><span class="nv__floor"></span>
               <span class="nv__tag">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : `<small>Nuevo</small>`}<b>${money(p.price)}</b><em>${esc(p.variants[0].label)}</em></span>
             </a>
@@ -690,7 +691,7 @@
         <div class="pcard__now"><b>${money(transfer)}</b> <span>transferencia</span></div>
         <div class="pcard__other">${money(p.price)} otros medios</div>
       </div>
-      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir ›</a>
+      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir</a>
     </article>`;
   }
 
@@ -798,7 +799,16 @@
     </div>
 
     ${rowSection({ id: "rowBest", eyebrow: "Los favoritos de nuestros clientes", title: "Más vendidos",
-      link: `<a class="prow__link" href="#/productos">Ver catálogo →</a>`, list: masVendidos })}
+      link: `<a class="prow__link" href="#/productos">Ver catálogo</a>`, list: masVendidos })}
+
+    <section class="manifiesto" aria-label="Quiénes somos">
+      <div class="container manifiesto__in">
+        <img class="manifiesto__logo" src="img/libre/insignia-hueso.png" width="150" height="148" alt="">
+        <p class="manifiesto__frase">Somos más que un almacén, <em>somos una elección de vida.</em></p>
+        <p class="manifiesto__sub">Alimentos naturales, a granel y para todos los días. Te esperamos en ${esc(STORE.city)} o te lo llevamos a casa.</p>
+        <a class="manifiesto__link" href="#/info/nosotros">Conocé el almacén</a>
+      </div>
+    </section>
 
     ${promoHTML()}
 
@@ -807,7 +817,7 @@
             <span class="countdown__title">Termina en</span>
             <div class="countdown__nums" id="countdown"></div>
           </div>`,
-      link: `<a class="prow__link" href="#/ofertas">Ver todas →</a>`, list: off })}
+      link: `<a class="prow__link" href="#/ofertas">Ver todas</a>`, list: off })}
 
     <div class="container">
       ${reviewsHTML()}
@@ -1116,12 +1126,12 @@
   const INFO = {
     nosotros: () => `<span class="info__eyebrow">Quiénes somos</span>
       <h1>Nosotros</h1>
-      <p class="info__lead">Somos una dietética de barrio que se volvió online.</p><!--body-->
-      <p>Seleccionamos frutos secos, semillas, legumbres y productos de almacén natural de productores que conocemos, y los fraccionamos en el día para que lleguen frescos a tu casa.</p>
+      <p class="info__lead">Somos más que un almacén, somos una elección de vida.</p><!--body-->
+      <p>Libre es un almacén natural en ${esc(STORE.city)}: frutos secos, semillas, harinas, yogures, snacks y todo lo de todos los días, elegido con cuidado. Ahora también podés hacer tu pedido acá y te lo llevamos a casa.</p>
       <ul class="info-cards">
-        <li><b>Naturales</b><span>Productos simples, sin vueltas.</span></li>
-        <li><b>Frescos</b><span>Fraccionamos en el día.</span></li>
-        <li><b>Precios justos</b><span>Comer rico no tiene que ser caro.</span></li>
+        <li><b>Natural</b><span>Alimentos simples, sin vueltas.</span></li>
+        <li><b>Cerca</b><span>Atención de almacén, como siempre.</span></li>
+        <li><b>${Math.round(STORE.transferDiscount * 100)}% OFF</b><span>Todos los días pagando con transferencia.</span></li>
       </ul>`,
     "como-comprar": () => `<span class="info__eyebrow">Paso a paso</span>
       <h1>Cómo comprar</h1>
@@ -1342,9 +1352,12 @@
   function init() {
     applyBrand();
     // Marquesina (duplicada para loop continuo)
-    const msg = `Envíos gratis en <b>${esc(STORE.city)}</b> en compras a partir de ${money(STORE.freeShippingFrom)}`;
-    const extra = `${STORE.transferDiscount * 100}% OFF pagando con transferencia`;
-    const items = Array.from({ length: 6 }, (_, i) => `<span>${i % 2 ? extra : msg}</span>`).join("");
+    const msgs = [
+      `<b>${Math.round(STORE.transferDiscount * 100)}% OFF</b> todos los días pagando con transferencia`,
+      `Envíos gratis en <b>${esc(STORE.city)}</b> desde ${money(STORE.freeShippingFrom)}`,
+      `Somos más que un almacén, <i>somos una elección de vida</i>`
+    ];
+    const items = Array.from({ length: 6 }, (_, i) => `<span>${msgs[i % msgs.length]}</span>`).join("");
     $("#marquee").innerHTML = items + items;
 
     // Menú ☰ con dos vistas: el menú principal y el panel "Catálogo" (categorías)

@@ -2,12 +2,12 @@
 // Precios en pesos argentinos. `image` (opcional): foto del producto en img/productos/; si no hay, se muestra el ícono. `variants` define presentaciones con multiplicador de precio.
 
 window.STORE = {
-  name: "Sinter Natural",
+  name: "Libre Almacén + Natural",
   whatsapp: "5491100000000", // número de ejemplo, reemplazar
-  city: "tu ciudad",
+  city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,
-  transferDiscount: 0.05, // 5% off pagando por transferencia
+  transferDiscount: 0.10, // 10% off todos los días pagando por transferencia (promo de Libre)
   // Fin de la promo "Ofertas de la semana" (hora Argentina)
   promoEndsAt: "2026-11-28T23:59:59-03:00",
   shippingZones: [

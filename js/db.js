@@ -32,7 +32,7 @@
 (() => {
   "use strict";
 
-  const KEY = "sinter_demo_db";
+  const KEY = "libre_demo_db";   // rama Libre Almacén + Natural: datos de demo propios
   const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
@@ -43,10 +43,10 @@
 
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
-    name: "Sinter Natural", shortName: "SINTER", tagline: "Dietética natural",
-    logo: "", colorBrand: "#c9d58b", colorDark: "#213f2f",
-    address: "Av. Ejemplo 1234", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
-    instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/",   // links de ejemplo para la demo
+    name: "Libre Almacén + Natural", shortName: "LIBRE", tagline: "Somos más que un almacén, somos una elección de vida",
+    logo: "", colorBrand: "#e2a433", colorDark: "#0f3a31",
+    address: "Tandil, Buenos Aires", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
+    instagram: "https://www.instagram.com/librealmacennatural/", facebook: "https://www.facebook.com/",
     showCountdown: true, heroOrder: [],
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
     banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Frutos secos", highlight: "seleccionados y frescos",

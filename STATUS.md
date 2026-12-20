@@ -184,8 +184,25 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ---
 
+## Rama `libre-almacen-natural` (cliente: Libre Almacén + Natural, Tandil)
+
+Sale de `main`. Demo para presentar al cliente: cambia la capa visual y los textos de marca; la lógica, `window.DB` y el Núcleo quedan igual.
+
+- `css/libre.css`: identidad de Libre sobre el molde. Paleta tomada de su pieza de marca (hueso, verde bosque, pino, ola, mostaza). Titulares en Archivo ancho con desgaste (filtro SVG `#gastado`, como el sello del logo) y segunda voz en Fraunces cursiva, como sus historias.
+- `fonts/`: Archivo y Fraunces variables, servidas desde el sitio.
+- `img/libre/`: logo recortado de su pieza (insignia, palabra LIBRE, versión horizontal, en verde y hueso), favicon e ilustraciones planas propias (pino, ola, montaña, gaviotas, cordillera, borde de ola).
+- Portada: el producto va dentro de una insignia con texto en arco ("ALMACÉN + NATURAL" / "NUEVO INGRESO"), entre la ola, el pino y la montaña. La foto queda recortada en círculo.
+- Inicio: banda "Somos más que un almacén, somos una elección de vida" (su frase), comentarios con borde de ola y pie con cordillera.
+- `js/app.js`: marquesina con sus mensajes, insignia de la portada, banda del manifiesto, texto de "Nosotros" y etiquetas de botones.
+- `js/db.js` y `js/data.js`: nombre, frase, colores, Tandil, Instagram real y 10% OFF por transferencia; clave propia de `localStorage` (`libre_demo_db`).
+- Panel: solo paleta y logo (`css/admin-libre.css`) y preset de color "Libre".
+- Pendiente de confirmar con el cliente: dirección exacta, horarios, WhatsApp real y si el 10% también aplica en efectivo en la web (hoy el checkout lo descuenta solo por transferencia).
+
+Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, checkout con botón de WhatsApp, "Nosotros" e ingreso al panel con el usuario demo.
+
 ## Bitácora
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-20 | Rama `libre-almacen-natural`: identidad visual de Libre Almacén + Natural para la demo. |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |

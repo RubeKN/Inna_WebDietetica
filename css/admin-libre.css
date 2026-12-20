@@ -1,0 +1,26 @@
+/* =========================================================
+   Panel de administración: paleta de Libre Almacén + Natural
+   Solo colores y logo. Tipografías y diseño del molde intactos.
+   ========================================================= */
+:root {
+  --forest: #0f3a31;        /* verde del logo: barra lateral y botón principal */
+  --forest-2: #1c4d41;
+  --pistachio: #e2a433;     /* mostaza: menú activo y acentos */
+  --pistachio-soft: #f6ead2;
+  --ink: #0f3a31;
+  --text: #1f3a33;
+  --muted: #646c64;
+  --bg: #f3efe9;            /* hueso suave */
+  --card: #ffffff;
+  --border: #e2dad0;
+  --red: #b4452b;
+  --bar: #6e7a6c;
+  --bar-hi: #0f3a31;
+}
+.tbl td, .pitem, .oitem, .citem, .toggle, .hist li, .stock-list li, .rv-item__foot { border-bottom-color: #ece6dd; }
+.pitem:hover, .oitem:hover, .row-link:hover td, .olist-foot { background: #faf7f2; }
+.st--done, .pb, .otabs button span { background: #ece6dd; color: #5f625a; }
+.drop { border-color: #d6ccbf; }
+.top { background: rgba(243, 239, 233, .94); }
+.login__brand img { height: 3.5rem; width: auto; }
+.side__brand small { color: var(--pistachio); }

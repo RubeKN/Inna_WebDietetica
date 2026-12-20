@@ -1,0 +1,382 @@
+/* =========================================================
+   Libre Almacén + Natural: capa visual de la marca
+   Se carga después de styles.css. Solo cambia la estética.
+   Referencia: su pieza de marca (pino, ola y montaña planos
+   sobre hueso), el logo con letras gastadas y sus historias
+   (mayúsculas anchas + una frase en cursiva).
+   ========================================================= */
+
+/* ---------- Tipografías (servidas desde el sitio) ---------- */
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-soft-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-soft-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+/* ---------- Paleta (sacada de su pieza de marca) ---------- */
+:root {
+  --hueso: #e6ddd3;        /* fondo de la marca */
+  --hueso-2: #f1ebe3;      /* superficies suaves */
+  --blanco: #ffffff;       /* tarjetas y fotos de producto */
+  --bosque: #0f3a31;       /* verde del logo: texto, botones, bandas */
+  --bosque-2: #1c4d41;
+  --pino: #6e7a6c;         /* verde gris del pino */
+  --ola: #a5d4d1;          /* celeste de la ola */
+  --ola-2: #d3ebe9;
+  --mostaza: #e2a433;      /* montaña: ofertas y acentos cálidos */
+  --mostaza-2: #b9801b;
+
+  --ink: var(--bosque); --text: #1f3a33; --muted: #5f6a61;
+  --green: var(--bosque); --green-dark: var(--bosque); --green-deep: var(--bosque); --green-soft: var(--ola-2);
+  --cream: var(--hueso); --paper: var(--blanco); --red: var(--mostaza-2);
+  --border: #d6ccbf; --catbar-line: rgba(230, 221, 211, .18);
+  --forest: var(--bosque); --nv-bg: var(--hueso); --kraft: var(--hueso);
+  --serif: "Archivo", system-ui, sans-serif;
+  --display: "Archivo", system-ui, sans-serif;
+  --cursiva: "Fraunces", Georgia, serif;
+  --sans: "Archivo", system-ui, sans-serif;
+  --r-sm: .5rem; --r-md: 1rem; --r-lg: 1.5rem; --pill: 999px;
+}
+
+.sr-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- Base ---------- */
+html { background: var(--bosque); }
+body { font-family: var(--sans); font-stretch: 100%; background: var(--hueso); color: var(--text); }
+.main { overflow-x: clip; }
+::selection { background: var(--bosque); color: var(--hueso); }
+:focus-visible { outline: 2px solid var(--bosque); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); }
+
+/* Titulares: mayúsculas anchas con el desgaste del sello del logo */
+.prow__head h2, .reviews__title, .page__title, .pdp h1, .success h1, .info h1, .promo__title {
+  font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; letter-spacing: .01em;
+  color: var(--bosque); filter: url(#gastado);
+}
+/* Frase en cursiva: la segunda voz de la marca ("Activada", "todos los días") */
+.eyebrow, .nv__link, .footer__frase em, .manifiesto__frase em, .info__eyebrow {
+  font-family: var(--cursiva); font-style: italic; font-variation-settings: "SOFT" 100; text-transform: none; letter-spacing: 0;
+}
+
+/* ---------- Marquesina: la promo de todos los días ---------- */
+.marquee { background: var(--mostaza); color: var(--bosque); font-size: .8rem; font-weight: 500; }
+.marquee__track b { color: var(--bosque); font-weight: 800; }
+.marquee__track i { font-family: var(--cursiva); font-size: 1.05em; }
+
+/* ---------- Encabezado ---------- */
+.header { background: var(--hueso); box-shadow: inset 0 -2px 0 var(--bosque); }
+.logo__lockup { display: block; height: 3.5rem; width: auto; }
+.header .header__row .icon-btn { color: var(--bosque); }
+.header .header__row .icon-btn:hover { background: rgba(15, 58, 49, .08); }
+.cart-btn__count { background: var(--mostaza); color: var(--bosque); font-weight: 800; box-shadow: 0 0 0 2px var(--hueso); }
+.header .header__row .menu-btn { background: var(--mostaza); color: var(--bosque); border-radius: var(--pill); }
+.header .header__row .menu-btn:hover { background: #ecb54f; }
+.header .header__row .menu-btn svg { stroke-width: 2.4; }
+.header .header__contact { color: var(--bosque); border: 1.5px solid var(--bosque); border-radius: var(--pill); font-weight: 600; }
+.header .header__contact:hover { background: var(--bosque); color: var(--hueso); }
+
+.search { background: var(--blanco); border: 1.5px solid rgba(15, 58, 49, .3); border-radius: var(--pill); }
+.search:focus-within { border-color: var(--bosque); box-shadow: 0 0 0 .25rem rgba(15, 58, 49, .12); }
+.search svg { color: var(--pino); }
+.search__suggest { background: var(--blanco); border-radius: var(--r-md); border-color: var(--border); color: var(--text); }
+.search__suggest a:hover, .search__suggest a.hl { background: var(--ola-2); }
+.search__suggest small { color: var(--mostaza-2); }
+
+/* Categorías: banda bosque, como la base del logo */
+.catbar { background: var(--bosque); box-shadow: none; }
+.chip { color: var(--hueso); font-weight: 500; }
+.chip:hover { color: #fff; }
+.chip::after { left: 1.25rem; right: 1.25rem; height: .25rem; border-radius: var(--pill); background: var(--mostaza); }
+.chip.active { font-weight: 700; color: #fff; }
+.chip--offer, .chip--offer.active { color: var(--mostaza); font-weight: 700; }
+.catbar__arrow { background: var(--bosque); color: var(--hueso); }
+@media (hover: hover) { .catbar__arrow:hover { background: var(--mostaza); color: var(--bosque); } }
+.search--bar, .header.is-scrolled .search--bar { background: var(--blanco); border-color: transparent; border-radius: var(--pill); }
+@media (max-width: 640px) {
+  .catbar, .catbar__main, .catbar__toggle { background: var(--bosque); }
+  .catbar__toggle { color: var(--hueso); font-weight: 600; }
+  .catbar__toggle svg { color: var(--mostaza); }
+  .catbar__current { color: var(--ola); }
+  .catbar__menu { background: var(--blanco); }
+  .catmenu__item.active { background: var(--ola-2); box-shadow: inset .25rem 0 0 var(--bosque); }
+  .logo__lockup { height: 2.7rem; }
+}
+
+/* ---------- Botones: píldora bosque con mayúsculas espaciadas (como sus historias) ---------- */
+.btn, .btn--gold { background: var(--bosque); color: var(--hueso); border-radius: var(--pill); font-weight: 700; text-transform: none; letter-spacing: .01em; }
+.btn:hover, .btn--gold:hover { background: var(--bosque-2); }
+.btn--ghost { background: transparent; color: var(--bosque); border: 1.5px solid var(--bosque); }
+.btn--ghost:hover { background: rgba(15, 58, 49, .07); }
+.btn--wa { background: #1f8f4c; color: #fff; }
+.btn--wa:hover { background: #17733c; }
+.btn[disabled] { background: #c5bdb2; color: #6a645b; }
+
+/* =========================================================
+   Portada: una postal de Libre. Montaña, ola y pino planos
+   y el producto dentro de una insignia como la del logo.
+   ========================================================= */
+.carousel--bold { background: var(--hueso); color: var(--bosque); position: relative; isolation: isolate; }
+.carousel--bold::before {   /* ola arriba y gaviotas */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("../img/libre/ola.svg") right -3rem top -5.5rem / 27rem no-repeat,
+    url("../img/libre/gaviotas.svg") left 40% top 3rem / 6rem no-repeat;
+}
+.carousel--bold::after {    /* pino y montaña que nacen del borde de abajo */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("../img/libre/montana.svg") right -2.5rem bottom -1px / 34rem no-repeat,
+    url("../img/libre/pino.svg") left 50% bottom -2rem / auto 98% no-repeat;
+}
+.carousel--bold .slide, .carousel--bold .slide--alt { background: transparent; }
+.nv__left { border-right: 0; }
+.nv__brand { color: var(--bosque); font-family: var(--cursiva); font-style: italic; font-size: 1.15rem; letter-spacing: 0; text-transform: none; font-weight: 500; align-items: center; }
+.nv__brand span { color: var(--bosque); letter-spacing: 0; font-weight: 500; }
+.nv__brand img { width: 2.6rem; height: auto; }
+
+.nv__title { font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; color: var(--bosque);
+  line-height: .9; letter-spacing: 0; font-size: min(5rem, calc(100cqi / (var(--len, 8) * .95))); }
+.nv__title span { display: block; color: var(--bosque); -webkit-text-stroke: 0; text-shadow: none; filter: url(#gastado); }
+.nv__title em { display: block; font-family: var(--cursiva); font-style: italic; font-stretch: 100%; font-weight: 500; text-transform: none;
+  font-variation-settings: "SOFT" 100; font-size: .58em; line-height: 1.05; margin-top: .12em; color: var(--bosque-2); }
+.nv__desc { color: var(--text); font-size: 1.05rem; max-width: 30rem; }
+.nv__btn { background: var(--bosque); color: var(--hueso); border-radius: var(--pill); font-size: .82rem; font-weight: 700; font-stretch: 112%;
+  text-transform: uppercase; letter-spacing: .16em; padding-inline: 1.6rem; }
+.nv__btn:hover { background: var(--bosque-2); }
+.nv__link { color: var(--bosque); font-size: 1.1rem; border-bottom: 1.5px solid rgba(15, 58, 49, .35); }
+.nv__link:hover { border-color: var(--bosque); }
+
+.carousel--bold .carousel__arrow { color: var(--bosque); opacity: .75; }
+.carousel--bold .carousel__arrow:hover { opacity: 1; }
+.carousel--bold .carousel__dots button { background: rgba(15, 58, 49, .18); border-radius: var(--pill); }
+.carousel--bold .carousel__dots button span { background: var(--bosque); }
+
+/* Celular: la foto también en insignia */
+.nv__photo { background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .3rem var(--hueso), 0 0 0 .5rem var(--bosque); overflow: hidden; }
+.nv__photo img { object-fit: cover; padding: 0; }
+.nv__price small { color: var(--pino); font-family: var(--cursiva); font-style: italic; letter-spacing: 0; text-transform: none; font-size: .95rem; }
+.nv__price b { color: var(--bosque); font-weight: 900; font-stretch: 112%; letter-spacing: 0; }
+.nv__price span { color: var(--text); }
+
+.nv__ring { display: none; }
+@media (min-width: 1024px) {
+  .nv__glow { display: none; }
+  /* plato blanco con aro bosque y una franja hueso que lo recorta del paisaje, como una calcomanía */
+  .nv__disc { inset: 16%; background: var(--blanco);
+    box-shadow: 0 0 0 .5rem var(--blanco), 0 0 0 .8rem var(--bosque), 0 0 0 3.6rem var(--hueso), 0 0 0 3.85rem var(--bosque); }
+  .nv__prod { inset: calc(16% + .25rem); border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); mix-blend-mode: normal; }
+  .nv__prod img { object-fit: cover; filter: none; }
+  .nv__floor { display: none; }
+  .nv__ring { display: block; position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+  .nv__ring text { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 11.5px; letter-spacing: .16em; fill: var(--bosque); }
+  .nv__tag { background: var(--mostaza); color: var(--bosque); border: 0; right: -11%; top: calc(50% - 3.6rem); width: 7.2rem;
+    box-shadow: 0 0 0 .3rem var(--hueso), 0 .75rem 1.5rem rgba(15, 58, 49, .25); }
+  .nv__tag small { font-family: var(--cursiva); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 500; }
+  .nv__tag b { font-stretch: 112%; font-weight: 900; letter-spacing: 0; }
+  .nv__tag em { font-weight: 600; }
+}
+@media (max-width: 640px) {
+  .carousel--bold::before { background: url("../img/libre/ola.svg") right -2.5rem top -3rem / 11rem no-repeat; }
+  .carousel--bold::after { background: url("../img/libre/montana.svg") right -1.5rem bottom -1px / 12rem no-repeat; opacity: .9; }
+  .nv__title { font-size: min(2.1rem, calc(100cqi / (var(--len, 8) * .92))); }
+  .nv__brand { font-size: 1rem; }
+  .nv__brand img { width: 2rem; }
+  .nv__btn { font-size: .72rem; letter-spacing: .12em; }
+}
+
+/* ---------- Beneficios ---------- */
+.benefits { background: transparent; border: 0; border-block: 2px solid var(--bosque); border-radius: 0; margin-top: 2rem; }
+.benefit { color: var(--bosque); font-weight: 600; }
+.benefit + .benefit { border-left: 1.5px solid rgba(15, 58, 49, .25); }
+.benefit span { color: var(--bosque); background: var(--ola); border-radius: 50%; width: 2.1rem; height: 2.1rem; display: inline-grid; place-items: center; }
+.benefit span svg { width: 1.1rem; height: 1.1rem; }
+@media (max-width: 640px) { .benefit:nth-child(n+3) { border-top: 1.5px solid rgba(15, 58, 49, .25); } }
+
+/* ---------- Filas de productos ---------- */
+.eyebrow { font-size: 1.15rem; font-weight: 500; color: var(--pino); margin-bottom: .1rem; }
+.eyebrow--red { color: var(--mostaza-2); }
+.prow__head h2 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: .95; }
+.prow__link, .section__head a {
+  color: var(--bosque); font-weight: 700; font-size: .78rem; font-stretch: 112%; text-transform: uppercase; letter-spacing: .14em;
+  border: 1.5px solid var(--bosque); border-radius: var(--pill); padding: .5rem 1rem; text-decoration: none;
+}
+.prow__link:hover { background: var(--bosque); color: var(--hueso); }
+.prow__arrow { color: var(--bosque); }
+
+.pcard__img { background: var(--blanco); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px rgba(15, 58, 49, .1); }
+.pcard__img .out { background: rgba(230, 221, 211, .8); color: var(--bosque); }
+.pcard__badge { background: var(--mostaza); color: var(--bosque); font-weight: 800; font-family: var(--sans); }
+.pcard__badge--new { background: var(--ola); color: var(--bosque); }
+.pcard__name, .card__name, .line__name { font-family: var(--sans); letter-spacing: 0; }
+.pcard__name { font-weight: 600; color: var(--bosque); }
+.pcard__variant, .pcard__other, .pcard__old { color: var(--muted); }
+.pcard__now b { font-weight: 800; font-stretch: 108%; color: var(--bosque); }
+.pcard__now span { color: var(--pino); font-weight: 600; }
+.pcard__add, .card .btn {
+  background: var(--bosque); color: var(--hueso); border-radius: var(--pill);
+  text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .76rem; font-stretch: 112%;
+}
+.pcard__add:hover, .card .btn:hover { background: var(--bosque-2); }
+@media (max-width: 640px) { .pcard__add { font-size: .68rem; letter-spacing: .1em; } }
+
+.countdown--inline { background: var(--blanco); border: 1.5px solid var(--bosque); border-radius: var(--pill); padding: .375rem 1rem; }
+.countdown__title { color: var(--bosque); letter-spacing: 0; text-transform: none; font-family: var(--cursiva); font-style: italic; font-size: 1rem; font-weight: 500; }
+.countdown__nums b { color: var(--bosque); font-weight: 900; font-stretch: 112%; }
+.countdown__nums i { color: var(--mostaza-2); }
+.countdown__nums small { letter-spacing: .08em; }
+
+/* ---------- Manifiesto: su frase, grande ---------- */
+.manifiesto { position: relative; isolation: isolate; overflow: hidden; background: var(--bosque); color: var(--hueso); margin-top: 3.5rem; padding: 4.5rem 0 4.25rem; text-align: center; }
+.manifiesto::before, .manifiesto::after {
+  content: ""; position: absolute; z-index: -1; bottom: -2rem; width: 12rem; height: 120%; pointer-events: none; opacity: .3;
+  background: url("../img/libre/pino.svg") center bottom / contain no-repeat; filter: brightness(1.6) saturate(.6);
+}
+.manifiesto::before { left: 2%; }
+.manifiesto::after { right: 3%; height: 95%; }
+.manifiesto__in { display: grid; justify-items: center; gap: 1.1rem; }
+.manifiesto__logo { width: 7rem; height: auto; }
+.manifiesto__frase { margin: 0; max-width: 46rem; font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(1.6rem, 3.6vw, 3rem); line-height: 1.02; letter-spacing: .01em; text-wrap: balance; }
+.manifiesto__frase em { display: block; text-transform: none; font-stretch: 100%; font-weight: 500; color: var(--mostaza); font-size: 1.12em; line-height: 1.1; margin-top: .15em; }
+.manifiesto__sub { margin: 0; max-width: 34rem; color: #cfd8d1; font-size: 1.05rem; line-height: 1.5; text-wrap: balance; }
+.manifiesto__link { margin-top: .5rem; background: var(--mostaza); color: var(--bosque); border-radius: var(--pill); padding: .8rem 1.6rem;
+  font-weight: 800; font-size: .8rem; font-stretch: 112%; text-transform: uppercase; letter-spacing: .16em; }
+.manifiesto__link:hover { background: #ecb54f; }
+@media (max-width: 640px) {
+  .manifiesto { padding: 3rem 0; }
+  .manifiesto::before { width: 6rem; left: -1.5rem; } .manifiesto::after { width: 6rem; right: -1.5rem; }
+  .manifiesto__logo { width: 5rem; }
+}
+
+/* ---------- Banner: celeste ola con la montaña ---------- */
+.promo__slide { border-radius: var(--r-lg); }
+.promo__slide--text { background: var(--ola) url("../img/libre/montana.svg") right -3rem bottom -1px / 22rem no-repeat; border: 0; color: var(--bosque); }
+.promo__slide--text::before { background: none; }
+.promo__pic { mix-blend-mode: multiply; }
+.promo__slide--text::after { background: none; }
+.promo__title { filter: url(#gastado); }
+.promo__hl span { background: var(--bosque); color: var(--hueso); font-family: var(--cursiva); font-style: italic; font-weight: 500; text-transform: none;
+  letter-spacing: 0; border-radius: var(--pill); padding: .1rem 1.1rem .3rem; }
+.promo__sub { text-transform: none; letter-spacing: 0; color: var(--bosque); font-weight: 600; }
+.promo__tags i { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--bosque); border-color: var(--bosque); background: rgba(255, 255, 255, .5); }
+.promo__cta { color: var(--bosque); border-bottom-color: var(--bosque); font-weight: 700; }
+.promo__dots button.on { background: var(--bosque); }
+
+/* ---------- Comentarios: franja de agua con la cresta de la ola ---------- */
+.reviews { --rv-bg: var(--ola-2); position: relative; }
+.reviews::before {
+  content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; top: 0; height: 2.5rem; pointer-events: none;
+  background: var(--hueso) url("../img/libre/borde-ola-2.svg") left bottom / 12rem 2.5rem repeat-x;
+}
+.reviews::after { content: ""; position: absolute; right: 2%; top: 3.25rem; width: 7rem; height: 3rem; pointer-events: none;
+  background: url("../img/libre/gaviotas.svg") center / contain no-repeat; }
+.reviews { padding-top: 5.5rem; }
+.reviews > * { position: relative; z-index: 1; }
+.reviews__title { font-size: clamp(1.9rem, 3.2vw, 2.9rem); text-wrap: balance; }
+.reviews .rv, .rv { background: var(--blanco); border: 0; border-radius: var(--r-lg); box-shadow: none; }
+.rv__head b, .rv__title { color: var(--bosque); font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.rv__star.on { color: var(--mostaza); }
+.rv__star { color: #d9d2c7; }
+.reviews__dots button { border-color: var(--bosque); }
+.reviews__dots button.active { background: var(--bosque); }
+.reviews__arrow { color: var(--bosque); }
+@media (max-width: 640px) { .reviews::after { width: 4.5rem; top: 2.75rem; } .reviews { padding-top: 4.5rem; } }
+
+/* ---------- Pie: cordillera sobre el bosque ---------- */
+.footer { background: var(--bosque); color: #d8e0da; padding-top: 0; margin-top: 0; }
+.footer__cordillera { height: 10rem; background: var(--hueso) url("../img/libre/cordillera.svg") left bottom / auto 100% repeat-x; }
+.reviews + .footer, .main + .footer { margin-top: 0; }
+.footer .footer__grid { padding-top: 2.25rem; }
+.footer__logo { width: 9.5rem; height: auto; display: block; }
+.footer .footer__frase { margin-top: 1rem; max-width: 18rem; color: var(--hueso); font-size: 1.05rem; line-height: 1.35; }
+.footer__frase em { color: var(--mostaza); font-size: 1.08em; }
+.footer p { color: #c9d3cc; }
+.footer h4 { color: var(--mostaza); font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .85rem; }
+.footer a { color: var(--hueso); }
+.footer a:hover { color: #fff; }
+.footer__bottom { color: #a9b6ad; border-top-color: rgba(230, 221, 211, .18); }
+.footer .social { color: var(--hueso); box-shadow: inset 0 0 0 1.5px rgba(230, 221, 211, .45); }
+.footer .social:hover { background: var(--mostaza); color: var(--bosque); box-shadow: none; }
+@media (max-width: 640px) { .footer__cordillera { height: 6rem; } .footer__logo { width: 7.5rem; } }
+
+/* ---------- Barra de pedido, avisos ---------- */
+.orderbar { background: var(--bosque); border-left: 0; border-radius: var(--pill); }
+.orderbar__info small { color: var(--ola); }
+.orderbar__cta { background: var(--mostaza); color: var(--bosque); border-radius: var(--pill); font-weight: 800; }
+.orderbar__main:hover .orderbar__cta { background: #ecb54f; }
+.orderpill { background: var(--bosque); }
+.orderpill__count { background: var(--mostaza); color: var(--bosque); }
+.toast { background: var(--bosque); border-left: 0; border-radius: var(--r-md); color: var(--hueso); max-width: calc(100% - 2rem); text-align: center; }
+
+/* ---------- Menú y carrito ---------- */
+.overlay { background: rgba(15, 58, 49, .5); }
+.drawer { background: var(--hueso); }
+.drawer__head { background: var(--bosque); color: var(--hueso); }
+.drawer__head h3, .menu-view__title { font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; color: var(--hueso); }
+.drawer__head .icon-btn, .drawer__close { color: var(--hueso); }
+.drawer__foot { background: var(--blanco); border-top-color: var(--border); }
+.menu-list a { font-weight: 600; }
+.menu-list h5 { letter-spacing: 0; text-transform: none; font-family: var(--cursiva); font-style: italic; font-weight: 500; color: var(--pino); font-size: 1rem; }
+.line .ph { border-radius: var(--r-sm); background: var(--blanco) !important; }
+.free-ship { background: var(--ola-2); border-radius: var(--r-md); }
+.free-ship__bar { background: var(--blanco); border-radius: var(--pill); }
+.free-ship__bar div { background: var(--bosque); border-radius: var(--pill); }
+.row--total { font-weight: 900; font-stretch: 112%; color: var(--bosque); }
+.row--green { color: var(--bosque); }
+.qty { border: 1.5px solid var(--border); border-radius: var(--pill); background: var(--blanco); }
+
+/* ---------- Catálogo, ficha y checkout: blanco sobre hueso ---------- */
+.page { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.page__title { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: .95; }
+.breadcrumb { color: var(--pino); }
+.filters { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.filters h4 { letter-spacing: .12em; text-transform: uppercase; font-weight: 800; font-stretch: 112%; color: var(--bosque); font-size: .75rem; }
+.filters input[type=checkbox], .option input { accent-color: var(--bosque); }
+.toolbar select { border-radius: var(--pill); border-color: var(--border); background-color: var(--blanco); }
+.card { background: transparent; border: 0; padding: 0; }
+.card:hover { transform: none; box-shadow: none; }
+.card__img { border-radius: var(--r-lg); }
+.card__img.has-img { background: var(--blanco) !important; box-shadow: inset 0 0 0 1px rgba(15, 58, 49, .1); }
+.card__body { padding: .75rem .25rem .25rem; }
+.card__kicker { letter-spacing: 0; text-transform: none; font-family: var(--cursiva); font-style: italic; font-weight: 500; font-size: .95rem; opacity: 1; }
+.card__name { font-weight: 600; color: var(--bosque); }
+.now { font-weight: 800; }
+.now--plain { color: var(--bosque); }
+.off { background: var(--mostaza); color: var(--bosque); border-radius: var(--pill); font-weight: 800; }
+.badge-new { background: var(--ola); color: var(--bosque); letter-spacing: 0; text-transform: none; font-weight: 700; border-radius: var(--pill); padding: .2rem .6rem; }
+
+.pdp__img { border-radius: var(--r-lg); }
+.pdp__img.has-img { background: var(--blanco) !important; border: 0; }
+.pdp h1 { line-height: .95; }
+.pdp__transfer { color: var(--bosque); font-weight: 700; }
+.label { letter-spacing: .12em; text-transform: uppercase; font-weight: 800; font-stretch: 112%; color: var(--bosque); font-size: .75rem; }
+.tag { background: var(--ola-2); color: var(--bosque); font-weight: 600; border-radius: var(--pill); }
+.variant { border: 1.5px solid var(--border); background: var(--blanco); border-radius: var(--pill); font-weight: 600; }
+.variant.active { border-color: var(--bosque); background: var(--bosque); color: var(--hueso); }
+.bulkbox__quick button { border-radius: var(--pill); background: var(--blanco); }
+.bulkbox__quick button.on { background: var(--bosque); border-color: var(--bosque); color: var(--hueso); }
+.pdp__info div { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.pdp__info .ico { color: var(--bosque); }
+
+.panel { background: var(--blanco); border: 0; border-radius: var(--r-lg); }
+.panel h3 { font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; color: var(--bosque); }
+.field input, .field textarea { border-radius: var(--r-sm); border-color: var(--border); background: var(--blanco); }
+.option { border: 1.5px solid var(--border); border-radius: var(--r-md); background: var(--blanco); }
+.option:has(input:checked) { border-color: var(--bosque); background: var(--ola-2); }
+.success__icon { color: var(--bosque); }
+
+/* ---------- Páginas informativas: bosque con pinos y gaviotas ---------- */
+body.no-catbar { background: var(--bosque); }
+body.no-catbar .main { background:
+  url("../img/libre/pino.svg") left -4rem bottom -6rem / auto 26rem no-repeat,
+  url("../img/libre/montana.svg") right -4rem bottom -1px / 24rem no-repeat; }
+body.no-catbar .page { border: 0; }
+body.no-catbar .info h1 { color: var(--hueso); }
+.info__eyebrow { font-size: 1.15rem; color: var(--mostaza); }
+body.no-catbar .info-list span { letter-spacing: .12em; text-transform: uppercase; font-weight: 800; font-size: .75rem; color: var(--ola); }
+body.no-catbar .steps li::before { background: var(--mostaza); color: var(--bosque); border-radius: 50%; font-weight: 900; }
+.info-cards li { border-radius: var(--r-md); border-top-color: var(--mostaza); }
+body.no-catbar .info summary::after { color: var(--mostaza); }
+.info__cta { background: var(--mostaza); color: var(--bosque); border-radius: var(--pill); font-weight: 800; }
+.info__cta:hover { background: #ecb54f; }
+body.no-catbar .back-btn { border-radius: var(--pill); }
+@media (max-width: 640px) { body.no-catbar .main { background-size: auto 14rem, 12rem; } }
