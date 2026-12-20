@@ -543,7 +543,7 @@
       return `<article class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
         <div class="container nv">
           <div class="nv__left">
-            <div class="nv__brand"><img src="${esc(STORE.logo || "img/raices/arbol-96.png")}" width="24" height="24" alt=""> ${esc(STORE.shortName || "")} <span>· Nuevo ingreso</span></div>
+            <div class="nv__brand"><img src="${esc(STORE.logo || "img/raices/arbol-96.png")}" width="24" height="24" alt=""> <span>Nuevo ingreso</span></div>
             <h2 class="nv__title" style="--len:${Math.max(7, ...p.name.split(" ").map((w) => w.length))}"><span>${esc(first)}</span>${rest.length ? `<em>${esc(rest.join(" "))}</em>` : ""}</h2>
             <p class="nv__desc">${esc(p.desc)}</p>
             <div class="nv__ctas">
