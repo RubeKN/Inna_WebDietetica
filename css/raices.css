@@ -23,7 +23,7 @@
   --monte: #24411f;        /* verde profundo: texto fuerte */
   --bosque: #2e4a28;       /* pie y bandas oscuras */
   --grabado: #5e7047;      /* línea de las ilustraciones */
-  --papel: #fffdf2;        /* tarjetas */
+  --papel: #ffffff;        /* fondo general y tarjetas: blanco, el crema queda para los acentos */
   --pimenton: #b4452b;     /* ofertas */
   --carbon: #1d1a15;       /* encabezado: tierra muy oscura, casi negra */
 
@@ -43,7 +43,7 @@
 
 /* ---------- Base ---------- */
 html { background: var(--bosque); }
-body { font-family: var(--sans); background: var(--manteca); color: var(--text); }
+body { font-family: var(--sans); background: var(--papel); color: var(--text); }
 .main { overflow-x: clip; }   /* los adornos que asoman por los costados no generan scroll lateral */
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em; }
 ::selection { background: var(--raiz); color: var(--manteca); }
@@ -88,23 +88,24 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em
 .search__suggest small { color: var(--pimenton); }
 
 /* Barra de categorías: franja salvia con línea de raíz */
-.catbar { background: var(--salvia); box-shadow: inset 0 -1px 0 var(--catbar-line); }
+.catbar { background: var(--papel); box-shadow: inset 0 -1px 0 var(--border); }
 .chip { font-weight: 500; color: var(--monte); }
 .chip::after { left: 1.25rem; right: 1.25rem; height: .1875rem; border-radius: var(--pill); background: var(--raiz); }
 .chip.active { font-weight: 600; }
 .chip--offer, .chip--offer.active { color: var(--pimenton); font-weight: 600; }
 .chip--offer::after { background: var(--pimenton); }
-.catbar__arrow { background: var(--salvia); color: var(--monte); }
+.catbar__arrow { background: var(--papel); color: var(--monte); }
 @media (hover: hover) { .catbar__arrow:hover { background: var(--raiz); color: var(--manteca); } }
-.search--bar { border-radius: var(--pill); }
+.search--bar, .header.is-scrolled .search--bar { border-radius: var(--pill); background: var(--manteca); }
 @media (max-width: 640px) {
-  .catbar { background: var(--manteca); }
-  .catbar__main, .catbar__toggle { background: var(--salvia); }
+  .catbar { background: var(--papel); }
+  .catbar__main, .catbar__toggle { background: var(--papel); }
+  .catbar__main { box-shadow: inset 0 -1px 0 var(--border); }
   .catbar__toggle { font-weight: 600; color: var(--monte); }
   .catbar__current { color: var(--grabado); }
   .catbar__menu { background: var(--papel); }
   .catmenu__item.active { background: var(--green-soft); box-shadow: inset .1875rem 0 0 var(--raiz); }
-  .search--bar, .header.is-scrolled .search--bar { background: var(--papel); border-radius: var(--pill); }
+  .search--bar, .header.is-scrolled .search--bar { background: var(--manteca); border-color: var(--border); border-radius: var(--pill); }
   .logo__lockup { height: 2.6rem; }
 }
 
@@ -272,7 +273,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em
 .promo__dots button.on { background: var(--raiz); }
 
 /* ---------- Comentarios: banda blanca con el trazo en bucle de los posts ---------- */
-.reviews { --rv-bg: var(--papel); }
+.reviews { --rv-bg: var(--manteca); }
 .reviews::before, .reviews::after {
   content: ""; position: absolute; pointer-events: none; z-index: 0;
   width: 26rem; height: 12.5rem; background: url("../img/raices/trazo.svg") center / contain no-repeat;
@@ -282,7 +283,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em
 .reviews::after { right: calc(50% - 50vw); bottom: 2rem; transform: rotate(180deg); }
 .reviews > * { position: relative; z-index: 1; }
 .reviews__title { font-size: clamp(2rem, 3vw, 2.8rem); text-wrap: balance; }
-.reviews .rv, .rv { background: var(--manteca); border: 0; border-radius: var(--r-lg); box-shadow: none; }
+.reviews .rv, .rv { background: var(--papel); border: 0; border-radius: var(--r-lg); box-shadow: none; }
 .rv__head b, .rv__title { color: var(--monte); font-family: var(--sans); font-weight: 600; letter-spacing: 0; }
 .rv__star.on { color: #d9a425; }
 .rv__star { color: #e4dcb4; }
@@ -342,8 +343,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em
 
 /* ---------- Menú y carrito ---------- */
 .overlay { background: rgba(36, 65, 31, .45); }
-.drawer { background: var(--manteca); }
-.drawer__head { background: var(--salvia); }
+.drawer { background: var(--papel); }
+.drawer__head { background: var(--manteca); }
 .drawer__head h3, .menu-view__title { font-family: var(--serif); font-weight: 400; letter-spacing: .01em; color: var(--monte); }
 .drawer__foot { background: var(--papel); border-top-color: var(--border); }
 .menu-list a { font-weight: 500; }
