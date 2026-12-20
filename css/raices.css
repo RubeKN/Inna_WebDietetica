@@ -25,6 +25,7 @@
   --grabado: #5e7047;      /* línea de las ilustraciones */
   --papel: #fffdf2;        /* tarjetas */
   --pimenton: #b4452b;     /* ofertas */
+  --carbon: #1d1a15;       /* encabezado: tierra muy oscura, casi negra */
 
   /* tokens del molde, llevados a la paleta de Raíces */
   --ink: var(--monte); --text: #2b3a24; --muted: #686d55;
@@ -58,18 +59,29 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: .005em
 .marquee__track b { color: #f2d77a; font-weight: 600; }
 
 /* ---------- Encabezado ---------- */
-.header { background: var(--manteca); box-shadow: none; border-bottom: 0; }
+.header { background: var(--carbon); box-shadow: none; border-bottom: 0; }
 .logo__lockup { display: block; height: 3.4rem; width: auto; }
-.header .icon-btn { color: var(--monte); }
 .icon-btn:hover { background: var(--green-soft); }
-.cart-btn__count { background: var(--pimenton); border-radius: var(--pill); font-family: var(--sans); }
-.menu-btn { background: var(--raiz); color: var(--manteca); border-radius: var(--pill); }
-.menu-btn:hover { background: var(--monte); }
+.header .header__row .icon-btn { color: var(--manteca); }
+.header .header__row .icon-btn:hover { background: rgba(255, 249, 205, .1); }
+.cart-btn__count { background: var(--pimenton); border-radius: var(--pill); font-family: var(--sans); box-shadow: 0 0 0 2px var(--carbon); }
+/* Menú: círculo crema con las tres líneas bien oscuras, se distingue sobre el encabezado */
+.header .header__row .menu-btn { background: var(--manteca); color: var(--carbon); border-radius: var(--pill); }
+.header .header__row .menu-btn:hover { background: var(--salvia); }
+.header .header__row .menu-btn svg { stroke-width: 2.4; }
+.header .header__contact { color: var(--manteca); border-color: rgba(255, 249, 205, .55); }
+.header .header__contact:hover { background: rgba(255, 249, 205, .1); border-color: var(--manteca); }
 
 /* Buscador */
 .search { background: var(--papel); border: 1.5px solid var(--border); border-radius: var(--pill); }
 .search:focus-within { border-color: var(--raiz); background: #fff; box-shadow: 0 0 0 .25rem rgba(61, 90, 52, .14); }
 .search svg { color: var(--grabado); }
+/* Buscador del encabezado sobre fondo oscuro */
+#searchForm { background: rgba(255, 249, 205, .08); border-color: rgba(255, 249, 205, .28); color: var(--manteca); }
+#searchForm input::placeholder { color: rgba(255, 249, 205, .6); }
+#searchForm svg { color: var(--salvia); }
+#searchForm:focus-within { background: rgba(255, 249, 205, .14); border-color: var(--salvia); box-shadow: 0 0 0 .25rem rgba(226, 219, 180, .18); }
+.search__suggest { color: var(--text); }
 .search__suggest { background: var(--papel); border-radius: var(--r-md); border-color: var(--border); }
 .search__suggest a { border-radius: var(--r-sm); }
 .search__suggest a:hover, .search__suggest a.hl { background: var(--green-soft); }
