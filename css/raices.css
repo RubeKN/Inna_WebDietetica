@@ -427,3 +427,79 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
 @media (prefers-reduced-motion: reduce) {
   .pcard__add::after, .card .btn::after { transition: none; }
 }
+
+/* =========================================================
+   Portada: la foto del producto siempre dentro del plato
+   (las fotos con fondo propio ya no asoman como un cuadrado)
+   ========================================================= */
+@media (min-width: 1024px) {
+  .nv__prod { inset: calc(7% + .75rem); border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); mix-blend-mode: multiply; }
+  .nv__prod img { object-fit: cover; }
+  .nv__floor { display: none; }
+}
+.nv__photo img { object-fit: cover; padding: 0; }
+
+/* =========================================================
+   Novedades plus: "destacada" y "oferta"
+   Se eligen en el panel (Portada). Quedan 8 s en pantalla
+   y vuelven a aparecer entre las novedades comunes.
+   ========================================================= */
+.carousel--bold .slide--plus { position: relative; isolation: isolate; }
+
+/* --- Destacada: franja verde bosque con sello giratorio --- */
+.carousel--bold .slide--destacada { background: var(--bosque); color: var(--manteca); }
+.carousel--bold .slide--destacada::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .22;
+  background:
+    url("../img/raices/ramas-suelo-crema.svg") left 54% bottom 0 / auto 64% no-repeat,
+    url("../img/raices/rama-olivo-crema.svg") left -7rem top -3rem / 26rem no-repeat;
+}
+.slide--destacada .nv__brand, .slide--destacada .nv__brand span { color: var(--salvia); }
+.slide--destacada .nv__brand img { filter: brightness(0) invert(.93) sepia(.35); }
+.slide--destacada .nv__title span { color: var(--manteca); -webkit-text-stroke: 0; text-shadow: .05em .07em 0 #16290f; }
+.slide--destacada .nv__title em { color: var(--salvia); }
+.slide--destacada .nv__desc { color: #e9e3bd; }
+.slide--destacada .nv__btn { background: var(--manteca); color: var(--monte); }
+.slide--destacada .nv__btn:hover { background: #fff; }
+.slide--destacada .nv__link { color: var(--manteca); border-bottom-color: rgba(255, 249, 205, .45); }
+.slide--destacada .nv__photo { box-shadow: inset 0 0 0 .25rem var(--papel), 0 0 0 1.5px var(--salvia); }
+.slide--destacada .nv__price small { color: var(--salvia); }
+.slide--destacada .nv__price b, .slide--destacada .nv__price span { color: var(--manteca); }
+.nv__seal { display: none; }
+@media (min-width: 1024px) {
+  .nv__seal { display: block; position: absolute; inset: -1%; z-index: 1; overflow: visible; pointer-events: none; animation: sello-gira 40s linear infinite; }
+  .nv__seal text { font-family: var(--serif); font-size: 12.5px; letter-spacing: .06em; fill: var(--salvia); }
+  .slide--destacada .nv__tag { background: var(--manteca); color: var(--monte); box-shadow: inset 0 0 0 .35rem var(--manteca), inset 0 0 0 .45rem rgba(46, 74, 40, .55), 0 .75rem 1.5rem rgba(0, 0, 0, .35); }
+  .slide--destacada .nv__disc { box-shadow: inset 0 0 0 .55rem var(--papel), inset 0 0 0 .65rem var(--grabado), 0 1.75rem 2.5rem -1rem rgba(0, 0, 0, .5); }
+}
+@keyframes sello-gira { to { transform: rotate(360deg); } }
+.carousel--bold.is-dark .carousel__arrow { color: var(--manteca); }
+.carousel--bold.is-dark .carousel__dots button { background: rgba(255, 249, 205, .25); }
+.carousel--bold.is-dark .carousel__dots button span { background: var(--manteca); }
+
+/* --- Oferta: acentos pimentón, plato con línea de cupón y estrella de descuento --- */
+.slide--oferta .nv__brand, .slide--oferta .nv__brand span { color: var(--pimenton); }
+.slide--oferta .nv__title span { -webkit-text-stroke-color: var(--pimenton); text-shadow: .045em .07em 0 #7c2c1b; }
+.slide--oferta .nv__title em { color: var(--monte); }
+.slide--oferta .nv__btn { background: var(--pimenton); }
+.slide--oferta .nv__btn:hover { background: #93361f; }
+.slide--oferta .nv__price b { color: var(--pimenton); }
+.nv__off {
+  position: absolute; right: -.35rem; top: -.35rem; z-index: 2; width: 2.9rem; aspect-ratio: 1; display: grid; place-items: center;
+  background: var(--pimenton); color: #fff; font-family: var(--serif); font-size: .95rem; clip-path: polygon(50.0% 0.0%, 56.7% 7.5%, 65.5% 2.4%, 69.5% 11.7%, 79.4% 9.5%, 80.4% 19.6%, 90.5% 20.6%, 88.3% 30.5%, 97.6% 34.5%, 92.5% 43.3%, 100.0% 50.0%, 92.5% 56.7%, 97.6% 65.5%, 88.3% 69.5%, 90.5% 79.4%, 80.4% 80.4%, 79.4% 90.5%, 69.5% 88.3%, 65.5% 97.6%, 56.7% 92.5%, 50.0% 100.0%, 43.3% 92.5%, 34.5% 97.6%, 30.5% 88.3%, 20.6% 90.5%, 19.6% 80.4%, 9.5% 79.4%, 11.7% 69.5%, 2.4% 65.5%, 7.5% 56.7%, 0.0% 50.0%, 7.5% 43.3%, 2.4% 34.5%, 11.7% 30.5%, 9.5% 20.6%, 19.6% 19.6%, 20.6% 9.5%, 30.5% 11.7%, 34.5% 2.4%, 43.3% 7.5%);
+}
+.slide--oferta .nv__photo { overflow: visible; }
+.slide--oferta .nv__photo img { border-radius: 50%; }
+@media (min-width: 1024px) {
+  .slide--oferta .nv__disc { box-shadow: inset 0 0 0 .55rem var(--papel), inset 0 0 0 .65rem var(--grabado), 0 0 0 .6rem var(--salvia), 0 0 0 .72rem var(--pimenton), 0 1.75rem 2.5rem -1rem rgba(36, 65, 31, .35); }
+  .slide--oferta .nv__disc::after { content: ""; position: absolute; inset: -1.15rem; border-radius: 50%; border: 2px dashed var(--pimenton); opacity: .75; }
+  .nv__tag--off {
+    background: var(--pimenton); color: #fff; width: 10.5rem; right: -5%; top: 2%;
+    clip-path: polygon(50.0% 0.0%, 56.7% 7.5%, 65.5% 2.4%, 69.5% 11.7%, 79.4% 9.5%, 80.4% 19.6%, 90.5% 20.6%, 88.3% 30.5%, 97.6% 34.5%, 92.5% 43.3%, 100.0% 50.0%, 92.5% 56.7%, 97.6% 65.5%, 88.3% 69.5%, 90.5% 79.4%, 80.4% 80.4%, 79.4% 90.5%, 69.5% 88.3%, 65.5% 97.6%, 56.7% 92.5%, 50.0% 100.0%, 43.3% 92.5%, 34.5% 97.6%, 30.5% 88.3%, 20.6% 90.5%, 19.6% 80.4%, 9.5% 79.4%, 11.7% 69.5%, 2.4% 65.5%, 7.5% 56.7%, 0.0% 50.0%, 7.5% 43.3%, 2.4% 34.5%, 11.7% 30.5%, 9.5% 20.6%, 19.6% 19.6%, 20.6% 9.5%, 30.5% 11.7%, 34.5% 2.4%, 43.3% 7.5%); box-shadow: none; border-radius: 0; gap: 0;
+  }
+  .nv__tag--off b { font-size: 2.6rem; line-height: .95; }
+  .nv__tag--off s { font-size: .85rem; opacity: .8; }
+  .nv__tag--off em { font-family: var(--serif); font-size: 1.15rem; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) { .nv__seal { animation: none; } }

@@ -29,3 +29,9 @@
 .login__brand img { height: 3.75rem; width: auto; }
 .side__brand span { text-transform: uppercase; }
 .side__brand small { color: var(--pistachio); }
+
+/* Portada: novedades plus */
+.plus-help { margin: 0 0 1rem; font-size: .86rem; line-height: 1.45; }
+.slides__act { align-items: center; }
+.select--plus { width: auto; min-width: 9.5rem; padding-block: .375rem; font-size: .84rem; margin-right: .375rem; }
+.select--plus.is-on { border-color: var(--forest); background-color: var(--pistachio-soft); font-weight: 700; color: var(--ink); }

@@ -194,6 +194,9 @@ Sale de `main`. Solo cambia la capa visual de la tienda online; la lógica, `win
 - `index.html`: logo nuevo, filtro SVG de los títulos, banda de marca en el pie con la frase y la dirección.
 - `js/db.js` y `js/data.js`: datos por defecto de Raíces (nombre, frase, colores, Alem 575, Tandil) y clave propia de `localStorage` (`raices_demo_db`).
 - `js/app.js`: solo textos de botones y el logo de respaldo de la portada.
+- Portada: la foto del producto queda recortada en círculo dentro del plato (antes las fotos con fondo propio asomaban como un cuadrado).
+- **Novedades plus** (propuesta para mostrar al cliente): en el panel, Portada, cada novedad se puede marcar como "destacada" (franja verde bosque con sello giratorio "Elegido por Raíces") u "oferta" (acentos pimentón, estrella con el % de descuento; usa `oldPrice`). Quedan 8 s en pantalla en vez de 5,5 s y se repiten entre las novedades comunes. Dato nuevo en el producto: `heroPlus` (`""` | `"destacada"` | `"oferta"`); demo en `VERSION = 7` con migración.
+  - **Decisión pendiente (Nahuel):** al pasar a Supabase, `heroPlus` es configuración de vitrina, no del Núcleo. Propuesta: guardarlo junto al orden de la portada (configuración de la tienda), sin columnas nuevas en `productos`.
 - Pendiente de confirmar con el cliente: ciudad (se puso Tandil), WhatsApp real, horarios y redes.
 - Panel (`admin.html`): solo paleta y logo de Raíces vía `css/admin-raices.css`, más el preset de color "Raíces" en Configuración. Tipografías y diseño del molde sin cambios.
 
@@ -203,5 +206,6 @@ Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, chec
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-20 | Rama `dietetica-raices`: novedades plus (destacada y oferta) en la portada y foto del plato recortada en círculo. |
 | 2026-12-20 | Rama `dietetica-raices`: rediseño visual de la tienda con la identidad de Dietética Raíces. |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
