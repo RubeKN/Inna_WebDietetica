@@ -1,0 +1,31 @@
+/* =========================================================
+   Panel de administración: paleta de Dietética Raíces
+   Solo colores y logo. Tipografías y diseño del molde intactos.
+   ========================================================= */
+:root {
+  --forest: #2e4a28;        /* verde bosque: barra lateral y botón principal */
+  --forest-2: #3d5a34;      /* verde raíz: hover */
+  --pistachio: #e2dbb4;     /* salvia: acentos y bordes activos */
+  --pistachio-soft: #f3eed3;
+  --ink: #24411f;
+  --text: #2b3a24;
+  --muted: #6b6f5b;
+  --bg: #f8f5e7;            /* crema suave, más neutro que el de la tienda */
+  --card: #fffefa;
+  --border: #e6e0c4;
+  --red: #b4452b;
+  --bar: #6f8a5c;
+  --bar-hi: #2e4a28;
+}
+
+/* Superficies que en el molde tenían un gris verdoso fijo */
+.tbl td, .pitem, .oitem, .citem, .toggle, .hist li, .stock-list li, .rv-item__foot { border-bottom-color: #efe9d2; }
+.pitem:hover, .oitem:hover, .row-link:hover td, .olist-foot { background: #fbf8ea; }
+.st--done, .pb, .otabs button span { background: #efebd8; color: #646552; }
+.drop { border-color: #d9d1a8; }
+.top { background: rgba(248, 245, 231, .94); }
+
+/* Marca */
+.login__brand img { height: 3.75rem; width: auto; }
+.side__brand span { text-transform: uppercase; }
+.side__brand small { color: var(--pistachio); }

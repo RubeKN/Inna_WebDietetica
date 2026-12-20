@@ -195,7 +195,7 @@ Sale de `main`. Solo cambia la capa visual de la tienda online; la lógica, `win
 - `js/db.js` y `js/data.js`: datos por defecto de Raíces (nombre, frase, colores, Alem 575, Tandil) y clave propia de `localStorage` (`raices_demo_db`).
 - `js/app.js`: solo textos de botones y el logo de respaldo de la portada.
 - Pendiente de confirmar con el cliente: ciudad (se puso Tandil), WhatsApp real, horarios y redes.
-- `admin.html` no se tocó.
+- Panel (`admin.html`): solo paleta y logo de Raíces vía `css/admin-raices.css`, más el preset de color "Raíces" en Configuración. Tipografías y diseño del molde sin cambios.
 
 Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, checkout con botón de WhatsApp, páginas informativas e ingreso al panel con el usuario demo.
 
