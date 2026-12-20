@@ -17,7 +17,7 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | 2 | Adaptador `js/db.js` real + Realtime | **Completada en código** (falta probar contra el proyecto real) | Switch en `js/config.js`, adaptador Supabase, `0003`, pruebas de integración |
 | 3 | Módulo `VentasMostrador` (POS) | **Completada en código** | Sección "Caja" en `/admin`, `0005`, ticket con leyenda legal, alertas de stock mínimo |
 | 4 | Módulo `CheckoutWhatsApp` en producción | **Completada en código** | `0004`, tabla propia `pedidos_whatsapp`, pruebas SQL e integración |
-| 5 | Etapa 2: `PagosOnline` / Mercado Pago | Pendiente | Requiere ventas persistidas |
+| 5 | Etapa 2: `PagosOnline` / Mercado Pago | **Preparada** (falta sandbox con credenciales) | `0006` + Edge Functions `mp-crear-preferencia` y `mp-webhook` |
 | 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
 
 **Próximo paso:** aplicar todo en el proyecto Supabase real (ver "Pasos manuales en Supabase" al final) y probar con datos reales. Después, Fase 5 / Fase 6 (necesitan credenciales de Mercado Pago y certificados de ARCA).
@@ -251,6 +251,32 @@ Objetivo: cobrar en el local desde `/admin`, con stock en vivo.
 - No hay pantalla para prender o apagar módulos: el seed piloto deja la caja prendida y se cambia en `comercios.modulos_activos` desde Supabase.
 - Cierre de caja (arqueo diario por medio de pago) no está pedido en la SPEC; con la tabla `ventas_mostrador` es directo agregarlo.
 
+## Fase 5: preparada sin credenciales
+
+Hecho todo lo que no necesita una cuenta de Mercado Pago. **No está cerrada**: el criterio 7 (sandbox verificado) necesita credenciales de prueba.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `supabase/migrations/0006_modulo_pagos_online.sql` | Tabla propia `pagos_online`, `pagos_procesar_pago` (idempotente, solo `service_role`), `pagos_datos_venta`, `pagos_registrar_preferencia`. `confirmar_pago_venta` pasa a núcleo interno + RPC (mismo contrato), como `cancelar_venta` en 0002 |
+| `supabase/functions/mp-crear-preferencia/index.ts` | Arma el link de pago con el total de la venta del Núcleo (no del navegador); `external_reference` = venta |
+| `supabase/functions/mp-webhook/index.ts` | Valida `x-signature`, consulta el pago a la API de Mercado Pago y recién ahí llama a `pagos_procesar_pago` |
+| `supabase/functions/_shared/firma_mp.ts` | Validación HMAC de la firma, en tiempo constante, con tolerancia de tiempo |
+| `supabase/tests/04_fase5.sql`, `tests/firma_mp.test.mjs` | Pruebas |
+
+Criterios:
+
+1. Cero columnas nuevas en el Núcleo: **ok**.
+2. Cero datos de tarjeta (se guarda una lista blanca de campos del pago): **ok** (probado con un pago que trae tarjeta y pagador).
+3. Webhook repetido no confirma dos veces ni mueve stock: **ok**.
+4. Firma inválida se rechaza: **ok** en la prueba de la firma; falta con un webhook real.
+5. Consulta a la API del proveedor antes de dar el pago por bueno: **en código** (`mp-webhook`); falta probarlo contra Mercado Pago.
+6. Con el flag apagado, WhatsApp y la caja siguen: **ok**.
+7. Sandbox verificado: **pendiente** (necesita credenciales de prueba).
+
+Decisiones: un pago **aprobado por menos del total** no confirma la venta (queda registrado como `monto_insuficiente`). Un pago **rechazado** no cancela el pedido (el cliente puede reintentar con otra tarjeta); sí lo cancelan `cancelled` y `expired`. Si llega un pago aprobado de una venta ya cancelada, queda marcado `venta_cancelada_requiere_devolucion` para devolverlo a mano.
+
+Falta para cerrarla: cuenta de Mercado Pago con credenciales de prueba, `supabase secrets set MP_ACCESS_TOKEN=... MP_WEBHOOK_SECRET=... SITE_URL=... MP_SANDBOX=true`, deploy de las dos funciones con `--no-verify-jwt`, configurar el webhook en Mercado Pago apuntando a `.../functions/v1/mp-webhook`, y un botón "Pagar con Mercado Pago" en el checkout de la tienda (cambio de UI a decidir).
+
 ## Fase 4: completada en código
 
 Objetivo: que el pedido online deje de vivir solo en `localStorage`.
@@ -389,3 +415,4 @@ A mano:
 | 2026-12-20 | Fase 2 completada en código: switch `js/config.js`, adaptador Supabase en `js/db.js`, `0003`, pruebas de integración y regresión de la demo en verde. El criterio 4 se cierra con la Fase 4. |
 | 2026-12-20 | Fase 4 completada en código: módulo CheckoutWhatsApp (`0004`), pedidos de la tienda persistidos con reserva, cobro y cancelación desde el panel por el Núcleo. |
 | 2026-12-20 | Fase 3 completada en código: Caja de mostrador en `/admin` (`0005`), ticket con leyenda legal, alertas de stock mínimo. Funciona en Demo y en Supabase. |
+| 2026-12-20 | Fase 5 preparada sin credenciales: `0006`, Edge Functions de Mercado Pago y pruebas; falta el sandbox. |
