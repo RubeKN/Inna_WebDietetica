@@ -16,11 +16,11 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | 1 | Cimientos de backend (Core Supabase) | **Completada en código** (falta aplicar en el proyecto real) | `0001` + `0002`, `seed.sql`, pruebas locales en verde |
 | 2 | Adaptador `js/db.js` real + Realtime | **Completada en código** (falta probar contra el proyecto real) | Switch en `js/config.js`, adaptador Supabase, `0003`, pruebas de integración |
 | 3 | Módulo `VentasMostrador` (POS) | Pendiente | Requiere Fase 2 |
-| 4 | Módulo `CheckoutWhatsApp` en producción | Pendiente | Requiere Fase 2 |
+| 4 | Módulo `CheckoutWhatsApp` en producción | **Completada en código** | `0004`, tabla propia `pedidos_whatsapp`, pruebas SQL e integración |
 | 5 | Etapa 2: `PagosOnline` / Mercado Pago | Pendiente | Requiere ventas persistidas |
 | 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
 
-**Próximo paso:** Fase 4 (el pedido de la tienda se persiste con el módulo CheckoutWhatsApp; cierra el criterio 4 de la Fase 2).
+**Próximo paso:** Fase 3 (POS `VentasMostrador`).
 
 ---
 
@@ -204,7 +204,7 @@ Criterios de aceptación:
 1. La interfaz no pierde métodos: **ok**.
 2. Modo Demo igual que la Fase 0: **ok** (regresión automática).
 3. Modo Supabase: catálogo, productos, pedidos y login: **ok contra PostgreSQL local**; falta repetirlo contra el proyecto real.
-4. Pedido de la tienda que aparece en `/admin` por Realtime: **depende de la Fase 4** (el pedido se persiste con el módulo CheckoutWhatsApp).
+4. Pedido de la tienda que aparece en `/admin` por Realtime: **ok** desde la Fase 4 (Realtime sobre `pedidos_whatsapp` y `ventas`).
 5. `ajustar_stock` reflejado en el panel por Realtime: **ok** (suscripción a `variantes`; probado con evento simulado).
 6. Recargar la tienda no pierde el modo Demo: **ok** (el modo sale de `js/config.js`).
 
@@ -213,6 +213,56 @@ Criterios de aceptación:
 - Lo probé con un cliente Supabase falso que corre SQL real (RLS, RPC y permisos de verdad). No se probó la capa HTTP de PostgREST ni Realtime real: hay que hacer una pasada con el proyecto creado.
 - Productos con stock propio por variante (ej. talles): el panel actual muestra un solo stock por producto (el de la primera variante). El Núcleo lo soporta; falta UI para editar stock por talle.
 - Si Supabase o jsDelivr no responden, la tienda no muestra el catálogo (no cae a la demo a propósito, para no mostrar precios viejos).
+
+## Fase 4: completada en código
+
+Objetivo: que el pedido online deje de vivir solo en `localStorage`.
+
+### Qué se agregó
+
+| Archivo | Qué hace |
+| --- | --- |
+| `supabase/migrations/0004_modulo_checkout_whatsapp.sql` | Tabla del módulo `pedidos_whatsapp` (sin columnas nuevas en el Núcleo), `whatsapp_crear_pedido` (tienda sin sesión) y `whatsapp_actualizar_pedido` (panel), Realtime |
+| `js/db.js` | `createOrder` / `updateOrder` / `listOrders` en modo Supabase usan el módulo. Las ventas de otros canales usan las RPC del Núcleo |
+| `supabase/tests/02_fase4.sql` | Pruebas SQL del módulo |
+| `tests/adaptador_supabase.mjs` | Flujo tienda -> panel con los mismos objetos que arman `app.js` y `admin.js` |
+
+`js/app.js` y `js/admin.js` no cambiaron para esta fase.
+
+### Flujo
+
+1. Checkout: `whatsapp_crear_pedido` valida datos mínimos, registra el cliente (nombre y teléfono; la dirección queda en el pedido) y, si `reservar_stock_whatsapp` está activo (por defecto sí), registra la venta `pendiente`, `canal = whatsapp`, con reserva de stock por `nucleo_registrar_venta`.
+2. El link `wa.me` y el código del pedido se siguen mostrando igual que hoy (la tienda no cambió).
+3. Panel: los estados de la demo (`sin_confirmar` ... `entregado`, `cancelado`) los guarda el módulo. El Núcleo se sincroniza solo con sus operaciones: cobrar = `confirmar_pago_venta` (la reserva pasa a salida), preparando/listo = `preparando`, entregado = `entregada`, cancelar = `cancelar_venta` (libera la reserva o devuelve el stock).
+4. El descuento por transferencia lo calcula el servidor con la configuración del comercio. El envío se acota al mayor costo configurado. No se confía en los importes del navegador.
+
+### Decisiones tomadas (pendientes de aprobación de Nahuel)
+
+- **Sin stock al hacer el pedido:** el pedido igual llega al panel, sin venta y marcado `sinStock`. La venta (con reserva) se registra cuando el comercio lo confirma; si sigue sin stock, la confirmación falla con "No hay stock suficiente". Así el cliente que ya mandó el WhatsApp no queda invisible para el comercio.
+- **Reserva apagada (`reservar_stock_whatsapp = false`):** el Núcleo no tiene "venta pendiente sin mover stock" (registrar sin reserva hace salida). En ese caso la venta se registra al confirmar el pedido, no en el checkout.
+- **Reabrir un pedido cancelado** registra una venta nueva; la cancelada queda en la historia (`datos.ventas_anteriores`).
+- **Desmarcar el pago:** el Núcleo no vuelve atrás un cobro. El panel lo muestra como pendiente y queda registrado en `datos.pago_desmarcado_en`.
+- **Entregar sin cobrar:** el panel lo permite como la demo; en el Núcleo la venta queda `pendiente` (con reserva) hasta que se marque el pago, y ahí pasa directo a `entregada`.
+- **Anti abuso del checkout público:** máximo 5 pedidos sin confirmar por teléfono por hora y 30 pedidos por minuto por comercio. Ítems máximo 60.
+
+### Verificación (2026-12-20)
+
+`supabase/tests/02_fase4.sql` y `tests/adaptador_supabase.mjs` en verde:
+
+1. El checkout crea una venta `pendiente` con `canal = whatsapp`: **ok**.
+2. Con reserva activa, el disponible baja con movimiento `reserva`: **ok**.
+3. Cobrar pasa a `pagada` y convierte la reserva en salida (sin descontar dos veces): **ok**.
+4. Cancelar deja la venta `cancelada` y restituye el disponible (también si ya estaba cobrada): **ok**.
+5. Reintentar el mismo checkout no duplica la venta: **ok**.
+6. Mensaje de WhatsApp y código como hoy: **ok** (la tienda no cambió; regresión automática).
+7. Con el switch en `demo` sigue todo en `localStorage`: **ok**.
+
+Extra: anon no lee pedidos ni cambia estados, producto inexistente o teléfono inválido no dejan nada a medias, módulo apagado rechaza el checkout sin romper el catálogo, cero columnas nuevas en el Núcleo.
+
+### Pendiente
+
+- La tienda ignora los errores de `createOrder` (comportamiento de la demo): si el servidor rechaza un pedido (por ejemplo, módulo apagado), el cliente igual ve el WhatsApp. Mostrar ese error es un cambio de UI que conviene decidir.
+- La cancelación automática de pedidos sin confirmar corre cuando alguien abre el panel (como en la demo). Una tarea programada en el servidor queda para más adelante.
 
 ## Prompts listos para copiar y pegar en Claude Code
 
@@ -299,4 +349,5 @@ A mano:
 | --- | --- |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
 | 2026-12-20 | Fase 1 completada en código: `0002` (seguridad, catálogo, stock compartido, Storage), seed piloto, pruebas locales en verde. Falta aplicarla en el proyecto Supabase real (paso manual). |
+| 2026-12-20 | Fase 4 completada en código: módulo CheckoutWhatsApp (`0004`), pedidos de la tienda persistidos con reserva, cobro y cancelación desde el panel por el Núcleo. |
 | 2026-12-20 | Fase 2 completada en código: switch `js/config.js`, adaptador Supabase en `js/db.js`, `0003`, pruebas de integración y regresión de la demo en verde. El criterio 4 se cierra con la Fase 4. |

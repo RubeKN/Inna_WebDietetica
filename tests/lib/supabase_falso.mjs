@@ -26,7 +26,8 @@ const REL = {
   "ventas>clientes": { muchos: false, on: (p, c) => `${c}.id = ${p}.cliente_id` },
   "ventas>detalle_venta": { muchos: true, on: (p, c) => `${c}.venta_id = ${p}.id` },
   "detalle_venta>variantes": { muchos: false, on: (p, c) => `${c}.id = ${p}.variante_id` },
-  "variantes>productos": { muchos: false, on: (p, c) => `${c}.id = ${p}.producto_id` }
+  "variantes>productos": { muchos: false, on: (p, c) => `${c}.id = ${p}.producto_id` },
+  "pedidos_whatsapp>clientes": { muchos: false, on: (p, c) => `${c}.id = ${p}.cliente_id` }
 };
 
 // Parsea "a,b,alias:tabla(c,d,otra(e))" en un árbol simple.

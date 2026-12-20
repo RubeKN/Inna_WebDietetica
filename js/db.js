@@ -660,14 +660,21 @@
         .select("id,canal,estado,subtotal,descuento,recargo_envio,total,notas,creado_en,actualizado_en,cliente:clientes(nombre,telefono)," +
           "detalle_venta(variante_id,descripcion,cantidad,precio_unitario,subtotal,variante:variantes(nombre,es_suelto,producto:productos(numero,nombre)))")
         .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(1000));
-      // Datos propios del canal (código, envío, pago, historial): módulo CheckoutWhatsApp (Fase 4)
-      let extra = new Map();
-      const mod = await (await sb()).from("pedidos_whatsapp").select("*").eq("comercio_id", C);
-      if (!mod.error) extra = new Map(mod.data.map((x) => [x.venta_id, x]));
-      return guardar("orders", ventas.map((v) => ventaAPedido(v, extra.get(v.id))));
+      // Datos propios del canal (código, envío, pago, armado, historial): módulo CheckoutWhatsApp.
+      // Si el módulo no está instalado, la consulta falla y se muestran solo las ventas.
+      const mod = await (await sb()).from("pedidos_whatsapp").select("*,cliente:clientes(nombre,telefono)")
+        .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(1000);
+      const filas = mod.error ? [] : mod.data;
+      const porVenta = new Map(filas.filter((m) => m.venta_id).map((m) => [m.venta_id, m]));
+      const out = ventas.map((v) => ventaAPedido(v, porVenta.get(v.id)));
+      // Pedidos sin venta todavía (sin stock al hacerlo, o con la reserva apagada)
+      filas.filter((m) => !m.venta_id).forEach((m) => out.push(ventaAPedido(null, m)));
+      out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      return guardar("orders", out);
     }
+    const ACTIVOS = ["nuevo", "preparando", "listo", "entregado"];
     function ventaAPedido(v, m) {
-      const items = (v.detalle_venta || []).map((d) => {
+      const items = ((v && v.detalle_venta) || []).map((d) => {
         const suelto = d.variante?.es_suelto;
         return {
           id: Number(d.variante?.producto?.numero), name: d.variante?.producto?.nombre || d.descripcion,
@@ -676,22 +683,32 @@
           ...(suelto ? { grams: Number(d.cantidad) } : {})
         };
       });
-      const pagado = ["pagada", "preparando", "entregada"].includes(v.estado);
-      const base = {
-        id: "V" + v.id.replace(/-/g, "").slice(0, 6).toUpperCase(), ventaId: v.id, canal: v.canal,
-        createdAt: v.creado_en, status: ESTADO_A_DEMO[v.estado] || v.estado,
-        customer: { name: v.cliente?.nombre || (v.canal === "mostrador" ? "Venta de mostrador" : "Cliente"), phone: v.cliente?.telefono || "", address: "" },
-        delivery: "retiro", pay: "", notes: v.notas || "", items,
-        subtotal: Number(v.subtotal), discount: Number(v.descuento), shipping: Number(v.recargo_envio), total: Number(v.total),
-        paid: pagado ? { method: "Registrado", at: v.actualizado_en } : null, stockApplied: v.estado !== "cancelada"
-      };
-      if (!m) return base;
+      if (!m) {
+        const pagado = ["pagada", "preparando", "entregada"].includes(v.estado);
+        return {
+          id: "V" + v.id.replace(/-/g, "").slice(0, 6).toUpperCase(), ventaId: v.id, canal: v.canal,
+          createdAt: v.creado_en, status: ESTADO_A_DEMO[v.estado] || v.estado,
+          customer: { name: v.cliente?.nombre || (v.canal === "mostrador" ? "Venta de mostrador" : "Cliente"), phone: v.cliente?.telefono || "", address: "" },
+          delivery: "retiro", pay: "", notes: v.notas || "", items,
+          subtotal: Number(v.subtotal), discount: Number(v.descuento), shipping: Number(v.recargo_envio), total: Number(v.total),
+          paid: pagado ? { method: "Registrado", at: v.actualizado_en } : null, stockApplied: v.estado !== "cancelada"
+        };
+      }
+      // Pedido del módulo: el estado de armado y el pago los lleva el módulo;
+      // los importes, la venta del Núcleo (si ya existe).
       const d = m.datos || {};
+      const t = d.tienda_totales || {};
       return {
-        ...base, ...d, id: m.codigo, ventaId: v.id, createdAt: v.creado_en, status: m.estado_ui || base.status,
-        items: d.items && d.items.length ? d.items : items,
-        subtotal: base.subtotal, discount: base.discount, shipping: base.shipping, total: base.total,
-        paid: m.pago || (pagado ? base.paid : null)
+        id: m.codigo, ventaId: m.venta_id || null, canal: "whatsapp", createdAt: m.creado_en, status: m.estado_ui,
+        customer: { name: m.cliente?.nombre || "Cliente", phone: m.cliente?.telefono || "", address: d.customer?.address || "", ref: d.customer?.ref || "" },
+        delivery: d.delivery || "retiro", pay: d.pay || "", notes: d.notes || "",
+        items: Array.isArray(d.items) && d.items.length ? d.items : items,
+        subtotal: v ? Number(v.subtotal) : Number(t.subtotal) || 0,
+        discount: v ? Number(v.descuento) : Number(t.discount) || 0,
+        shipping: v ? Number(v.recargo_envio) : Number(d.shipping) || 0,
+        total: v ? Number(v.total) : Number(t.total) || 0,
+        history: d.history, packed: d.packed, internalNote: d.internalNote,
+        paid: m.pago || null, stockApplied: ACTIVOS.includes(m.estado_ui), sinStock: !!d.sin_stock
       };
     }
 
@@ -847,7 +864,17 @@
       async updateOrder(id, patch) {
         const o = (await pedidos()).find((x) => x.id === id);
         if (!o) return null;
-        await rpc("whatsapp_actualizar_pedido", { p_comercio_id: C, p_codigo: id, p_cambios: clone(patch) });
+        if (o.canal === "whatsapp") {
+          await rpc("whatsapp_actualizar_pedido", { p_comercio_id: C, p_codigo: id, p_cambios: clone(patch) });
+        } else if (o.ventaId) {
+          // Venta de otro canal (ej. mostrador): directo con las operaciones del Núcleo
+          if (patch.status === "cancelado") await rpc("cancelar_venta", { p_venta_id: o.ventaId, p_idempotency_key: "panel-cancelar:" + o.ventaId });
+          else {
+            if (patch.paid) await rpc("confirmar_pago_venta", { p_venta_id: o.ventaId, p_idempotency_key: "panel-pago:" + o.ventaId });
+            if (["preparando", "listo"].includes(patch.status)) await rpc("actualizar_estado_venta", { p_venta_id: o.ventaId, p_estado: "preparando" });
+            if (patch.status === "entregado") await rpc("actualizar_estado_venta", { p_venta_id: o.ventaId, p_estado: "entregada" });
+          }
+        }
         invalidar("orders", "rows"); pubP = null;
         return clone((await pedidos()).find((x) => x.id === id) || null);
       },

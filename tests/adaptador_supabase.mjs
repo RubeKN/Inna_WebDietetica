@@ -218,6 +218,51 @@ ok("login real: contraseña mala, usuario de otro comercio y dueño");
   ok("Realtime: suscripción a ventas, variantes y pedidos_whatsapp del comercio; un cambio refresca el panel");
 }
 
+// ---------- 5b. Fase 4: pedido de la tienda -> panel (módulo CheckoutWhatsApp) ----------
+{
+  const tienda = cargar(CFG, crearClienteFalso({ db: DB, usuarios: USUARIOS })).DB;
+  const cat = await tienda.loadCatalog();
+  const garb = cat.PRODUCTS.find((p) => p.id === 19);
+  const stockAntes = (await S.getProducts()).find((p) => p.id === 19).stock;
+  // Mismo objeto que arma js/app.js en el checkout
+  const pedido = {
+    id: "STEST01", customer: { name: "Juana Pérez", phone: "249 155-9876", address: "Mitre 123", ref: "" },
+    delivery: "envio", pay: "Efectivo", notes: "",
+    items: [{ id: 19, name: garb.name, variant: "500 g", qty: 1, unit: Bulk.unit(garb, 1) }, { id: 19, name: garb.name, variant: "300 g", qty: 1, unit: Bulk.price(garb, 300), grams: 300 }],
+    subtotal: Bulk.unit(garb, 1) + Bulk.price(garb, 300), discount: 0, shipping: 2500, total: Bulk.unit(garb, 1) + Bulk.price(garb, 300) + 2500
+  };
+  await tienda.createOrder(pedido);
+  await tienda.createOrder(pedido);   // reintento: no duplica
+  await new Promise((r) => setTimeout(r, 4100));
+  let o = (await S.listOrders()).find((x) => x.id === "STEST01");
+  assert.ok(o, "el pedido de la tienda no llegó al panel");
+  assert.equal((await S.listOrders()).filter((x) => x.id === "STEST01").length, 1);
+  assert.equal(o.status, "sin_confirmar"); assert.equal(o.customer.name, "Juana Pérez"); assert.equal(o.customer.address, "Mitre 123");
+  assert.equal(o.total, pedido.total, "el total del panel coincide con el del mensaje de WhatsApp");
+  assert.equal((await S.getProducts()).find((p) => p.id === 19).stock, stockAntes - 800 / 250, "la reserva bajó el disponible");
+  ok("checkout de la tienda: pedido en el panel con la reserva hecha y el mismo total que el WhatsApp");
+
+  // El panel hace exactamente esto al confirmar (setStatus en js/admin.js)
+  const confirmar = async (status) => {
+    await S.adjustStock(19, -3.2, status === "cancelado" ? "Pedido cancelado" : "Pedido confirmado", o.id);
+    await S.updateOrder(o.id, { status, history: [...(o.history || []), { status, at: new Date().toISOString() }], stockApplied: status !== "cancelado" });
+    o = (await S.listOrders()).find((x) => x.id === "STEST01");
+  };
+  await confirmar("nuevo");
+  assert.equal(o.status, "nuevo"); assert.equal(o.history.length, 2);
+  await S.updateOrder(o.id, { paid: { method: "Efectivo", at: new Date().toISOString() } });
+  o = (await S.listOrders()).find((x) => x.id === "STEST01");
+  assert.equal(o.paid.method, "Efectivo");
+  assert.equal((await S.getProducts()).find((p) => p.id === 19).stock, stockAntes - 3.2, "confirmar y cobrar no descuenta dos veces");
+  await S.updateOrder(o.id, { packed: [0, 1] }); await S.updateOrder(o.id, { internalNote: "sale 18 hs" });
+  o = (await S.listOrders()).find((x) => x.id === "STEST01");
+  assert.deepEqual(plano(o.packed), [0, 1]); assert.equal(o.internalNote, "sale 18 hs");
+  await confirmar("cancelado");
+  assert.equal(o.status, "cancelado");
+  assert.equal((await S.getProducts()).find((p) => p.id === 19).stock, stockAntes, "cancelar devuelve el stock");
+  ok("panel: confirmar, cobrar, armado, nota y cancelar mueven la venta y el stock por el Núcleo");
+}
+
 // ---------- 6. Cajero: no edita catálogo ----------
 {
   await S.logout();
