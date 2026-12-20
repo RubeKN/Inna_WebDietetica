@@ -52,7 +52,7 @@ No modifiques `index.html`, `admin.html`, `css/` ni `js/` salvo que la fase en c
 - Carrito en `localStorage`.
 - Checkout con envío o retiro, medio de pago y mensaje a WhatsApp.
 - Pedido guardado con `DB.createOrder` en estado `sin_confirmar`.
-- Panel: ingreso, resumen, productos, aumento masivo, ofertas, pedidos, clientes, categorías, etiquetas, portada, banners, reseñas, configuración white-label.
+- Panel: ingreso, resumen, productos, aumento masivo, ofertas, pedidos, caja de mostrador con ticket, clientes, categorías, etiquetas, portada, banners, reseñas, configuración white-label.
 - Calculadora flotante en el panel.
 - Stock por producto, log de movimientos, descuento al confirmar pedido, devolución al cancelar.
 - Pedidos sin confirmar se cancelan solos según `autoCancelHours`.
@@ -86,6 +86,7 @@ listOrders() / createOrder(o) / updateOrder(id, patch)
 adjustStock(id, delta, reason, ref) / listStockLog(id?)
 getCustomerMeta() / saveCustomerMeta(clave, cambios)
 login(email, pass) / logout() / currentUser()
+getModules() / registerSale(venta)
 reset()
 ```
 

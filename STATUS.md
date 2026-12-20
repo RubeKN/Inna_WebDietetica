@@ -15,12 +15,12 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | 0 | Demo estática | **Completada** (modo Demo) | Tienda + panel sobre `localStorage` |
 | 1 | Cimientos de backend (Core Supabase) | **Completada en código** (falta aplicar en el proyecto real) | `0001` + `0002`, `seed.sql`, pruebas locales en verde |
 | 2 | Adaptador `js/db.js` real + Realtime | **Completada en código** (falta probar contra el proyecto real) | Switch en `js/config.js`, adaptador Supabase, `0003`, pruebas de integración |
-| 3 | Módulo `VentasMostrador` (POS) | Pendiente | Requiere Fase 2 |
+| 3 | Módulo `VentasMostrador` (POS) | **Completada en código** | Sección "Caja" en `/admin`, `0005`, ticket con leyenda legal, alertas de stock mínimo |
 | 4 | Módulo `CheckoutWhatsApp` en producción | **Completada en código** | `0004`, tabla propia `pedidos_whatsapp`, pruebas SQL e integración |
 | 5 | Etapa 2: `PagosOnline` / Mercado Pago | Pendiente | Requiere ventas persistidas |
 | 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
 
-**Próximo paso:** Fase 3 (POS `VentasMostrador`).
+**Próximo paso:** aplicar todo en el proyecto Supabase real (ver "Pasos manuales en Supabase" al final) y probar con datos reales. Después, Fase 5 / Fase 6 (necesitan credenciales de Mercado Pago y certificados de ARCA).
 
 ---
 
@@ -214,6 +214,43 @@ Criterios de aceptación:
 - Productos con stock propio por variante (ej. talles): el panel actual muestra un solo stock por producto (el de la primera variante). El Núcleo lo soporta; falta UI para editar stock por talle.
 - Si Supabase o jsDelivr no responden, la tienda no muestra el catálogo (no cae a la demo a propósito, para no mostrar precios viejos).
 
+## Fase 3: completada en código
+
+Objetivo: cobrar en el local desde `/admin`, con stock en vivo.
+
+### Qué se agregó
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/admin.js` | Sección **Caja**: buscador, presentaciones y gramos sueltos, cantidades, descuento, medio de pago, cobrar y ticket imprimible. Alertas de stock bajo. Campo "Avisar con stock bajo en" en el producto. Leyenda legal también en la hoja impresa del pedido |
+| `css/admin.css` | Estilos de la caja y del ticket (impresión en ancho de ticketera, 72 mm) |
+| `js/db.js` | `getModules()` y `registerSale()` en los dos adaptadores. Stock mínimo en el mapeo |
+| `supabase/migrations/0005_modulo_ventas_mostrador.sql` | Tabla del módulo `ventas_mostrador` (ticket, medio de pago, cajero), `mostrador_cobrar` y `fijar_stock_minimo` |
+| `supabase/tests/03_fase3.sql` | Pruebas SQL del módulo |
+
+### Cómo funciona
+
+- Cada cobro: `registrar_venta` con `canal = mostrador`, sin reserva y pagada (después pasa a `entregada`: la mercadería sale en el acto). El ticket lleva número correlativo por comercio.
+- Reintentar el mismo cobro (doble clic, corte de red) usa la misma clave de idempotencia: no duplica.
+- Ticket: nombre y dirección del comercio, ítems, descuento, total, medio de pago y **"Documento no válido como factura"** mientras `facturacion_arca` esté apagado.
+- Stock bajo: el comercio carga por producto en qué cantidad quiere el aviso (en Supabase va a `variantes.stock_minimo` de la titular y dispara `stock.bajo`). Si no carga nada, el panel avisa como siempre (menos de 20).
+- En modo Demo la caja también anda (todo en el navegador), para mostrarla en la calle.
+- El aumento masivo de precios ya existente sigue igual y en Supabase actualiza `variantes.precio_venta` (probado en la Fase 2).
+
+### Verificación (2026-12-20)
+
+1. Una venta de mostrador crea `ventas` + `detalle_venta` + movimientos `salida`: **ok**.
+2. El ticket muestra "Documento no válido como factura": **ok** (también en la regresión automática).
+3. Sin stock la venta no se registra: **ok**.
+4. Un producto bajo mínimo aparece en la alerta del panel (y se emite `stock.bajo`): **ok**.
+5. Con el flag apagado la caja se rechaza y el checkout WhatsApp y la tienda siguen andando: **ok**.
+6. El POS no llama a CheckoutWhatsApp, PagosOnline ni FacturacionARCA: **ok** (`mostrador_cobrar` solo usa el Núcleo).
+
+### Pendiente
+
+- No hay pantalla para prender o apagar módulos: el seed piloto deja la caja prendida y se cambia en `comercios.modulos_activos` desde Supabase.
+- Cierre de caja (arqueo diario por medio de pago) no está pedido en la SPEC; con la tabla `ventas_mostrador` es directo agregarlo.
+
 ## Fase 4: completada en código
 
 Objetivo: que el pedido online deje de vivir solo en `localStorage`.
@@ -349,5 +386,6 @@ A mano:
 | --- | --- |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
 | 2026-12-20 | Fase 1 completada en código: `0002` (seguridad, catálogo, stock compartido, Storage), seed piloto, pruebas locales en verde. Falta aplicarla en el proyecto Supabase real (paso manual). |
-| 2026-12-20 | Fase 4 completada en código: módulo CheckoutWhatsApp (`0004`), pedidos de la tienda persistidos con reserva, cobro y cancelación desde el panel por el Núcleo. |
 | 2026-12-20 | Fase 2 completada en código: switch `js/config.js`, adaptador Supabase en `js/db.js`, `0003`, pruebas de integración y regresión de la demo en verde. El criterio 4 se cierra con la Fase 4. |
+| 2026-12-20 | Fase 4 completada en código: módulo CheckoutWhatsApp (`0004`), pedidos de la tienda persistidos con reserva, cobro y cancelación desde el panel por el Núcleo. |
+| 2026-12-20 | Fase 3 completada en código: Caja de mostrador en `/admin` (`0005`), ticket con leyenda legal, alertas de stock mínimo. Funciona en Demo y en Supabase. |

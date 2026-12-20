@@ -263,6 +263,35 @@ ok("login real: contraseña mala, usuario de otro comercio y dueño");
   ok("panel: confirmar, cobrar, armado, nota y cancelar mueven la venta y el stock por el Núcleo");
 }
 
+// ---------- 5c. Fase 3: caja de mostrador ----------
+{
+  const mods = await S.getModules();
+  assert.equal(mods.ventas_mostrador, true); assert.equal(mods.checkout_whatsapp, true);
+  assert.equal((await demo.DB.getModules()).ventas_mostrador, true, "la demo tiene la caja prendida");
+  const s7 = (await S.getProducts()).find((p) => p.id === 7).stock;
+  const t = await S.registerSale({ items: [{ id: 7, v: 1, qty: 2 }, { id: 7, grams: 250 }], pay: "Transferencia", discount: 100, key: "k-test-1" });
+  assert.equal(t.id, "M00001"); assert.equal(t.pay, "Transferencia"); assert.equal(t.items.length, 2);
+  assert.equal(t.items[1].grams, 250);
+  const lino = (await S.getProducts()).find((p) => p.id === 7);
+  assert.equal(t.subtotal, 2 * Bulk.unit(lino, 1) + Bulk.price(lino, 250), "el ticket coincide con los precios del panel");
+  assert.equal(t.total, t.subtotal - 100);
+  assert.equal(lino.stock, s7 - 5, "2 x 500 g + 250 g = 1250 g = 5 unidades de 250 g");
+  const again = await S.registerSale({ items: [{ id: 7, v: 1, qty: 2 }], pay: "Transferencia", key: "k-test-1" });
+  assert.equal(again.id, "M00001", "el reintento del mismo cobro no duplica");
+  await assert.rejects(S.registerSale({ items: [{ id: 24, v: 0, qty: 50 }], pay: "Efectivo" }), /No hay stock suficiente/);
+  await new Promise((r) => setTimeout(r, 4100));
+  const o = (await S.listOrders()).find((x) => x.id === "M00001");
+  assert.ok(o, "la venta de mostrador no aparece en Pedidos");
+  assert.equal(o.status, "entregado"); assert.equal(o.pay, "Transferencia"); assert.equal(o.paid.method, "Transferencia");
+  ok("caja: cobro con presentación y suelto, ticket M00001, reintento sin duplicar, sin stock rechaza, aparece en Pedidos");
+
+  await S.saveProduct({ ...lino, stockMin: 30 });
+  assert.equal((await S.getProducts()).find((p) => p.id === 7).stockMin, 30);
+  const min = execFileSync("psql", ["-X", "-At", "-d", DB, "-c", `SELECT v.stock_minimo FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE p.numero=7 AND v.orden=0 AND NOT v.es_suelto`], { encoding: "utf8" }).trim();
+  assert.equal(Number(min), 30 * 250, "el mínimo llega al Núcleo en gramos");
+  ok("stock mínimo del producto se guarda en variantes.stock_minimo de la titular");
+}
+
 // ---------- 6. Cajero: no edita catálogo ----------
 {
   await S.logout();

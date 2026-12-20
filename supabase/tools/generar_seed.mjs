@@ -103,7 +103,7 @@ p("  VALUES (");
 p("    v_comercio,");
 p(`    ${lit(tienda.name || "Comercio piloto")},`);
 p("    'monotributo',");
-p(`    ${json({ ventas_mostrador: false, checkout_whatsapp: true, pagos_online: false, facturacion_arca: false })},`);
+p(`    ${json({ ventas_mostrador: true, checkout_whatsapp: true, pagos_online: false, facturacion_arca: false })},`);
 p(`    ${json(configuracion)}`);
 p("  );");
 

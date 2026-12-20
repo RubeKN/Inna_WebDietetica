@@ -5,7 +5,8 @@ Recorre el flujo mínimo de CLAUDE.md sección 9 y falla si hay errores de conso
   2. Ficha: presentación + gramos sueltos al carrito.
   3. Checkout: pedido con código y botón de WhatsApp.
   4. Panel: ingreso demo, productos y pedidos (con el pedido recién hecho).
-  5. "Restablecer demo" sigue existiendo.
+  5. Caja de mostrador: cobro con ticket y leyenda legal.
+  6. "Restablecer demo" sigue existiendo.
 
 Uso (con el sitio servido en http://localhost:8000):
   python3 -m http.server 8000 &
@@ -106,6 +107,21 @@ with sync_playwright() as p:
     adm.goto(BASE + "/admin.html#/pedidos")
     adm.wait_for_function(f"document.querySelector('#view') && document.querySelector('#view').innerText.includes('{codigo}')", timeout=10000)
     paso(f"panel lista pedidos (incluye {codigo})")
+
+    # Caja de mostrador (Fase 3): cobro, ticket con leyenda legal, stock en el acto
+    adm.goto(BASE + "/admin.html#/caja")
+    adm.wait_for_selector("#posQ")
+    antes = adm.evaluate("DB.getProducts().then((ps) => ps.find((p) => p.id === 3).stock)")
+    adm.fill("#posQ", "mix energ")
+    adm.locator("[data-add='3'][data-v='0']").click()
+    adm.locator("#posCobrar").click()
+    adm.wait_for_selector("#ticketModal")
+    ticket = adm.inner_text("#ticketPrint").upper()
+    assert "DOCUMENTO NO VÁLIDO COMO FACTURA" in ticket, "el ticket no tiene la leyenda legal"
+    despues = adm.evaluate("DB.getProducts().then((ps) => ps.find((p) => p.id === 3).stock)")
+    assert despues == antes - 1, f"la caja no bajó el stock ({antes} -> {despues})"
+    adm.locator("#ticketClose").click()
+    paso("caja: cobro, ticket con 'Documento no válido como factura' y stock descontado")
 
     # 5. Restablecer demo
     assert adm.locator("#resetDemo").count() == 1, "no está el botón Restablecer demo"

@@ -11,6 +11,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const money = (n) => "$" + Math.round(n).toLocaleString("es-AR");
   const view = $("#view");
+  // Stock bajo: el mínimo que cargó el comercio para ese producto; si no cargó, como siempre (menos de 20)
+  const pocoStock = (p) => p.stock > 0 && (Number(p.stockMin) > 0 ? p.stock <= Number(p.stockMin) : p.stock < 20);
 
   /* ---------- Íconos (línea) ---------- */
   const PATHS = {
@@ -43,6 +45,7 @@
     { id: "productos", label: "Productos", ico: "box", ready: true, desc: "Crear, editar, duplicar y pausar productos. Fotos, presentaciones, etiquetas, stock y edición rápida de precios desde la lista." },
     { id: "precios", label: "Aumento de precios", ico: "trend", ready: true, desc: "Subí o bajá precios en bloque por porcentaje, a toda la tienda o por categoría, con vista previa y redondeo." },
     { id: "ofertas", label: "Ofertas", ico: "tag", ready: true, desc: "Marcá productos en oferta, definí la fecha de fin de la promo semanal y el descuento por transferencia." },
+    { id: "caja", label: "Caja", ico: "cash", ready: true, desc: "Venta en el local: buscá productos, cobrá y el stock baja en el acto. Ticket imprimible." },
     { id: "pedidos", label: "Pedidos", ico: "bag", ready: true, desc: "Todos los pedidos de la tienda con su estado (nuevo, preparando, listo, entregado), detalle para armar y contacto por WhatsApp." },
     { id: "clientes", label: "Clientes", ico: "users", ready: true, desc: "Todos los que te compraron: cuántas veces, cuánto gastaron, qué les gusta y su última compra." },
     { id: "categorias", label: "Categorías", ico: "grid", ready: true, desc: "Creá, renombrá y ordená las categorías de la tienda." },
@@ -129,6 +132,7 @@
     else if (sec.id === "productos") parts[1] ? renderEditor(parts[1]) : renderProducts();
     else if (sec.id === "precios") renderPrices();
     else if (sec.id === "pedidos") parts[1] ? renderOrder(decodeURIComponent(parts[1])) : renderOrders();
+    else if (sec.id === "caja") renderCaja();
     else if (sec.id === "ofertas") renderOffers();
     else if (sec.id === "portada") renderHero();
     else if (sec.id === "clientes") parts[1] ? renderClient(decodeURIComponent(parts[1])) : renderClients();
@@ -178,7 +182,7 @@
     const pending = orders.filter((o) => ["sin_confirmar", "nuevo", "preparando", "listo"].includes(o.status));
     const avg = last30.length ? sum(last30) / last30.length : 0;
     const outOfStock = products.filter((p) => p.stock <= 0);
-    const lowStock = products.filter((p) => p.stock > 0 && p.stock < 20).sort((a, b) => a.stock - b.stock);
+    const lowStock = products.filter(pocoStock).sort((a, b) => a.stock - b.stock);
 
     // Ventas por día (últimos 14 días)
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
@@ -355,7 +359,7 @@
         (!pState.tag || (p.tags || []).includes(pState.tag)) &&
         (pState.filter === "todos" ||
           (pState.filter === "sinstock" && p.stock <= 0) ||
-          (pState.filter === "poco" && p.stock > 0 && p.stock < 20) ||
+          (pState.filter === "poco" && pocoStock(p)) ||
           (pState.filter === "oferta" && offPct(p) > 0) ||
           (pState.filter === "pausados" && p.paused)));
       $("#plist").innerHTML = list.length ? list.map((p) => `
@@ -368,7 +372,7 @@
               ${offPct(p) ? `<span class="pb pb--off">-${offPct(p)}%</span>` : ""}
               ${p.isNew ? `<span class="pb pb--new">Novedad</span>` : ""}
               ${p.featured ? `<span class="pb">Destacado</span>` : ""}
-              ${p.stock <= 0 ? `<span class="pb pb--warn">Sin stock</span>` : p.stock < 20 ? `<span class="pb pb--low">Poco stock</span>` : ""}
+              ${p.stock <= 0 ? `<span class="pb pb--warn">Sin stock</span>` : pocoStock(p) ? `<span class="pb pb--low">Poco stock</span>` : ""}
             </span>
           </div>
           <label class="qedit"><span>$</span><input type="number" min="0" step="10" data-k="price" value="${p.price}" aria-label="Precio de ${esc(p.name)}"></label>
@@ -459,6 +463,7 @@
             <div class="f-row">
               <label class="f">Categoría<select name="cat" class="select">${cats.map((c) => `<option value="${c.id}" ${d.cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
               <label class="f">Stock<input name="stock" type="number" min="0" step="1" value="${d.stock}"></label>
+              <label class="f">Avisar con stock bajo en<input name="stockMin" type="number" min="0" step="1" value="${Number(d.stockMin) || ""}" placeholder="20"><small>Unidades. Vacío = 20.</small></label>
             </div>
             <label class="f">Descripción<textarea name="desc" rows="3" placeholder="Contale al cliente qué es, cómo se usa, de dónde viene…">${esc(d.desc)}</textarea></label>
           </section>
@@ -554,6 +559,7 @@
         const g = g0(); d.price = g ? round10(main * g / 1000) : 0; d.oldPrice = g && old > 0 ? round10(old * g / 1000) : null;
       } else { d.perKg = false; d.kgPrice = null; d.kgOld = null; d.price = rows[0]?.price || 0; d.oldPrice = rows[0]?.old || null; }
       d.stock = Math.max(0, Math.round(Number(f.stock.value) || 0));
+      d.stockMin = Math.max(0, Math.round(Number(f.stockMin.value) || 0)) || null;
       d.tags = $$("input[name=tag]:checked", f).map((x) => x.value);
       d.paused = !f.visible.checked; d.isNew = f.isNew.checked; d.featured = f.featured.checked;
       d.bulk = f.bulk.value === "1";
@@ -1171,6 +1177,7 @@
       <table><thead><tr><th></th><th>Cant.</th><th>Producto</th><th>Presentación</th><th class="num">Subtotal</th></tr></thead>
       <tbody>${o.items.map((it) => `<tr><td><span class="slip__box"></span></td><td>${it.grams ? Bulk.label(it.grams) : it.qty}</td><td>${esc(it.name)}</td><td>${esc(it.variant)}</td><td class="num">${money(it.unit * it.qty)}</td></tr>`).join("")}</tbody></table>
       <div class="slip__tot"><span>Subtotal ${money(o.subtotal)}</span>${o.discount ? `<span>Descuento −${money(o.discount)}</span>` : ""}<span>Envío ${o.shipping ? money(o.shipping) : "gratis"}</span><b>Total ${money(o.total)}</b></div>
+      <p class="slip__legal">Documento no válido como factura</p>
       ${o.notes ? `<p><small>Notas:</small> ${esc(o.notes)}</p>` : ""}
     </div>`;
   }
@@ -1189,6 +1196,140 @@
     if (!sec[0] || sec[0] === "inicio") renderDashboard();
   });
   DB.listOrders().then((o) => { lastNew = o[0]?.id; });
+
+  /* =======================================================================
+     Caja: venta de mostrador (módulo VentasMostrador)
+     Cada cobro pasa por DB.registerSale: en Supabase es registrar_venta con
+     canal "mostrador", pagada y sin reserva (el stock baja en el acto).
+     ======================================================================= */
+  const MEDIOS = ["Efectivo", "Transferencia", "Débito", "Crédito", "Mercado Pago", "Otro"];
+  const caja = { lines: [], pay: "Efectivo", desc: 0, q: "", key: null };
+  const sinTilde = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const lineUnit = (p, l) => (l.grams ? Bulk.price(p, l.grams) : Bulk.unit(p, l.v));
+
+  async function renderCaja() {
+    const [mods, products, store] = await Promise.all([DB.getModules(), DB.getProducts(), DB.getStore()]);
+    if (!mods.ventas_mostrador) {
+      view.innerHTML = `<div class="soon"><span class="soon__ico">${icon("cash", 30)}</span><h2>Caja apagada</h2>
+        <p>El módulo de ventas de mostrador no está activo para este comercio. La tienda y los pedidos siguen funcionando igual.</p>
+        <a class="btn btn--ghost" href="#/inicio">Volver al inicio</a></div>`;
+      return;
+    }
+    const byId = new Map(products.map((p) => [p.id, p]));
+    caja.lines = caja.lines.filter((l) => byId.get(l.id) && !byId.get(l.id).paused);
+    const low = products.filter((p) => !p.paused && (p.stock <= 0 || pocoStock(p))).sort((a, b) => a.stock - b.stock);
+    view.innerHTML = `
+      <div class="page-head"><div><h2>Caja</h2><p class="muted">Venta en el local. Al cobrar, el stock baja en el acto y la venta queda en Pedidos.</p></div></div>
+      ${low.length ? `<section class="card pos-alert"><h3 class="card__title">${icon("alert", 18)} Stock bajo <span class="muted">(${low.length})</span></h3>
+        <ul class="pos-alert__list">${low.slice(0, 8).map((p) => `<li><a href="#/productos/${p.id}">${esc(p.name)}</a><span class="st ${p.stock <= 0 ? "st--cancel" : "st--prep"}">${p.stock <= 0 ? "Sin stock" : `Quedan ${p.stock}`}</span></li>`).join("")}</ul></section>` : ""}
+      <div class="pos">
+        <section class="card pos__pick">
+          <label class="searchbox">${icon("search", 18)}<input id="posQ" type="search" placeholder="Buscar producto…" value="${esc(caja.q)}" autocomplete="off" aria-label="Buscar producto"></label>
+          <div class="pos__res" id="posRes"></div>
+        </section>
+        <section class="card pos__ticket">
+          <h3 class="card__title">${icon("receipt", 18)} Venta actual</h3>
+          <div id="posLines"></div>
+          <label class="f pos__desc">Descuento<span class="money"><i>$</i><input id="posDesc" type="number" min="0" step="10" value="${caja.desc || ""}" placeholder="0"></span></label>
+          <div class="pos__tot" id="posTot"></div>
+          <div class="pay-opts pos__pay">${MEDIOS.map((m) => `<label class="pay-opt"><input type="radio" name="posPay" value="${m}" ${caja.pay === m ? "checked" : ""}><span>${m}</span></label>`).join("")}</div>
+          <button class="btn btn--primary btn--block" type="button" id="posCobrar">${icon("cash", 18)} Cobrar</button>
+          <button class="btn btn--ghost btn--sm pos__clear" type="button" id="posVaciar">Vaciar venta</button>
+        </section>
+      </div>`;
+
+    const subtotal = () => caja.lines.reduce((a, l) => a + lineUnit(byId.get(l.id), l) * l.qty, 0);
+    const drawTicket = () => {
+      $("#posLines").innerHTML = caja.lines.length ? `<ul class="pos__lines">${caja.lines.map((l, i) => {
+        const p = byId.get(l.id); const u = lineUnit(p, l);
+        return `<li><div class="pos__ln"><b>${esc(p.name)}</b><small>${esc(l.grams ? `${Bulk.label(l.grams)} suelto` : p.variants[l.v]?.label || "")} · ${money(u)}</small></div>
+          ${l.grams ? `<span class="pos__q">1</span>` : `<div class="pos__qty"><button type="button" class="icon-btn" data-q="${i}" data-d="-1" aria-label="Menos">−</button><span class="pos__q">${l.qty}</span><button type="button" class="icon-btn" data-q="${i}" data-d="1" aria-label="Más">+</button></div>`}
+          <b class="pos__amt">${money(u * l.qty)}</b>
+          <button type="button" class="icon-btn icon-btn--danger" data-rm="${i}" aria-label="Quitar">${icon("trash", 16)}</button></li>`;
+      }).join("")}</ul>` : `<p class="muted pos__empty">Buscá un producto y agregalo a la venta.</p>`;
+      const sub = subtotal(); const d = Math.min(sub, Math.max(0, Number(caja.desc) || 0));
+      $("#posTot").innerHTML = `<span>Subtotal <b>${money(sub)}</b></span>${d ? `<span>Descuento <b>−${money(d)}</b></span>` : ""}<span class="pos__total">Total <b>${money(sub - d)}</b></span>`;
+      $("#posCobrar").disabled = !caja.lines.length;
+      $$("[data-q]").forEach((b) => b.addEventListener("click", () => {
+        const l = caja.lines[Number(b.dataset.q)]; l.qty = Math.max(1, l.qty + Number(b.dataset.d)); caja.key = null; drawTicket();
+      }));
+      $$("[data-rm]").forEach((b) => b.addEventListener("click", () => { caja.lines.splice(Number(b.dataset.rm), 1); caja.key = null; drawTicket(); }));
+    };
+    const add = (id, v, grams) => {
+      const same = caja.lines.find((l) => l.id === id && !grams && !l.grams && l.v === v);
+      if (same) same.qty++; else caja.lines.push(grams ? { id, grams, qty: 1 } : { id, v, qty: 1 });
+      caja.key = null; drawTicket();
+    };
+    const drawRes = () => {
+      const q = sinTilde(caja.q.trim());
+      const list = products.filter((p) => !p.paused && (!q || sinTilde(p.name).includes(q))).slice(0, q ? 20 : 8);
+      $("#posRes").innerHTML = list.length ? list.map((p) => `<div class="pos__item ${p.stock <= 0 ? "is-out" : ""}">
+          <div class="pos__name"><b>${esc(p.name)}</b><small>${p.stock <= 0 ? "Sin stock" : `Stock ${p.stock}`}</small></div>
+          <div class="pos__btns">${p.variants.map((v, i) => `<button type="button" class="chip-btn" data-add="${p.id}" data-v="${i}" ${p.stock <= 0 ? "disabled" : ""}>${esc(v.label)} <span>${money(Bulk.unit(p, i))}</span></button>`).join("")}
+          ${Bulk.enabled(p) ? `<span class="pos__g"><input type="number" min="${Bulk.min(p)}" step="${Bulk.step(p)}" placeholder="g" aria-label="Gramos de ${esc(p.name)}" data-g="${p.id}" ${p.stock <= 0 ? "disabled" : ""}><button type="button" class="chip-btn" data-addg="${p.id}" ${p.stock <= 0 ? "disabled" : ""}>Suelto</button></span>` : ""}</div>
+        </div>`).join("") : `<p class="muted pos__empty">No hay productos con ese nombre.</p>`;
+      $$("[data-add]").forEach((b) => b.addEventListener("click", () => add(Number(b.dataset.add), Number(b.dataset.v))));
+      $$("[data-addg]").forEach((b) => b.addEventListener("click", () => {
+        const p = byId.get(Number(b.dataset.addg)); const inp = $(`[data-g="${p.id}"]`);
+        const g = Math.round(Number(inp.value) || 0);
+        if (g < Bulk.min(p)) { inp.focus(); return toast(`Mínimo ${Bulk.label(Bulk.min(p))}`); }
+        add(p.id, 0, g); inp.value = "";
+      }));
+      $$("[data-g]").forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $(`[data-addg="${inp.dataset.g}"]`).click(); } }));
+    };
+    $("#posQ").addEventListener("input", (e) => { caja.q = e.target.value; drawRes(); });
+    $("#posQ").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return; e.preventDefault();
+      const b = $("#posRes [data-add]:not([disabled])"); if (b) b.click();
+    });
+    $("#posDesc").addEventListener("input", (e) => { caja.desc = Math.max(0, Number(e.target.value) || 0); caja.key = null; drawTicket(); });
+    $$('input[name="posPay"]').forEach((r) => r.addEventListener("change", () => { caja.pay = r.value; }));
+    $("#posVaciar").addEventListener("click", () => { caja.lines = []; caja.desc = 0; caja.key = null; renderCaja(); });
+    $("#posCobrar").addEventListener("click", async (e) => {
+      if (!caja.lines.length) return;
+      const btn = e.currentTarget; btn.disabled = true;
+      // Misma clave si se reintenta el mismo cobro (no duplica la venta)
+      caja.key = caja.key || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try {
+        const venta = await DB.registerSale({ items: caja.lines.map((l) => ({ ...l })), pay: caja.pay, discount: Math.round(Number(caja.desc) || 0), key: caja.key });
+        caja.lines = []; caja.desc = 0; caja.key = null; caja.q = "";
+        refreshBadge();
+        showTicket(venta, store, mods);
+        renderCaja();
+      } catch (ex) {
+        btn.disabled = false;
+        toast(ex.message || "No se pudo cobrar");
+      }
+    });
+    drawRes(); drawTicket();
+    $("#posQ").focus();
+  }
+
+  // Ticket de mostrador. Mientras FacturacionARCA no esté activo: "Documento no válido como factura".
+  function showTicket(o, store, mods) {
+    const prev = $("#ticketModal"); if (prev) prev.remove();
+    const m = document.createElement("div");
+    m.id = "ticketModal"; m.className = "tmodal";
+    m.innerHTML = `<div class="tmodal__box" role="dialog" aria-modal="true" aria-label="Ticket ${esc(o.id)}">
+      <div class="ticket" id="ticketPrint">
+        <div class="ticket__head"><b>${esc(store.name || "Comercio")}</b>${store.address ? `<span>${esc(store.address)}</span>` : ""}</div>
+        <div class="ticket__meta"><span>Ticket ${esc(o.id)}</span><span>${fmtDate(o.createdAt, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
+        <table class="ticket__items"><tbody>${o.items.map((it) => `<tr><td>${it.grams ? Bulk.label(it.grams) : `${it.qty} x`}</td><td>${esc(it.name)}${it.grams ? "" : ` <small>${esc(it.variant)}</small>`}</td><td class="num">${money(it.unit * it.qty)}</td></tr>`).join("")}</tbody></table>
+        <div class="ticket__tot"><span>Subtotal <b>${money(o.subtotal)}</b></span>${o.discount ? `<span>Descuento <b>−${money(o.discount)}</b></span>` : ""}<span class="ticket__total">TOTAL <b>${money(o.total)}</b></span><span>Pago: ${esc(o.pay)}</span></div>
+        ${mods.facturacion_arca ? "" : `<p class="ticket__legal">Documento no válido como factura</p>`}
+        <p class="ticket__thanks">¡Gracias por su compra!</p>
+      </div>
+      <div class="tmodal__act">
+        <button class="btn btn--primary" type="button" id="ticketPrintBtn">${icon("print", 18)} Imprimir</button>
+        <button class="btn btn--ghost" type="button" id="ticketClose">Nueva venta</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    const close = () => { document.body.classList.remove("print-ticket"); m.remove(); $("#posQ")?.focus(); };
+    $("#ticketPrintBtn").addEventListener("click", () => { document.body.classList.add("print-ticket"); window.print(); setTimeout(() => document.body.classList.remove("print-ticket"), 500); });
+    $("#ticketClose").addEventListener("click", close);
+    m.addEventListener("click", (e) => { if (e.target === m) close(); });
+    toast(`Venta ${o.id} cobrada · ${money(o.total)}`);
+  }
 
   /* =======================================================================
      Etapa 4 — utilidades

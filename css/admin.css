@@ -822,3 +822,66 @@ html { font-size: 16px; }
 .tag-new .input { flex: 1; min-width: 0; }
 .editor .card .muted.small a { color: var(--forest); font-weight: 700; }
 @media (max-width: 760px) { .tags-list li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; } }
+
+/* ---------- Caja (venta de mostrador) ---------- */
+.pos { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(19rem, 1fr); gap: 1rem; align-items: start; }
+.pos__ticket { position: sticky; top: 1rem; }
+.pos__res { display: grid; margin-top: 0.75rem; max-height: 65vh; overflow: auto; }
+.pos__item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid #f0f2ea; flex-wrap: wrap; }
+.pos__item:last-child { border-bottom: 0; }
+.pos__item.is-out { opacity: .55; }
+.pos__name { display: grid; gap: 2px; min-width: 10rem; flex: 1 1 10rem; }
+.pos__name small, .pos__ln small { color: var(--muted); font-size: .8rem; }
+.pos__btns { display: flex; flex-wrap: wrap; gap: 0.375rem; justify-content: flex-end; }
+.chip-btn { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 0.375rem 0.6875rem; font: inherit; font-size: .82rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.chip-btn span { color: var(--muted); font-weight: 600; margin-left: 0.25rem; }
+.chip-btn:hover:not([disabled]) { border-color: var(--forest); background: var(--pistachio-soft); }
+.chip-btn[disabled] { cursor: not-allowed; }
+.pos__g { display: inline-flex; gap: 0.25rem; align-items: center; }
+.pos__g input { width: 4.75rem; border: 1px solid var(--border); border-radius: 999px; padding: 0.375rem 0.625rem; font: inherit; font-size: .82rem; }
+.pos__lines { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; }
+.pos__lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid #f0f2ea; }
+.pos__ln { display: grid; gap: 2px; min-width: 0; }
+.pos__ln b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos__qty { display: inline-flex; align-items: center; }
+.pos__qty .icon-btn { width: 1.75rem; height: 1.75rem; font-size: 1.1rem; font-weight: 700; }
+.pos__q { min-width: 1.5rem; text-align: center; font-weight: 800; }
+.pos__amt { min-width: 4.5rem; text-align: right; }
+.pos__empty { padding: 1rem 0; text-align: center; }
+.pos__desc { margin-bottom: 0.75rem; }
+.pos__tot { display: grid; gap: 0.25rem; margin-bottom: 0.875rem; font-size: .92rem; }
+.pos__tot span { display: flex; justify-content: space-between; }
+.pos__total { font-size: 1.3rem; font-weight: 800; color: var(--ink); border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.25rem; }
+.pos__clear { display: block; margin: 0.5rem auto 0; }
+.pos-alert { margin-bottom: 1rem; }
+.pos-alert__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.pos-alert__list li { display: inline-flex; align-items: center; gap: 0.5rem; font-size: .86rem; }
+.pos-alert__list a { color: var(--ink); font-weight: 700; }
+@media (max-width: 960px) { .pos { grid-template-columns: 1fr; } .pos__ticket { position: static; } }
+
+/* Ticket de mostrador */
+.tmodal { position: fixed; inset: 0; z-index: 60; background: rgba(20, 30, 20, .45); display: grid; place-items: center; padding: 1rem; }
+.tmodal__box { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; width: min(24rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; }
+.tmodal__act { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+.ticket { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .86rem; color: #000; }
+.ticket__head { text-align: center; display: grid; gap: 2px; padding-bottom: 0.5rem; border-bottom: 1px dashed #999; }
+.ticket__head b { font-size: 1.05rem; }
+.ticket__meta { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px dashed #999; }
+.ticket__items { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+.ticket__items td { padding: 2px 0; vertical-align: top; }
+.ticket__items td:first-child { white-space: nowrap; padding-right: 0.5rem; }
+.ticket__items .num { text-align: right; white-space: nowrap; padding-left: 0.5rem; }
+.ticket__items small { color: #555; }
+.ticket__tot { display: grid; gap: 2px; border-top: 1px dashed #999; padding-top: 0.5rem; }
+.ticket__tot span { display: flex; justify-content: space-between; }
+.ticket__total { font-size: 1.05rem; font-weight: 800; }
+.ticket__legal { text-align: center; font-weight: 800; border: 1px solid #000; padding: 0.375rem; margin: 0.75rem 0 0.25rem; text-transform: uppercase; font-size: .78rem; }
+.ticket__thanks { text-align: center; margin: 0.25rem 0 0; }
+.slip__legal { display: none; }
+@media print {
+  body.print-ticket .shell, body.print-ticket .login, body.print-ticket .toast { display: none !important; }
+  body.print-ticket .tmodal { position: static; background: none; padding: 0; display: block; }
+  body.print-ticket .tmodal__box { box-shadow: none; padding: 0; width: 72mm; max-height: none; }
+  body.print-ticket .tmodal__act { display: none; }
+  .slip__legal { display: block; text-align: center; font-weight: 800; border: 1px solid #000; padding: 4pt; margin-top: 10pt; text-transform: uppercase; font-size: 10pt; }
+}

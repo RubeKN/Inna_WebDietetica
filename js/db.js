@@ -27,6 +27,8 @@
      adjustStock(id, delta, reason, ref) / listStockLog(id?)
      getCustomerMeta() / saveCustomerMeta(clave, cambios)
      login(email, pass) / logout() / currentUser()
+     getModules()                  -> módulos activos { ventas_mostrador, checkout_whatsapp, ... }
+     registerSale(venta)           -> cobro de mostrador (módulo VentasMostrador)
      reset()                       -> restablece la demo
    ========================================================================= */
 (() => {
@@ -54,6 +56,7 @@
     autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });
+  const MODULOS_DEMO = { ventas_mostrador: true, checkout_whatsapp: true, pagos_online: false, facturacion_arca: false };
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -354,6 +357,45 @@
       write(db); return ok(o);
     },
 
+    /* Módulos (en la demo están todos los de la Etapa 1 prendidos) */
+    getModules() { return ok({ ...MODULOS_DEMO, ...(read().modules || {}) }); },
+
+    /* Caja de mostrador: cobra en el acto, descuenta stock y deja la venta en Pedidos */
+    registerSale(sale) {
+      const db = read(); const lines = []; const need = new Map();
+      for (const it of (sale && sale.items) || []) {
+        const p = db.products.find((x) => x.id === it.id);
+        if (!p || p.paused) return Promise.reject(new Error("Producto no disponible"));
+        const g = Number(it.grams) || 0; const vi = Number(it.v) || 0;
+        const qty = g ? 1 : Math.max(1, Math.round(Number(it.qty) || 1));
+        const unit = g ? Bulk.price(p, g) : Bulk.unit(p, vi);
+        // Mismas unidades de stock que usa el panel al confirmar un pedido
+        const units = g ? Math.max(1, Math.round(g / Bulk.base(p))) : qty * Math.max(1, Math.round(p.variants?.[vi]?.mult || 1));
+        need.set(p.id, (need.get(p.id) || 0) + units);
+        lines.push({ id: p.id, name: p.name, variant: g ? Bulk.label(g) : p.variants?.[vi]?.label || "", qty, unit, ...(g ? { grams: g } : {}) });
+      }
+      if (!lines.length) return Promise.reject(new Error("La venta no tiene productos"));
+      for (const [id, n] of need) {
+        const p = db.products.find((x) => x.id === id);
+        if ((Number(p.stock) || 0) < n) return Promise.reject(new Error(`No hay stock suficiente de ${p.name}`));
+      }
+      const at = new Date().toISOString();
+      db.ticketSeq = (db.ticketSeq || 0) + 1;
+      const id = "M" + String(db.ticketSeq).padStart(5, "0");
+      for (const [pid, n] of need) {
+        const p = db.products.find((x) => x.id === pid); const before = Number(p.stock) || 0; p.stock = before - n;
+        db.stockLog = [{ id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), productId: pid,
+          delta: -n, reason: "Venta de mostrador", ref: id, at, stock: p.stock }, ...(db.stockLog || [])].slice(0, 500);
+      }
+      const subtotal = lines.reduce((a, l) => a + l.unit * l.qty, 0);
+      const discount = Math.min(subtotal, Math.max(0, Math.round(Number(sale.discount) || 0)));
+      const pay = String(sale.pay || "Efectivo");
+      const o = { id, canal: "mostrador", ticket: db.ticketSeq, createdAt: at, status: "entregado", history: [{ status: "entregado", at }],
+        customer: { name: "Venta de mostrador", phone: "", address: "" }, delivery: "retiro", pay, notes: "", items: lines,
+        subtotal, discount, shipping: 0, total: subtotal - discount, paid: { method: pay, at }, stockApplied: true };
+      db.orders.unshift(o); write(db); return ok(o);
+    },
+
     /* Acceso al panel (DEMO: credenciales fijas; REAL: login del proveedor) */
     login(email, pass) {
       const okUser = String(email).trim().toLowerCase() === DEMO_USER.email && pass === DEMO_USER.pass;
@@ -479,6 +521,8 @@
         p.variants = p.variants.map((v, i) => ({ ...v, price: num(pres[i]?.precio_venta) || 0, old: num(pres[i]?.precio_anterior) }));
         p.price = p.variants[0].price; p.oldPrice = p.variants[0].old || null;
       }
+      // Umbral de alerta: stock_minimo de la titular (en unidades de la presentación principal)
+      if (titular && Number(titular.stock_minimo) > 0) p.stockMin = round2(Number(titular.stock_minimo) / factor);
       return Object.assign(p, {
         id: Number(row.numero), name: row.nombre, desc: row.descripcion || "", cat: row.categoria || "",
         image: row.imagen_url || "", paused: row.activo === false, stock: round2(saldo / factor),
@@ -649,6 +693,10 @@
       if (r.creado && n.stock_inicial > 0) {
         await rpc("ajustar_stock", { p_variante_id: r.variantes.p0, p_tipo: "entrada", p_cantidad: n.stock_inicial, p_nota: "Stock inicial", p_origen: "reposicion" });
       }
+      // Umbral de alerta de stock bajo (en la variante titular, en unidades de stock)
+      const minimo = Math.max(0, Number(p.stockMin) || 0) * n.variantes[0].factor_stock;
+      const minPrevio = prev ? Number(titularDe(prev)?.stock_minimo) || 0 : 0;
+      if (minimo !== minPrevio) await rpc("fijar_stock_minimo", { p_variante_id: r.variantes.p0, p_minimo: minimo });
       invalidar("rows"); pubP = null;
       return producto(r.numero);
     }
@@ -665,8 +713,15 @@
       const mod = await (await sb()).from("pedidos_whatsapp").select("*,cliente:clientes(nombre,telefono)")
         .eq("comercio_id", C).order("creado_en", { ascending: false }).limit(1000);
       const filas = mod.error ? [] : mod.data;
+      // Tickets de mostrador (módulo VentasMostrador), si está instalado
+      const tk = await (await sb()).from("ventas_mostrador").select("venta_id,numero_ticket,medio_pago").eq("comercio_id", C);
+      const tickets = new Map(tk.error ? [] : tk.data.map((t) => [t.venta_id, t]));
       const porVenta = new Map(filas.filter((m) => m.venta_id).map((m) => [m.venta_id, m]));
-      const out = ventas.map((v) => ventaAPedido(v, porVenta.get(v.id)));
+      const out = ventas.map((v) => {
+        const o = ventaAPedido(v, porVenta.get(v.id)); const t = tickets.get(v.id);
+        return t ? { ...o, id: "M" + String(t.numero_ticket).padStart(5, "0"), ticket: Number(t.numero_ticket), pay: t.medio_pago,
+          paid: o.paid ? { method: t.medio_pago, at: o.paid.at } : null } : o;
+      });
       // Pedidos sin venta todavía (sin stock al hacerlo, o con la reserva apagada)
       filas.filter((m) => !m.venta_id).forEach((m) => out.push(ventaAPedido(null, m)));
       out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -877,6 +932,48 @@
         }
         invalidar("orders", "rows"); pubP = null;
         return clone((await pedidos()).find((x) => x.id === id) || null);
+      },
+
+      /* Módulos activos del comercio (feature flags del Núcleo) */
+      async getModules() { return clone((await conf())._modulos || {}); },
+
+      /* Caja de mostrador: módulo VentasMostrador (registrar_venta canal mostrador, pagada) */
+      async registerSale(sale) {
+        const rows = await filas();
+        const items = ((sale && sale.items) || []).map((it) => {
+          const row = rows.get(Number(it.id));
+          if (!row || row.activo === false) throw new Error("Producto no disponible");
+          const vs = (row.variantes || []).filter((v) => v.activo !== false);
+          if (Number(it.grams) > 0) {
+            const su = vs.find((v) => v.es_suelto);
+            if (!su) throw new Error(`${row.nombre} no se vende suelto`);
+            return { variante_id: su.id, cantidad: Number(it.grams) };
+          }
+          const v = vs.filter((x) => !x.es_suelto).sort((a, b) => a.orden - b.orden)[Number(it.v) || 0];
+          if (!v) throw new Error("Presentación no disponible");
+          return { variante_id: v.id, cantidad: Math.max(1, Math.round(Number(it.qty) || 1)) };
+        });
+        if (!items.length) throw new Error("La venta no tiene productos");
+        const r = await rpc("mostrador_cobrar", {
+          p_comercio_id: C, p_items: items, p_medio_pago: String(sale.pay || "Efectivo"),
+          p_descuento: Math.max(0, Math.round(Number(sale.discount) || 0)),
+          p_idempotency_key: sale.key || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+        });
+        invalidar("rows", "orders"); pubP = null;
+        const porVar = new Map(); rows.forEach((row) => (row.variantes || []).forEach((v) => porVar.set(v.id, { row, v })));
+        const t = r.ticket; const v = r.venta;
+        return clone({
+          id: "M" + String(t.numero_ticket).padStart(5, "0"), ventaId: v.id, canal: "mostrador", ticket: Number(t.numero_ticket),
+          createdAt: v.creado_en, status: "entregado", customer: { name: "Venta de mostrador", phone: "", address: "" },
+          delivery: "retiro", pay: t.medio_pago, notes: "",
+          items: (r.detalle || []).map((d) => {
+            const x = porVar.get(d.variante_id) || {}; const suelto = x.v && x.v.es_suelto;
+            return { id: Number(x.row?.numero), name: x.row?.nombre || d.descripcion, variant: suelto ? Bulk.label(Number(d.cantidad)) : x.v?.nombre || "",
+              qty: suelto ? 1 : Number(d.cantidad), unit: suelto ? Number(d.subtotal) : Number(d.precio_unitario), ...(suelto ? { grams: Number(d.cantidad) } : {}) };
+          }),
+          subtotal: Number(v.subtotal), discount: Number(v.descuento), shipping: 0, total: Number(v.total),
+          paid: { method: t.medio_pago, at: v.creado_en }, stockApplied: true
+        });
       },
 
       /* Acceso al panel: Supabase Auth + pertenencia al comercio */
