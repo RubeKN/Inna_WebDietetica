@@ -18,7 +18,7 @@ Este archivo es la primera lectura de cada sesión, junto con `SPEC.md`.
 | 3 | Módulo `VentasMostrador` (POS) | **Completada en código** | Sección "Caja" en `/admin`, `0005`, ticket con leyenda legal, alertas de stock mínimo |
 | 4 | Módulo `CheckoutWhatsApp` en producción | **Completada en código** | `0004`, tabla propia `pedidos_whatsapp`, pruebas SQL e integración |
 | 5 | Etapa 2: `PagosOnline` / Mercado Pago | **Preparada** (falta sandbox con credenciales) | `0006` + Edge Functions `mp-crear-preferencia` y `mp-webhook` |
-| 6 | Etapa 2: `FacturacionARCA` | Pendiente | Requiere ventas persistidas |
+| 6 | Etapa 2: `FacturacionARCA` | **Preparada** (falta wsfev1 con certificados) | `0007`: comprobante 1:1, tipo A/B/C e IVA por alícuota |
 
 **Próximo paso:** aplicar todo en el proyecto Supabase real (ver "Pasos manuales en Supabase" al final) y probar con datos reales. Después, Fase 5 / Fase 6 (necesitan credenciales de Mercado Pago y certificados de ARCA).
 
@@ -251,6 +251,21 @@ Objetivo: cobrar en el local desde `/admin`, con stock en vivo.
 - No hay pantalla para prender o apagar módulos: el seed piloto deja la caja prendida y se cambia en `comercios.modulos_activos` desde Supabase.
 - Cierre de caja (arqueo diario por medio de pago) no está pedido en la SPEC; con la tabla `ventas_mostrador` es directo agregarlo.
 
+## Fase 6: preparada sin certificados
+
+**No está cerrada**: falta la integración con ARCA (WSAA + `wsfev1`), que necesita certificado de homologación, CUIT y punto de venta electrónico.
+
+`supabase/migrations/0007_modulo_facturacion_arca.sql` + `supabase/tests/05_fase6.sql`:
+
+- Tabla propia `comprobantes_legales`, `venta_id` único (un reintento no genera dos comprobantes).
+- Escucha `venta.pagada` del Núcleo (no llama a PagosOnline ni a WhatsApp) y, con `facturacion_arca` activo, deja el comprobante `pendiente_cae`.
+- Tipo: monotributo = **C**; responsable inscripto = **A** si el cliente es RI con CUIT, si no **B**. Importes por alícuota desde el snapshot de `detalle_venta` (precios finales con IVA); el descuento se reparte en proporción y el envío va al 21%.
+- `facturacion_registrar_cae` (solo `service_role`): guarda número, CAE, vencimiento y PDF; un CAE otorgado no se pisa.
+- Un error de facturación **no bloquea el cobro** (probado).
+- Con el módulo apagado no se prepara nada y todo ticket sigue con "Documento no válido como factura".
+
+Falta para cerrarla: Edge Function que tome los `pendiente_cae`, pida el ticket a WSAA, consulte el último número autorizado, llame a `FECAESolicitar` en `wsfev1`, genere el PDF en Storage (`<comercio_id>/comprobantes/`) y llame a `facturacion_registrar_cae`. Revisar las alícuotas de IVA del catálogo (el seed carga 21% en todo) y las percepciones IIBB / ARBA, que no están calculadas.
+
 ## Fase 5: preparada sin credenciales
 
 Hecho todo lo que no necesita una cuenta de Mercado Pago. **No está cerrada**: el criterio 7 (sandbox verificado) necesita credenciales de prueba.
@@ -388,7 +403,13 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ## Cómo verificar la demo (regresión)
 
-Automático (requiere `pip install playwright` y Chrome o `playwright install chromium`):
+Todas las pruebas juntas (SQL, adaptador, firma de Mercado Pago y demo en el navegador):
+
+```bash
+PGHOST=... PGPORT=... PGUSER=postgres tests/correr_todo.sh
+```
+
+Solo la demo (requiere `pip install playwright` y Chrome o `playwright install chromium`):
 
 ```bash
 python3 -m http.server 8000 &
@@ -416,3 +437,25 @@ A mano:
 | 2026-12-20 | Fase 4 completada en código: módulo CheckoutWhatsApp (`0004`), pedidos de la tienda persistidos con reserva, cobro y cancelación desde el panel por el Núcleo. |
 | 2026-12-20 | Fase 3 completada en código: Caja de mostrador en `/admin` (`0005`), ticket con leyenda legal, alertas de stock mínimo. Funciona en Demo y en Supabase. |
 | 2026-12-20 | Fase 5 preparada sin credenciales: `0006`, Edge Functions de Mercado Pago y pruebas; falta el sandbox. |
+| 2026-12-20 | Fase 6 preparada sin certificados: `0007`, comprobante 1:1 al escuchar `venta.pagada`; falta wsfev1. |
+
+---
+
+## Pasos manuales en Supabase (para prender producción real)
+
+Son los únicos pasos que no se pueden hacer desde el repo. Unos 10 minutos.
+
+1. **Crear el proyecto** en supabase.com (región São Paulo). Guardar la contraseña de la base.
+2. **Correr las migraciones y el seed**: en *SQL Editor*, pegar y ejecutar uno por uno, en este orden, el contenido de
+   `supabase/migrations/0001_core_domain.sql` ... `0007_modulo_facturacion_arca.sql`, y después `supabase/seed.sql`.
+   (Con la CLI: `supabase link` + `supabase db push` + `psql "<cadena de conexión>" -f supabase/seed.sql`.)
+3. **Cerrar el alta pública de usuarios**: *Authentication > Sign In / Providers > Email*: desactivar "Allow new users to sign up".
+   Nadie entra sin estar vinculado a un comercio, pero así no se crean cuentas sueltas.
+4. **Crear el usuario dueño**: *Authentication > Users > Add user* (email + contraseña, marcar "Auto Confirm User").
+   Después, en *SQL Editor*:
+   `SELECT vincular_usuario_comercio('tu-email@ejemplo.com', '11111111-1111-4111-8111-111111111111', 'dueno');`
+5. **Pegar URL y anon key**: *Project Settings > API*: copiar *Project URL* y la clave **anon public** (o *publishable*).
+   En `js/config.js`: `mode: "supabase"`, `supabaseUrl` y `supabaseAnonKey`. **Nunca** la `service_role`.
+6. **Probar**: abrir `/admin`, entrar con el usuario dueño, hacer un pedido desde la tienda y verlo llegar al panel.
+
+Para volver a la demo en cualquier momento: `mode: "demo"` en `js/config.js`.
