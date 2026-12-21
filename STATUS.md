@@ -184,8 +184,26 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ---
 
+## Rama `dietetica-vital` (cliente: Dietética Vital, Tandil)
+
+Sale de `main`. Demo para presentar al cliente: cambia la capa visual y los textos de marca; la lógica, `window.DB` y el Núcleo quedan igual.
+
+- `css/vital.css`: identidad "huerta fresca". Negro y verde de su logo, lima y pomelo como acentos, League Spartan (geométrica como su logo) y notas a mano en Caveat con flechas y subrayados.
+- `fonts/`: League Spartan y Caveat variables, servidas desde el sitio.
+- `img/vital/`: logo recortado de su imagen (completo, horizontal, en negro y blanco, hojas solas), favicon, hojas y ramas planas como las del logo, brotes, semillas, flecha, subrayado y siete íconos de sus historias destacadas rehechos.
+- Portada: el producto apoyado en una hoja gigante (plato con forma de hoja) frente a un sol lima, con nota a mano "¡recién llegado!".
+- Inicio: banda "Encontrá lo tuyo" con sus destacadas (sin gluten, sin azúcar, suplementos, promos, medios de pago, horarios) que llevan al catálogo filtrado o a la info.
+- **Novedades plus**: destacada (de noche, hoja que brilla sobre negro, "Elegido por Vital") y oferta (lima con estrella pomelo y el %). Duran 8 s y se repiten entre las comunes. Dato `heroPlus` en el producto; demo `VERSION = 7` con migración.
+  - **Decisión pendiente (Nahuel):** al pasar a Supabase, `heroPlus` va con la configuración de la portada, no como columna del Núcleo.
+- `js/db.js` y `js/data.js`: nombre, frase, colores, Tandil, Instagram real; clave propia de `localStorage` (`vital_demo_db`).
+- Panel: solo paleta y logo (`css/admin-vital.css`), preset "Vital" y selector de novedades plus en Portada.
+- Pendiente de confirmar con el cliente: dirección, horarios, WhatsApp real y descuento por transferencia (quedó el 5% del molde).
+
+Verificado en local (1366 px y 390 px): portada y las dos novedades plus, atajos filtrando el catálogo, ficha, carrito, checkout con botón de WhatsApp, "Nosotros" e ingreso al panel.
+
 ## Bitácora
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-20 | Rama `dietetica-vital`: identidad visual de Dietética Vital y novedades plus. |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |

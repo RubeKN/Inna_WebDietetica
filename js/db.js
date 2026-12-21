@@ -32,8 +32,8 @@
 (() => {
   "use strict";
 
-  const KEY = "sinter_demo_db";
-  const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
+  const KEY = "vital_demo_db";   // rama Dietética Vital: datos de demo propios
+  const VERSION = 7;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -43,10 +43,10 @@
 
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
-    name: "Sinter Natural", shortName: "SINTER", tagline: "Dietética natural",
-    logo: "", colorBrand: "#c9d58b", colorDark: "#213f2f",
-    address: "Av. Ejemplo 1234", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
-    instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/",   // links de ejemplo para la demo
+    name: "Dietética Vital", shortName: "VITAL", tagline: "Tu dietética en Tandil",
+    logo: "", colorBrand: "#7ccf55", colorDark: "#141414",
+    address: "Tandil, Buenos Aires", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
+    instagram: "https://www.instagram.com/dieteticavital.tandil/", facebook: "https://www.facebook.com/",
     showCountdown: true, heroOrder: [],
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
     banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Frutos secos", highlight: "seleccionados y frescos",
@@ -174,6 +174,15 @@
     if (saved.version === 5) {   // pagos: los pedidos de demo ya entregados quedan pagados
       saved.orders = (saved.orders || []).map((o) => (o.demo && !o.paid ? { ...o, paid: demoPaid(o) } : o));
       saved.version = 6;
+    }
+    if (saved.version === 6) {   // novedades plus: se suman las de la semilla a los productos que todavía no tienen
+      const seedById = new Map((window.PRODUCTS || []).map((p) => [p.id, p]));
+      saved.products = (saved.products || []).map((p) => {
+        const s0 = seedById.get(p.id);
+        if (!s0?.heroPlus || "heroPlus" in p) return p;
+        return { ...p, heroPlus: s0.heroPlus, oldPrice: p.oldPrice ?? s0.oldPrice ?? null };
+      });
+      saved.version = 7;
     }
     return saved;   // lo guarda read() (si corresponde)
   }
