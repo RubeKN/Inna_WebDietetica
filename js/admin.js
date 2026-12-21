@@ -101,6 +101,7 @@
     paintIcons();
     refreshBadge();
     paintBrand();
+    DB.listOrders().then((o) => { lastNew = o[0]?.id; }).catch(() => {});
     route();
   }
 
@@ -108,6 +109,15 @@
   $("#menuBtn").addEventListener("click", () => openSide(true));
   $("#sideOverlay").addEventListener("click", () => openSide(false));
   $("#logoutBtn").addEventListener("click", async () => { await DB.logout(); location.hash = ""; showLogin(); });
+  // Con servidor: si una acción falla (validación, sesión vencida, sin conexión), se avisa en pantalla
+  if (DB.mode === "api") window.addEventListener("unhandledrejection", (e) => { if (e.reason?.message) toast(e.reason.message); });
+  // Con el servidor propio (y sin modo demo) no se muestra nada de la demo
+  if (DB.mode === "api" && !DB.isDemo) {
+    $("#resetDemo").hidden = true;
+    $(".badge-demo")?.remove();
+  } else if (DB.mode === "api") {
+    $(".badge-demo")?.setAttribute("title", "Datos de demostración guardados en el servidor");
+  }
   $("#resetDemo").addEventListener("click", async () => {
     if (!confirm("¿Restablecer la demo? Se borran los cambios hechos en este navegador y vuelven los datos originales.")) return;
     await DB.reset(); toast("Demo restablecida"); route();
@@ -198,7 +208,7 @@
       </div>
       ${hasDemo ? `<div class="notice">${icon("alert", 18)}<span>Estás viendo <b>datos de demostración</b>. Los pedidos que hagas en la tienda desde este navegador aparecen acá.</span></div>` : ""}
 
-      ${unconfirmed.length ? `<a class="alert-unconf" href="#/pedidos" onclick="window.__ordersTab='sin_confirmar'">${icon("clock", 20)}<span><b>${unconfirmed.length} pedido${unconfirmed.length === 1 ? "" : "s"} sin confirmar.</b> Confirmalos cuando te llegue el WhatsApp del cliente con el código.</span><em>Ver ${icon("arrow", 14)}</em></a>` : ""}
+      ${unconfirmed.length ? `<a class="alert-unconf" href="#/pedidos" data-tab="sin_confirmar">${icon("clock", 20)}<span><b>${unconfirmed.length} pedido${unconfirmed.length === 1 ? "" : "s"} sin confirmar.</b> Confirmalos cuando te llegue el WhatsApp del cliente con el código.</span><em>Ver ${icon("arrow", 14)}</em></a>` : ""}
       <section class="kpis">
         ${kpi("cash", "Ventas de hoy", money(sum(today)), `${today.length} pedido${today.length === 1 ? "" : "s"}`)}
         ${kpi("trend", "Últimos 30 días", money(sum(last30)), trendText(sum(last30), sum(prev30)) || `${last30.length} pedidos`)}
@@ -220,7 +230,7 @@
           <div class="card__head"><h3>Pedidos recientes</h3><a class="link" href="#/pedidos">Ver todos ${icon("arrow", 14)}</a></div>
           <div class="table-wrap"><table class="tbl">
             <thead><tr><th>Pedido</th><th>Cliente</th><th class="col-date">Fecha</th><th class="num">Total</th><th>Estado</th></tr></thead>
-            <tbody>${orders.slice(0, 7).map((o) => `<tr class="row-link" onclick="location.hash='#/pedidos/${esc(o.id)}'">
+            <tbody>${orders.slice(0, 7).map((o) => `<tr class="row-link" data-href="#/pedidos/${esc(o.id)}">
               <td><a href="#/pedidos/${esc(o.id)}"><b>${esc(o.id)}</b></a></td><td>${esc(o.customer?.name)}</td>
               <td class="muted col-date">${new Date(o.createdAt).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
               <td class="num">${money(o.total)}</td><td>${chip(o.status)}</td></tr>`).join("")}</tbody>
@@ -243,6 +253,9 @@
           </section>
         </div>
       </div>`;
+    // Sin onclick="" en el HTML: la CSP del servidor (script-src 'self') los bloquea.
+    $(".alert-unconf")?.addEventListener("click", (ev) => { window.__ordersTab = ev.currentTarget.dataset.tab; });
+    view.querySelectorAll("tr.row-link[data-href]").forEach((tr) => tr.addEventListener("click", () => { location.hash = tr.dataset.href; }));
     drawChart($("#salesChart"), series);
     window.onresize = () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { const el = $("#salesChart"); if (el) drawChart(el, series); }, 150); };
   }
@@ -413,7 +426,7 @@
       const id = Number(b.closest(".pitem").dataset.id); const p = products.find((x) => x.id === id);
       if (b.dataset.act === "dup") {
         const copy = { ...JSON.parse(JSON.stringify(p)), id: Math.max(...products.map((x) => x.id)) + 1, name: `${p.name} (copia)`, paused: true, featured: false, isNew: false };
-        await DB.saveProduct(copy); toast("Producto duplicado (queda pausado)"); location.hash = `#/productos/${copy.id}`;
+        const saved = await DB.saveProduct(copy); toast("Producto duplicado (queda pausado)"); location.hash = `#/productos/${saved?.id ?? copy.id}`;
       }
       if (b.dataset.act === "del") {
         if (!confirm(`¿Eliminar "${p.name}"? Esta acción no se puede deshacer.`)) return;
@@ -750,7 +763,7 @@
         if (stockDelta) { const want = d.stock; d.stock = found.stock; await DB.saveProduct(d); await DB.adjustStock(d.id, stockDelta, "Ajuste manual"); d.stock = want; }
         else await DB.saveProduct(d);
       }
-      catch { return toast("No se pudo guardar (¿foto muy pesada?)"); }
+      catch (err) { return toast(DB.mode === "api" && err?.message ? err.message : "No se pudo guardar (¿foto muy pesada?)"); }
       toast(isNew ? "Producto creado" : "Cambios guardados");
       location.hash = "#/productos";
     });
@@ -889,6 +902,7 @@
 
   // Cancela solos los pedidos sin confirmar que pasaron el tiempo configurado
   async function expireUnconfirmed() {
+    if (DB.mode === "api") return 0;   // con servidor propio la cancelación automática corre en el servidor
     const [orders, store] = await Promise.all([DB.listOrders(), DB.getStore()]);
     const hours = Number(store.autoCancelHours) || 0; if (!hours) return 0;
     const limit = hours * 3600000; let n = 0;
@@ -960,6 +974,12 @@
   }
 
   async function setStatus(o, status, extra = {}) {
+    if (DB.setOrderStatus) {
+      const r = await DB.setOrderStatus(o.id, status);
+      Object.assign(o, r.order);
+      refreshBadge();
+      return r.stock;
+    }
     const history = [...(o.history || firstHistory(o)), { status, at: new Date().toISOString(), ...extra }];
     const r = await applyStock(o, status);
     const patch = { status, history, ...(r ? { stockApplied: r.stockApplied } : {}) };
@@ -1174,8 +1194,7 @@
 
   // Pedidos nuevos desde la tienda (otra pestaña): se actualiza solo
   let lastNew = null;
-  window.addEventListener("storage", async (e) => {
-    if (e.key !== "sinter_demo_db" || $("#shell").hidden) return;
+  async function checkNewOrders() {
     const orders = await DB.listOrders();
     const newest = orders[0]?.id;
     if (lastNew && newest && newest !== lastNew && orders[0].status === "sin_confirmar" && !orders[0].demo) toast(`Nuevo pedido ${newest} de ${orders[0].customer?.name || "un cliente"}`);
@@ -1184,8 +1203,11 @@
     const sec = location.hash.replace(/^#\/?/, "").split("/");
     if (sec[0] === "pedidos" && !sec[1]) renderOrders();
     if (!sec[0] || sec[0] === "inicio") renderDashboard();
-  });
-  DB.listOrders().then((o) => { lastNew = o[0]?.id; });
+  }
+  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (sinter_, oui_, vital_...)
+  window.addEventListener("storage", (e) => { if (/_demo_db$/.test(e.key || "") && !$("#shell").hidden) checkNewOrders(); });
+  // Con servidor: se revisa cada 30 segundos mientras el panel está abierto y a la vista
+  if (DB.mode === "api") setInterval(() => { if (!$("#shell").hidden && document.visibilityState === "visible") checkNewOrders().catch(() => {}); }, 30000);
 
   /* =======================================================================
      Etapa 4 — utilidades
@@ -1274,6 +1296,10 @@
     const pos = (p) => { const i = order.indexOf(p.id); return i < 0 ? 999 + p.id : i; };
     const slides = products.filter((p) => p.isNew).sort((a, b) => pos(a) - pos(b));
     const others = products.filter((p) => !p.isNew && !p.paused);
+    // Novedades plus: se guardan en la configuración de la tienda (store.heroPlus), no en el producto
+    const plusMap = { ...(store.heroPlus || {}) };
+    for (const p of slides) if (p.heroPlus && !plusMap[p.id]) plusMap[p.id] = p.heroPlus;
+    const plusOf = (p) => plusMap[p.id] || "";
     view.innerHTML = `
       <div class="page-head"><div><h2>Portada</h2><p class="muted">Productos del carrusel "Nuevo ingreso" del inicio, en el orden en que aparecen.</p></div>
         <a class="btn btn--ghost" href="./" target="_blank" rel="noopener">${icon("store", 18)} Ver en la tienda</a></div>
@@ -1283,12 +1309,12 @@
         ${slides.length ? `<ol class="slides">${slides.map((p, i) => `<li data-id="${p.id}">
           <span class="slides__n">${i + 1}</span>
           <span class="slides__img">${thumb(p)}</span>
-          <div class="slides__info"><b>${esc(p.name)}</b><span class="muted">${money(p.price)}${p.paused ? " · <em class='warn'>pausado: no se muestra</em>" : ""}${p.heroPlus === "oferta" && !(p.oldPrice > p.price) ? " · <em class='warn'>sin precio anterior: se muestra como destacada</em>" : ""}</span></div>
+          <div class="slides__info"><b>${esc(p.name)}</b><span class="muted">${money(p.price)}${p.paused ? " · <em class='warn'>pausado: no se muestra</em>" : ""}${plusOf(p) === "oferta" && !(p.oldPrice > p.price) ? " · <em class='warn'>sin precio anterior: se muestra como destacada</em>" : ""}</span></div>
           <div class="slides__act">
-            <select class="select select--plus${p.heroPlus ? " is-on" : ""}" data-plus aria-label="Cómo se muestra ${esc(p.name)}">
-              <option value="" ${!p.heroPlus ? "selected" : ""}>Común</option>
-              <option value="destacada" ${p.heroPlus === "destacada" ? "selected" : ""}>Plus: destacada</option>
-              <option value="oferta" ${p.heroPlus === "oferta" ? "selected" : ""}>Plus: oferta</option>
+            <select class="select select--plus${plusOf(p) ? " is-on" : ""}" data-plus aria-label="Cómo se muestra ${esc(p.name)}">
+              <option value="" ${!plusOf(p) ? "selected" : ""}>Común</option>
+              <option value="destacada" ${plusOf(p) === "destacada" ? "selected" : ""}>Plus: destacada</option>
+              <option value="oferta" ${plusOf(p) === "oferta" ? "selected" : ""}>Plus: oferta</option>
             </select>
             <button class="icon-btn" type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">${icon("up", 18)}</button>
             <button class="icon-btn" type="button" data-mv="1" ${i === slides.length - 1 ? "disabled" : ""} aria-label="Bajar">${icon("down", 18)}</button>
@@ -1310,14 +1336,16 @@
       li.querySelector("[data-plus]").addEventListener("change", async (e) => {
         const p = products.find((x) => x.id === Number(li.dataset.id));
         const v = e.target.value;
-        await DB.saveProduct({ ...p, heroPlus: v });
+        const next = { ...plusMap }; if (v) next[p.id] = v; else delete next[p.id];
+        await DB.saveStore({ heroPlus: next });
         if (v === "oferta" && !(p.oldPrice > p.price)) toast("Para mostrar el descuento, cargale un precio anterior al producto (Ofertas o Editar producto)");
         else toast(v ? `${p.name} ahora es novedad plus` : `${p.name} vuelve a ser una novedad común`);
         renderHero();
       });
       li.querySelector("[data-rm]").addEventListener("click", async () => {
         const p = products.find((x) => x.id === Number(li.dataset.id));
-        await DB.saveProduct({ ...p, isNew: false, heroPlus: "" }); await DB.saveStore({ heroOrder: ids.filter((x) => x !== p.id) });
+        const next = { ...plusMap }; delete next[p.id];
+        await DB.saveProduct({ ...p, isNew: false }); await DB.saveStore({ heroOrder: ids.filter((x) => x !== p.id), heroPlus: next });
         toast(`${p.name} quitado del carrusel`); renderHero();
       });
     });

@@ -35,3 +35,7 @@
 .slides__act { align-items: center; }
 .select--plus { width: auto; min-width: 9.5rem; padding-block: .375rem; font-size: .84rem; margin-right: .375rem; }
 .select--plus.is-on { border-color: var(--forest); background-color: var(--pistachio-soft); font-weight: 700; color: var(--ink); }
+
+/* Esta rama trae tonos propios en admin.css: se alinean con la paleta nueva */
+.login { background: radial-gradient(circle at 20% 12%, #3d5a34 0%, #2e4a28 45%, #1d3219 80%); }
+.side__brand img { width: 1.875rem; height: 1.875rem; }

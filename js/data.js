@@ -3,7 +3,7 @@
 
 window.STORE = {
   name: "Dietética Raíces",
-  whatsapp: "5491100000000", // número de ejemplo, reemplazar
+  whatsapp: "5492494488324", // WhatsApp del local (de su tarjeta)
   city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,
@@ -62,7 +62,7 @@ window.PRODUCTS = [
     desc: "Ciruelas tiernas descarozadas, ideales para snack o compotas." },
   { id: 37, image: "img/productos/banana-chips.webp", name: "Banana Chips", cat: "frutas-deshidratadas", price: 2600, oldPrice: 2950, tags: ["vegano"], variants: W, stock: 50,
     desc: "Rodajas de banana crocantes, apenas endulzadas." },
-  { id: 38, image: "img/productos/arandanos-deshidratados.webp", isNew: true, heroPlus: "oferta", name: "Arándanos Deshidratados", cat: "frutas-deshidratadas", price: 5900, oldPrice: 6900, tags: ["sin-tacc", "vegano"], variants: W, stock: 22,
+  { id: 38, image: "img/productos/arandanos-deshidratados.webp", isNew: true, name: "Arándanos Deshidratados", cat: "frutas-deshidratadas", price: 5900, tags: ["sin-tacc", "vegano"], variants: W, stock: 22,
     desc: "Arándanos rojos tiernos, perfectos para granolas y ensaladas." },
   { id: 6, image: "img/productos/semillas-chia.webp", name: "Semillas de Chía", cat: "semillas", price: 2600, oldPrice: 3100, tags: ["sin-tacc", "vegano", "organico", "keto"], variants: W, featured: true, stock: 100,
     desc: "Chía negra seleccionada. Rica en fibra y omega 3. Ideal para puddings y panificados." },
@@ -100,7 +100,7 @@ window.PRODUCTS = [
 
   { id: 21, image: "img/productos/proteina-arveja.webp", name: "Proteína Vegetal de Arveja", cat: "suplementos", price: 21500, oldPrice: 24900, tags: ["vegano", "sin-tacc"], variants: [{ label: "500 g", mult: 1 }, { label: "1 kg", mult: 1.85 }], featured: true, stock: 12,
     desc: "Aislado de arveja sabor vainilla. 22 g de proteína por porción." },
-  { id: 22, image: "img/productos/colageno-hidrolizado.webp", isNew: true, heroPlus: "destacada", name: "Colágeno Hidrolizado", cat: "suplementos", price: 16800, tags: ["sin-tacc", "sin-azucar"], variants: [{ label: "300 g", mult: 1 }], stock: 15,
+  { id: 22, image: "img/productos/colageno-hidrolizado.webp", isNew: true, name: "Colágeno Hidrolizado", cat: "suplementos", price: 16800, tags: ["sin-tacc", "sin-azucar"], variants: [{ label: "300 g", mult: 1 }], stock: 15,
     desc: "Colágeno bovino hidrolizado con vitamina C. Sin sabor." },
   { id: 23, image: "img/productos/magnesio-citrato.webp", name: "Magnesio Citrato", cat: "suplementos", price: 9900, tags: ["vegano", "sin-tacc"], variants: [{ label: "60 cápsulas", mult: 1 }, { label: "120 cápsulas", mult: 1.8 }], stock: 40,
     desc: "Citrato de magnesio de alta absorción." },

@@ -186,7 +186,13 @@ Si la Fase 1 no está cerrada en STATUS.md, terminala o reportá qué falta.
 
 ## Rama `dietetica-raices` (cliente: Dietética Raíces)
 
-Sale de `main`. Solo cambia la capa visual de la tienda online; la lógica, `window.DB` y el Núcleo quedan igual.
+Desde el 21/12/2026 combina dos cosas:
+- **Archivos, backend y configuración de la rama `raices`**: servidor propio en `backend/` (Docker, Cloudflare Tunnel, `Makefile`), adaptador `js/db-api.js` + `js/config.js`, reglas de precios en `js/pricing.js`, favicon claro/oscuro (`js/favicon.js`), sección del local con fotos (Alem 575) y "Nosotros" con la foto del interior, usuario demo `demo@dieteticaraices.com`, frase "Comer bien para vivir mejor".
+- **Estética nueva** (la que tenía esta rama), descripta abajo.
+- La versión anterior de esta rama, solo con la estética y sin backend, quedó guardada en `raices-nahue`. La rama `raices` no se tocó.
+- Novedades plus: en esta rama se guardan en la configuración de la tienda (`store.heroPlus = { idProducto: "destacada" | "oferta" }`), así funcionan igual con la demo y con el servidor. El backend acepta esa clave en `backend/src/services/catalog.js` (sin migración: va en `settings`). Los ejemplos (Colágeno destacada, Arándanos en oferta) existen solo en la demo.
+
+Lo que sigue describe la capa visual:
 
 - `css/raices.css`: capa de marca que se carga después de `css/styles.css` (fondo crema manteca, tarjetas en blanco, fotos de producto sobre crema, barra de categorías y buscador blancos, salvia y verde raíz, títulos en Lilita One con borde "sellado", textos en Poppins).
 - `fonts/`: Lilita One y Poppins servidas desde el sitio (sin Google Fonts).

@@ -3,15 +3,6 @@
 Tienda online para una dietética: catálogo de productos naturales, carrito y pedido por WhatsApp.
 Sitio estático (HTML + CSS + JavaScript, sin dependencias ni build).
 
-Este repositorio es el **molde oficial** del producto de software de INNA.
-La demo de abajo sigue igual. La arquitectura, las fases y el Núcleo SQL están en:
-
-- [`ARQUITECTURA.md`](ARQUITECTURA.md): modelo de dominio, RPC y módulos
-- [`SPEC.md`](SPEC.md): plan por fases y criterios de aceptación
-- [`STATUS.md`](STATUS.md): estado vivo y prompts para arrancar la Fase 1
-- [`CLAUDE.md`](CLAUDE.md): manual operativo para Claude Code y Grok Build
-- [`supabase/migrations/0001_core_domain.sql`](supabase/migrations/0001_core_domain.sql): migración inicial del Núcleo
-
 ## Cómo correrlo
 
 ```bash

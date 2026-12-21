@@ -503,3 +503,38 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
 }
 
 @media (prefers-reduced-motion: reduce) { .nv__seal { animation: none; } }
+
+/* =========================================================
+   Sección del local (foto, dirección, horarios y cómo llegar)
+   y foto del interior en "Nosotros": propias de esta rama,
+   con la misma estética que el resto.
+   ========================================================= */
+.visit { display: grid; grid-template-columns: 1fr; align-items: stretch; max-width: 72rem; width: calc(100% - 2 * clamp(1rem, 4vw, 4rem));
+  margin: 1rem auto 3.5rem; background: var(--salvia); border: 0; border-radius: var(--r-lg); overflow: hidden; position: relative; isolation: isolate; }
+.visit::after { content: ""; position: absolute; right: -2rem; bottom: -2rem; width: 13rem; height: 13rem; z-index: -1; pointer-events: none; opacity: .9;
+  background: url("../img/raices/ramillete.svg") center / contain no-repeat; transform: scaleX(-1); }
+.visit__photo { position: relative; min-height: 20rem; }
+.visit__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.visit__card { position: relative; padding: clamp(1.5rem, 2.6vw, 2.5rem); display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
+.visit__art { width: 3rem; height: auto; }
+.visit__kicker { font-size: .95rem; font-weight: 600; color: var(--grabado); }
+.visit h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 2.4vw, 2.3rem); line-height: 1.02; color: var(--monte); filter: url(#sello); }
+.visit p { margin: 0; color: var(--text); line-height: 1.55; font-size: .95rem; }
+.visit__data { list-style: none; margin: .375rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.visit__data li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; padding-top: .55rem; border-top: 1px dashed rgba(61, 90, 52, .45); font-size: .9rem; color: var(--monte); }
+.visit__data b { font-size: .85rem; font-weight: 600; color: var(--raiz); }
+.visit__ctas { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: .6rem; }
+.visit__btn { background: var(--raiz); color: var(--manteca); border-radius: var(--pill); padding: .75rem 1.5rem; font-weight: 600; font-size: .95rem; }
+.visit__btn:hover { background: var(--monte); }
+.visit__link { font-weight: 600; color: var(--monte); border-bottom: 1.5px solid var(--raiz); padding-bottom: 2px; font-size: .95rem; }
+@media (min-width: 1101px) { .visit { grid-template-columns: 1.15fr 1.25fr .8fr; } }
+@media (min-width: 761px) and (max-width: 1100px) { .visit { grid-template-columns: 1fr 1.2fr; } .visit__photo--sm { display: none; } }
+@media (max-width: 760px) {
+  .visit { width: auto; margin: .5rem 1rem 2.5rem; }
+  .visit__photo { min-height: 0; aspect-ratio: 16 / 9; }
+  .visit__photo--sm { display: none; }
+  .visit h2 { filter: url(#sello-sm); }
+}
+.raices-photo { margin: 0 0 1.5rem; border-radius: var(--r-lg); overflow: hidden; max-width: 28rem; aspect-ratio: 16 / 10; box-shadow: 0 0 0 .35rem rgba(226, 219, 180, .25); }
+.raices-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.footer__brand img { width: 1.5rem; height: auto; }
