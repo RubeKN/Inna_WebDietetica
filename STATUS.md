@@ -11,6 +11,7 @@ Desde el 21/12/2026 esta rama usa la identidad visual de `dietetica-vital`, sobr
 - Logo horizontal y versiones en blanco en `img/vital/`; íconos y dibujos (rama, brotes, semillas, flecha).
 - Portada: el producto va en un **plato redondo** con un disco verde corrido detrás (pomelo en las ofertas). La forma de hoja de `dietetica-vital` se sacó a pedido de Nahuel.
 - Novedades plus (destacada y oferta), banda "Encontrá lo tuyo" y notas escritas a mano.
+- La ramita de la portada crece abajo, entre el texto y el producto (en celular, abajo a la derecha), no detrás del botón. "Visitanos" va sin el círculo lima que asomaba sobre los productos.
 - Se conserva lo propio de `vital`: sección "Visitanos" con fotos del local, foto de estanterías en Nosotros, dirección y horarios reales, WhatsApp fijo 249 437-1168 y botón Autocompletar del panel.
 
 ## Novedades plus

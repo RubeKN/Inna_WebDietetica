@@ -115,9 +115,9 @@ h1, h2, h3 { font-family: var(--sans); }
   background:
     radial-gradient(circle at 74% 46%, var(--lima) 0 15.5rem, transparent 15.6rem);
 }
-.carousel--bold::after {    /* rama que entra desde abajo a la izquierda */
+.carousel--bold::after {    /* rama que crece desde abajo, entre el texto y el producto */
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat;
+  background: url("../img/vital/rama.svg") left 41% bottom -7rem / 18rem no-repeat;
   opacity: .9;
 }
 .carousel--bold .slide, .carousel--bold .slide--alt { background: transparent; }
@@ -167,7 +167,7 @@ h1, h2, h3 { font-family: var(--sans); }
 }
 @media (max-width: 640px) {
   .carousel--bold::before { background: radial-gradient(circle at 78% 40%, var(--lima) 0 7rem, transparent 7.1rem); }
-  .carousel--bold::after { background-size: 10rem; background-position: left -3.5rem bottom -3rem; opacity: .7; }
+  .carousel--bold::after { background-size: 9rem; background-position: right -1.5rem bottom -3.5rem; opacity: .7; }
   .nv__title { font-size: min(2.3rem, calc(100cqi / (var(--len, 8) * .72))); }
   .nv__brand { font-size: 1.35rem; }
   .nv__brand img { width: 1.8rem; }
@@ -346,7 +346,7 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
 .carousel--bold .slide--destacada { background: var(--tinta); color: #fff; }
 .carousel--bold .slide--destacada::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(circle at 74% 46%, rgba(124, 207, 85, .35) 0, rgba(124, 207, 85, 0) 20rem),
-              url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat; }
+              url("../img/vital/rama.svg") left 41% bottom -7rem / 18rem no-repeat; }
 .slide--destacada .nv__brand, .slide--destacada .nv__brand span, .slide--destacada .nv__nota { color: var(--lima); }
 .slide--destacada .nv__title span { color: #fff; }
 .slide--destacada .nv__title em { color: var(--hoja); }
@@ -369,7 +369,7 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
 
 .carousel--bold .slide--oferta { background: var(--lima); }
 .carousel--bold .slide--oferta::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle at 74% 46%, #fff6 0 15.5rem, transparent 15.6rem), url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat; }
+  background: radial-gradient(circle at 74% 46%, #fff6 0 15.5rem, transparent 15.6rem), url("../img/vital/rama.svg") left 41% bottom -7rem / 18rem no-repeat; }
 .slide--oferta .nv__brand, .slide--oferta .nv__brand span, .slide--oferta .nv__nota { color: var(--pomelo-o); }
 .slide--oferta .nv__title em { color: var(--tinta); }
 .slide--oferta .nv__btn { background: var(--pomelo-o); }
@@ -405,12 +405,8 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
    ========================================================= */
 .visit {
   display: grid; grid-template-columns: 1fr 1.3fr .85fr; gap: .75rem; align-items: stretch;
-  width: calc(100% - 2 * clamp(1rem, 4vw, 4rem)); max-width: 72rem; margin: .5rem auto 3.5rem;
+  width: calc(100% - 2 * clamp(1rem, 4vw, 4rem)); max-width: 72rem; margin: 2.75rem auto 3.5rem;
   position: relative; isolation: isolate;
-}
-.visit::before {   /* sol lima detrás de la tarjeta */
-  content: ""; position: absolute; z-index: -1; width: 16rem; height: 16rem; border-radius: 50%;
-  background: var(--lima); left: 30%; top: -3rem; opacity: .75;
 }
 .visit__photo { position: relative; min-height: 20rem; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 0 0 .3rem var(--blanco), 0 1rem 2rem -1.2rem rgba(20, 20, 20, .35); }
 .visit__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -435,8 +431,7 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
   .visit__photo--sm { display: none; }
 }
 @media (max-width: 760px) {
-  .visit { grid-template-columns: 1fr; width: auto; margin: .5rem 1rem 2.75rem; }
-  .visit::before { width: 10rem; height: 10rem; left: auto; right: -2rem; top: 12rem; }
+  .visit { grid-template-columns: 1fr; width: auto; margin: 2rem 1rem 2.75rem; }
   .visit__photo { min-height: 0; aspect-ratio: 4 / 3; }
   .visit__photo img { object-position: center 35%; }
 }
