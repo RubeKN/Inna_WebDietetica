@@ -33,7 +33,7 @@
   "use strict";
 
   const KEY = "raices_demo_db";   // datos propios de la demo de Dietética Raíces (no se mezclan con otras demos)
-  const VERSION = 8;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus · 8: WhatsApp nuevo
+  const VERSION = 9;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus · 8-9: WhatsApp nuevo
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -152,6 +152,9 @@
     };
   }
 
+  // Números de WhatsApp que ya no van: el de ejemplo del molde, el anterior de Raíces y el del ejemplo del panel
+  const OLD_WHATSAPP = ["", "5491100000000", "5492494488324", "5491123456789"];
+
   // Actualiza datos guardados de versiones anteriores sin perder lo cargado
   function migrate(saved) {
     if (!saved || !saved.version || saved.version >= VERSION) return saved;
@@ -195,10 +198,10 @@
       }
       saved.version = 7;
     }
-    if (saved.version === 7) {   // WhatsApp del local: si seguía el número anterior, pasa al nuevo
+    if (saved.version === 7 || saved.version === 8) {   // WhatsApp del local: los números viejos o de ejemplo pasan al nuevo
       saved.store = saved.store || {};
-      if (!saved.store.whatsapp || saved.store.whatsapp === "5492494488324") saved.store.whatsapp = window.STORE?.whatsapp || "5492494371168";
-      saved.version = 8;
+      if (OLD_WHATSAPP.includes(saved.store.whatsapp || "")) saved.store.whatsapp = window.STORE?.whatsapp || "5492494371168";
+      saved.version = 9;
     }
     return saved;   // lo guarda read() (si corresponde)
   }
