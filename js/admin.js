@@ -60,16 +60,25 @@
   /* =======================================================================
      Ingreso
      ======================================================================= */
+  // Botón "Autocompletar" del ingreso: cuenta del equipo INNA (pedido de Nahuel, 21/12/2026).
+  // Ojo: queda a la vista en el código público, así que solo va en una tienda de demostración sin datos reales.
+  // En modo demo (sin servidor) completa la cuenta de prueba, porque esta no existe ahí.
+  const AUTOFILL = { email: "rubeking04@gmail.com", pass: "nahuel nico inna" };
+
   async function showLogin() {
     $("#shell").hidden = true; $("#login").hidden = false;
     const c = DB.demoCredentials;
+    $(".login__demo b").textContent = c ? "Acceso de demostración" : "Acceso rápido";
     $("#demoCreds").innerHTML = c ? `Email: <code>${esc(c.email)}</code> · Contraseña: <code>${esc(c.pass)}</code>` : "";
-    $("#fillDemo").hidden = !c;
+    $("#demoCreds").hidden = !c;
+    $("#fillDemo").hidden = false;
     $("#loginForm").email.focus();
   }
 
   $("#fillDemo").addEventListener("click", () => {
-    const f = $("#loginForm"); f.email.value = DB.demoCredentials.email; f.pass.value = DB.demoCredentials.pass;
+    const k = DB.demoCredentials || AUTOFILL;
+    const f = $("#loginForm"); f.email.value = k.email; f.pass.value = k.pass;
+    f.querySelector("button[type=submit]").focus();
   });
   $("#loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
