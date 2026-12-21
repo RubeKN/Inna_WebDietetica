@@ -151,7 +151,7 @@ h1, h2, h3 { font-family: var(--display); }
 .carousel--bold .carousel__dots button span { background: var(--bosque); }
 
 /* Celular: la foto también en insignia */
-.nv__photo { background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .3rem var(--hueso), 0 0 0 .5rem var(--bosque); overflow: hidden; }
+.nv__photo { background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .3rem var(--halo, var(--hueso)), 0 0 0 .5rem var(--anillo, var(--bosque)); overflow: hidden; }
 .nv__photo img { object-fit: cover; padding: 0; }
 .nv__price small { color: var(--pino); font-family: var(--cursiva); font-style: italic; letter-spacing: 0; text-transform: none; font-size: .95rem; }
 .nv__price b { color: var(--bosque); font-weight: 900; font-stretch: 112%; letter-spacing: 0; }
@@ -162,12 +162,12 @@ h1, h2, h3 { font-family: var(--display); }
   .nv__glow { display: none; }
   /* plato blanco con aro bosque y una franja hueso que lo recorta del paisaje, como una calcomanía */
   .nv__disc { inset: 16%; background: var(--blanco);
-    box-shadow: 0 0 0 .5rem var(--blanco), 0 0 0 .8rem var(--bosque), 0 0 0 3.6rem var(--hueso), 0 0 0 3.85rem var(--bosque); }
+    box-shadow: 0 0 0 .5rem var(--blanco), 0 0 0 .8rem var(--bosque), 0 0 0 3.6rem var(--halo, var(--hueso)), 0 0 0 3.85rem var(--anillo, var(--bosque)); }
   .nv__prod { inset: calc(16% + .25rem); border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); mix-blend-mode: normal; }
   .nv__prod img { object-fit: cover; filter: none; }
   .nv__floor { display: none; }
   .nv__ring { display: block; position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
-  .nv__ring text { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 11.5px; letter-spacing: .16em; fill: var(--bosque); }
+  .nv__ring text { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 11.5px; letter-spacing: .16em; fill: var(--tinta-aro, var(--bosque)); }
   .nv__tag { background: var(--mostaza); color: var(--bosque); border: 0; right: -11%; top: calc(50% - 3.6rem); width: 7.2rem;
     box-shadow: 0 0 0 .3rem var(--hueso), 0 .75rem 1.5rem rgba(15, 58, 49, .25); }
   .nv__tag small { font-family: var(--cursiva); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 500; }
@@ -380,3 +380,58 @@ body.no-catbar .info summary::after { color: var(--mostaza); }
 .info__cta:hover { background: #ecb54f; }
 body.no-catbar .back-btn { border-radius: var(--pill); }
 @media (max-width: 640px) { body.no-catbar .main { background-size: auto 14rem, 12rem; } }
+
+/* =========================================================
+   Novedades plus (se eligen en el panel, en Portada)
+   Destacada: la postal de noche, bosque con la montaña mostaza.
+   Oferta: la postal mostaza con el descuento en una estrella.
+   ========================================================= */
+.carousel--bold .slide--plus { position: relative; isolation: isolate; }
+
+/* --- Destacada --- */
+.carousel--bold .slide--destacada { background: var(--bosque); color: var(--hueso); --halo: var(--bosque); --anillo: var(--mostaza); --tinta-aro: var(--hueso); }
+.carousel--bold .slide--destacada::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/libre/montana.svg") right -2.5rem bottom -1px / 34rem no-repeat; }
+.carousel--bold .slide--destacada::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35; filter: brightness(1.7) saturate(.4);
+  background: url("../img/libre/pino.svg") left 50% bottom -2rem / auto 98% no-repeat; }
+.slide--destacada .nv__brand, .slide--destacada .nv__brand span { color: var(--mostaza); }
+.slide--destacada .nv__brand img { filter: brightness(0) invert(.9); }
+.slide--destacada .nv__title span { color: var(--hueso); }
+.slide--destacada .nv__title em { color: var(--mostaza); }
+.slide--destacada .nv__desc { color: #cfd8d1; }
+.slide--destacada .nv__btn { background: var(--mostaza); color: var(--bosque); }
+.slide--destacada .nv__btn:hover { background: #ecb54f; }
+.slide--destacada .nv__link { color: var(--hueso); border-bottom-color: rgba(230, 221, 211, .45); }
+.slide--destacada .nv__price small { color: var(--ola); }
+.slide--destacada .nv__price b, .slide--destacada .nv__price span { color: var(--hueso); }
+@media (min-width: 1024px) {
+  .slide--destacada .nv__tag { background: var(--hueso); color: var(--bosque); box-shadow: 0 0 0 .3rem var(--bosque), 0 .75rem 1.5rem rgba(0, 0, 0, .35); }
+}
+.carousel--bold[data-kind="destacada"] .carousel__arrow { color: var(--hueso); }
+.carousel--bold[data-kind="destacada"] .carousel__dots button { background: rgba(230, 221, 211, .25); }
+.carousel--bold[data-kind="destacada"] .carousel__dots button span { background: var(--mostaza); }
+
+/* --- Oferta --- */
+.carousel--bold .slide--oferta { background: var(--mostaza); --halo: var(--mostaza); --anillo: var(--bosque); }
+.carousel--bold .slide--oferta::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/libre/ola.svg") right -3rem top -5.5rem / 27rem no-repeat, url("../img/libre/pino.svg") left 50% bottom -2rem / auto 98% no-repeat; }
+.slide--oferta .nv__title em { color: var(--bosque); }
+.slide--oferta .nv__link { border-bottom-color: rgba(15, 58, 49, .5); }
+.slide--oferta .nv__price small { color: var(--bosque); }
+.nv__off { position: absolute; right: -.4rem; top: -.4rem; z-index: 2; width: 3rem; aspect-ratio: 1; display: grid; place-items: center;
+  background: var(--bosque); color: var(--hueso); font-weight: 900; font-stretch: 112%; font-size: .8rem; clip-path: polygon(50.0% 0.0%, 57.3% 8.6%, 67.1% 3.0%, 71.0% 13.6%, 82.1% 11.7%, 82.2% 23.0%, 93.3% 25.0%, 89.5% 35.6%, 99.2% 41.3%, 92.0% 50.0%, 99.2% 58.7%, 89.5% 64.4%, 93.3% 75.0%, 82.2% 77.0%, 82.1% 88.3%, 71.0% 86.4%, 67.1% 97.0%, 57.3% 91.4%, 50.0% 100.0%, 42.7% 91.4%, 32.9% 97.0%, 29.0% 86.4%, 17.9% 88.3%, 17.8% 77.0%, 6.7% 75.0%, 10.5% 64.4%, 0.8% 58.7%, 8.0% 50.0%, 0.8% 41.3%, 10.5% 35.6%, 6.7% 25.0%, 17.8% 23.0%, 17.9% 11.7%, 29.0% 13.6%, 32.9% 3.0%, 42.7% 8.6%); }
+.slide--oferta .nv__photo { overflow: visible; }
+.slide--oferta .nv__photo img { border-radius: 50%; }
+@media (min-width: 1024px) {
+  .nv__tag--off { background: var(--bosque); color: var(--hueso); width: 9.5rem; right: -13%; top: calc(50% - 4.75rem); border-radius: 0;
+    clip-path: polygon(50.0% 0.0%, 57.3% 8.6%, 67.1% 3.0%, 71.0% 13.6%, 82.1% 11.7%, 82.2% 23.0%, 93.3% 25.0%, 89.5% 35.6%, 99.2% 41.3%, 92.0% 50.0%, 99.2% 58.7%, 89.5% 64.4%, 93.3% 75.0%, 82.2% 77.0%, 82.1% 88.3%, 71.0% 86.4%, 67.1% 97.0%, 57.3% 91.4%, 50.0% 100.0%, 42.7% 91.4%, 32.9% 97.0%, 29.0% 86.4%, 17.9% 88.3%, 17.8% 77.0%, 6.7% 75.0%, 10.5% 64.4%, 0.8% 58.7%, 8.0% 50.0%, 0.8% 41.3%, 10.5% 35.6%, 6.7% 25.0%, 17.8% 23.0%, 17.9% 11.7%, 29.0% 13.6%, 32.9% 3.0%, 42.7% 8.6%); box-shadow: none; gap: 0; }
+  .nv__tag--off b { font-size: 2.4rem; line-height: .95; font-stretch: 112%; }
+  .nv__tag--off s { font-size: .8rem; opacity: .75; }
+  .nv__tag--off em { font-size: 1.05rem; font-weight: 800; opacity: 1; }
+}
+.carousel--bold[data-kind="oferta"] .carousel__dots button { background: rgba(15, 58, 49, .22); }
+@media (max-width: 640px) {
+  .carousel--bold .slide--destacada::before { background: url("../img/libre/montana.svg") right -1.5rem bottom -1px / 12rem no-repeat; }
+  .carousel--bold .slide--destacada::after { display: none; }
+  .carousel--bold .slide--oferta::before { background: url("../img/libre/ola.svg") right -2.5rem top -3rem / 11rem no-repeat; }
+}

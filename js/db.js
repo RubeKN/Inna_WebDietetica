@@ -33,7 +33,7 @@
   "use strict";
 
   const KEY = "libre_demo_db";   // rama Libre Almacén + Natural: datos de demo propios
-  const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
+  const VERSION = 7;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -174,6 +174,15 @@
     if (saved.version === 5) {   // pagos: los pedidos de demo ya entregados quedan pagados
       saved.orders = (saved.orders || []).map((o) => (o.demo && !o.paid ? { ...o, paid: demoPaid(o) } : o));
       saved.version = 6;
+    }
+    if (saved.version === 6) {   // novedades plus: se suman las de la semilla a los productos que todavía no tienen
+      const seedById = new Map((window.PRODUCTS || []).map((p) => [p.id, p]));
+      saved.products = (saved.products || []).map((p) => {
+        const s0 = seedById.get(p.id);
+        if (!s0?.heroPlus || "heroPlus" in p) return p;
+        return { ...p, heroPlus: s0.heroPlus, oldPrice: p.oldPrice ?? s0.oldPrice ?? null };
+      });
+      saved.version = 7;
     }
     return saved;   // lo guarda read() (si corresponde)
   }

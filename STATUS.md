@@ -196,6 +196,8 @@ Sale de `main`. Demo para presentar al cliente: cambia la capa visual y los text
 - `js/app.js`: marquesina con sus mensajes, insignia de la portada, banda del manifiesto, texto de "Nosotros" y etiquetas de botones.
 - `js/db.js` y `js/data.js`: nombre, frase, colores, Tandil, Instagram real y 10% OFF por transferencia; clave propia de `localStorage` (`libre_demo_db`).
 - Panel: solo paleta y logo (`css/admin-libre.css`) y preset de color "Libre".
+- **Novedades plus** (igual que en la rama de Raíces): en Portada cada novedad puede ser "destacada" (postal en verde bosque, aro mostaza, "Elegido por Libre") u "oferta" (postal mostaza con el descuento en una estrella y "14% OFF" en el aro). Quedan 8 s y se repiten entre las comunes. Dato nuevo `heroPlus` en el producto; demo `VERSION = 7` con migración.
+  - **Decisión pendiente (Nahuel):** al pasar a Supabase, `heroPlus` va con la configuración de la portada, no como columna del Núcleo.
 - Pendiente de confirmar con el cliente: dirección exacta, horarios, WhatsApp real y si el 10% también aplica en efectivo en la web (hoy el checkout lo descuenta solo por transferencia).
 
 Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, checkout con botón de WhatsApp, "Nosotros" e ingreso al panel con el usuario demo.
