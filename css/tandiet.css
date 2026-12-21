@@ -450,3 +450,4 @@ body.no-catbar .footer { background: var(--carbon); }
 .locales + .container > .reviews { margin-top: 0; }
 .reviews__dots { margin-bottom: .9rem; }
 @media (min-width: 1024px) { .slide--oferta .nv__stage::after { display: none; } }
+.main .reviews { margin-bottom: 0; }
