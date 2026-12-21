@@ -3,7 +3,7 @@
 
 window.STORE = {
   name: "Dietética Raíces",
-  whatsapp: "5492494488324", // WhatsApp del local (de su tarjeta)
+  whatsapp: "5492494371168", // WhatsApp del local: 249 437-1168
   city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,

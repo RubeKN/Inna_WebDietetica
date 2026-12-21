@@ -85,7 +85,7 @@ Volver al modo estático: `make down && make web`.
 
 ## Pendientes
 
-- Confirmar con el cliente: WhatsApp real, horarios, link de Facebook.
+- Confirmar con el cliente: horarios y link de Facebook (WhatsApp ya está: 249 437-1168).
 - Reseñas reales en `js/data.js` (hoy son de ejemplo).
 - Decidir cuándo pasar al modo real (`make up`) y crear la cuenta del dueño.
 - Al pasar al modo real: en el panel, Configuración → Colores → "Raíces", y marcar las novedades plus que quieran.
@@ -102,6 +102,7 @@ Volver al modo estático: `make down && make web`.
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-21 | WhatsApp del local: 249 437-1168 (`5492494371168`). Demo en `VERSION = 8`: quien tenía guardado el número anterior pasa al nuevo. |
 | 2026-12-21 | Barra de categorías y su buscador en negro (mismo tono del encabezado), también el menú de categorías del celular. Plato de las novedades siempre circular en celular y tablet. |
 | 2026-12-21 | Novedades en celular: producto más grande, botón en una línea, título de hasta 3 líneas (todas las diapositivas miden igual), precio anterior tachado en ofertas y sello giratorio en destacadas. En tablet las ramas ya no tapan el precio. Verificado en 320, 360, 390, 800 y 1366 px. |
 | 2026-12-21 | `make web` y `deploy/nginx.conf` para la tienda estática en la VM; el backend sirve `fonts/`; prueba de novedades plus en el servidor; CLAUDE.md y STATUS.md de esta rama. |

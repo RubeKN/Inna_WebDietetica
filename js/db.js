@@ -33,7 +33,7 @@
   "use strict";
 
   const KEY = "raices_demo_db";   // datos propios de la demo de Dietética Raíces (no se mezclan con otras demos)
-  const VERSION = 7;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus
+  const VERSION = 8;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus · 8: WhatsApp nuevo
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -194,6 +194,11 @@
         });
       }
       saved.version = 7;
+    }
+    if (saved.version === 7) {   // WhatsApp del local: si seguía el número anterior, pasa al nuevo
+      saved.store = saved.store || {};
+      if (!saved.store.whatsapp || saved.store.whatsapp === "5492494488324") saved.store.whatsapp = window.STORE?.whatsapp || "5492494371168";
+      saved.version = 8;
     }
     return saved;   // lo guarda read() (si corresponde)
   }

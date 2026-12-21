@@ -38,7 +38,7 @@ Otras ramas de Raíces (no se trabajan, quedan de referencia):
 | Tienda | `index.html`, `js/app.js` | Catálogo, ficha, carrito, checkout por WhatsApp, páginas informativas |
 | Panel | `admin.html`, `js/admin.js`, `js/calc.js` | Productos, precios, ofertas, pedidos, clientes, portada, banners, reseñas, configuración |
 | Datos | `js/data.js` | Semilla: tienda, categorías, etiquetas, productos, reseñas |
-| Capa de datos (demo) | `js/db.js` | `window.DB` sobre `localStorage` (clave `raices_demo_db`, `VERSION = 7`) |
+| Capa de datos (demo) | `js/db.js` | `window.DB` sobre `localStorage` (clave `raices_demo_db`, `VERSION = 8`) |
 | Capa de datos (real) | `js/db-api.js` + `js/config.js` | `window.DB` contra la API del servidor. Se activa si `config.js` define `SINTER_BACKEND` (el servidor lo hace solo) |
 | Precios | `js/pricing.js` | Reglas compartidas por tienda, panel y servidor (venta suelta, precio por kg) |
 | Estética | `css/styles.css` (base) + `css/raices.css` (marca) + `css/admin-raices.css` (panel) | La marca va siempre en `raices.css`, no en `styles.css` |
