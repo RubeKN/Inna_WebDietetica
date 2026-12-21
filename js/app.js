@@ -587,9 +587,10 @@
                 ? `<span class="nv__tag nv__tag--off"><b>-${off}%</b><s>${money(p.oldPrice)}</s><em>${money(p.price)}</em></span>`
                 : `<span class="nv__tag">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : `<small>${kind ? "Recomendado" : "Nuevo"}</small>`}<b>${money(p.price)}</b><em>${esc(p.variants[0].label)}</em></span>`}
             </a>
-            <a class="nv__photo" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">${p.image ? visual(p) : mono(p)}${off ? `<span class="nv__off">-${off}%</span>` : ""}</a>
+            <a class="nv__photo" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">${p.image ? visual(p) : mono(p)}${off ? `<span class="nv__off">-${off}%</span>` : ""}${kind === "destacada" ? `<svg class="nv__seal nv__seal--m" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="seal-m-${i}" d="M100 100m-86 0a86 86 0 1 1 172 0a86 86 0 1 1-172 0"/></defs><text><textPath href="#seal-m-${i}" textLength="535">ELEGIDO POR RAÍCES ✦ ELEGIDO POR RAÍCES ✦ ELEGIDO POR RAÍCES ✦</textPath></text></svg>` : ""}</a>
             <div class="nv__price">
               <small>${esc(cat.name)}</small>
+              ${p.oldPrice > p.price ? `<s class="nv__was">${money(p.oldPrice)}</s>` : ""}
               <b>${money(p.price)}</b>
               <span>${esc(p.variants[0].label)}${p.oldPrice ? ` · antes ${money(p.oldPrice)}` : " · Nuevo en la tienda"}</span>
             </div>

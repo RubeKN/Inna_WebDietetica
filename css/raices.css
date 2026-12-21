@@ -538,3 +538,46 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
 .raices-photo { margin: 0 0 1.5rem; border-radius: var(--r-lg); overflow: hidden; max-width: 28rem; aspect-ratio: 16 / 10; box-shadow: 0 0 0 .35rem rgba(226, 219, 180, .25); }
 .raices-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .footer__brand img { width: 1.5rem; height: auto; }
+
+/* =========================================================
+   Portada en celular: producto más grande, botón en una línea,
+   precio anterior en las ofertas y sello en las destacadas
+   ========================================================= */
+.nv__was { display: none; }
+@media (max-width: 1023px) {
+  .nv__seal--m { display: block; position: absolute; inset: -17%; width: auto; height: auto; z-index: 1; overflow: visible; pointer-events: none; animation: sello-gira 40s linear infinite; }
+  .nv__seal--m text { font-family: var(--serif); font-size: 13px; letter-spacing: .06em; fill: var(--salvia); }
+  .slide--destacada .nv__photo { overflow: visible; }
+  .slide--destacada .nv__photo img, .slide--destacada .nv__photo .mono { border-radius: 50%; }
+}
+@media (max-width: 640px) {
+  .carousel--bold .nv { padding: 1.5rem 1.75rem 1.75rem 0; grid-template-columns: minmax(0, 1fr) 7.25rem; gap: 0 1.125rem; }
+  .nv__brand { margin-bottom: .5rem; font-size: .78rem; }
+  .nv__title { font-size: min(2.1rem, calc(100cqi / (var(--len, 8) * .66))); margin-bottom: .5rem; }
+  .nv__desc { font-size: .86rem; line-height: 1.38; margin-bottom: .875rem; }
+  .nv__btn { white-space: nowrap; padding: .625rem 1.125rem; font-size: .86rem; gap: .5rem; }
+  .nv__right { gap: .625rem; }
+  .nv__photo { width: 7.25rem; }
+  .nv__price { text-align: center; line-height: 1; }
+  .nv__price b { font-size: 1.4rem; }
+  .nv__was { display: block; font-size: .8rem; font-weight: 500; color: var(--grabado); margin-bottom: .2rem; }
+  .slide--oferta .nv__off { width: 3.1rem; font-size: 1rem; right: -.6rem; top: -.5rem; }
+  /* con sello alrededor, el plato es un poco más chico para que el anillo entre */
+  .slide--destacada .nv__photo { width: 6.25rem; margin-block: .5rem; }
+  .carousel--bold .carousel__arrow--next { right: 0; width: 1.75rem; }
+}
+@media (max-width: 374px) {
+  .carousel--bold .nv { grid-template-columns: minmax(0, 1fr) 6.25rem; gap: 0 .875rem; }
+  .nv__photo { width: 6.25rem; }
+  .slide--destacada .nv__photo { width: 5.5rem; }
+  .nv__btn::after { display: none; }
+}
+@media (max-width: 640px) {
+  /* nombres largos: el resto del nombre va en dos líneas como máximo, así todas las diapositivas miden lo mismo */
+  .nv__title em { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .08em; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  /* tablet: las ramas van al costado para no cruzar el texto ni el precio */
+  .carousel--bold::after { background: url("../img/raices/semillas.svg") right -4rem top -5rem / 16rem no-repeat, url("../img/raices/ramas-suelo.svg") right -13rem bottom 0 / auto 45% no-repeat; }
+  .carousel--bold .slide--destacada::before { background: url("../img/raices/ramas-suelo-crema.svg") right -13rem bottom 0 / auto 45% no-repeat, url("../img/raices/rama-olivo-crema.svg") left -7rem top -3rem / 22rem no-repeat; }
+}
