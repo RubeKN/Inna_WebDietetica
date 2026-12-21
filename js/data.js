@@ -3,7 +3,7 @@
 
 window.STORE = {
   name: "Dietética Vital",
-  whatsapp: "5491100000000", // número de ejemplo, reemplazar
+  whatsapp: "5492494371168", // WhatsApp de la tienda: 249 437-1168 (fijo, ver WHATSAPP en js/app.js)
   city: "Tandil",
   freeShippingFrom: 25000,
   shippingCost: 2500,

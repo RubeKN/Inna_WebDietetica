@@ -1756,7 +1756,7 @@
           </section>
           <section class="card">
             <h3 class="card__title">Contacto</h3>
-            <div class="f-row"><label class="f">WhatsApp <small>(con código de país, sin + ni espacios)</small><input name="whatsapp" value="${esc(d.whatsapp)}" inputmode="tel" placeholder="5491123456789"></label>
+            <div class="f-row"><label class="f">WhatsApp <small>(fijo para toda la tienda)</small><input name="whatsapp" value="5492494371168" inputmode="tel" readonly></label>
               <label class="f">Ciudad o zona de envío<input name="city" value="${esc(d.city)}"></label></div>
             <label class="f">Dirección del local<input name="address" value="${esc(d.address)}"></label>
             <label class="f">Horarios<input name="hours" value="${esc(d.hours)}"></label>

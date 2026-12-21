@@ -72,7 +72,10 @@
     toast.timer = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  const waLink = (text = "") => `https://wa.me/${STORE.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+  // WhatsApp de la tienda: fijo, para que todos los botones vayan siempre a este número
+  // aunque en la base o en el navegador haya quedado guardado otro (por ejemplo el de ejemplo del molde).
+  const WHATSAPP = "5492494371168";   // 249 437-1168
+  const waLink = (text = "") => `https://wa.me/${WHATSAPP}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
   /* ---------------- Venta suelta ---------------- */
   const Bulk = window.Bulk;
