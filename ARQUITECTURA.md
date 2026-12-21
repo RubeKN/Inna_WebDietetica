@@ -282,6 +282,21 @@ El Núcleo lo modela así, sin un segundo inventario:
 
 Producto envasado (`venta_fraccionable = false`): `unidad_stock = 'unidad'`, `factor_stock = 1`, `cantidad` es cantidad de esa presentación.
 
+#### Stock compartido entre variantes (`stock_de`, migración 0002)
+
+El punto 4 de arriba se resuelve sin copiar saldos: una variante puede tener `stock_de` apuntando a otra variante **del mismo producto**. Esa variante no guarda saldo propio (`stock_actual = 0`) y sus movimientos se asientan sobre la titular.
+
+- Dietética: la presentación principal (`orden = 0`) es la titular del bolsón; `500 g`, `1 kg` y `Suelto` descuentan de ella en gramos.
+- Ropa: cada talle o color deja `stock_de` en `NULL` y tiene su propio stock.
+- Sin cadenas: la titular no puede depender de otra. El ledger apunta siempre a la titular.
+
+#### Otros campos de catálogo (migración 0002)
+
+- `productos.numero`: número de artículo corto, único por comercio. Es el id que muestran la tienda y el panel.
+- `productos.atributos` (JSON): presentación del catálogo (etiquetas, destacado, novedad, mínimo y paso de venta suelta). Nunca precio ni stock.
+- `variantes.orden` y `variantes.precio_anterior` (precio tachado de una oferta).
+- `catalogo_publico(comercio_id)`: RPC de solo lectura para la tienda sin sesión. No expone costos ni configuración privada.
+
 `stock_actual` es el **disponible**: baja con `reserva` y con `salida`, sube con `liberacion`, `entrada` y `devolucion`. El ledger explica cada cambio.
 
 ### 3.5 `movimientos_stock`

@@ -1072,7 +1072,7 @@
           ${lines.map((l) => `<div class="summary-line"><span>${l.v === -1 ? "" : `${l.qty}× `}${esc(l.p.name)} <small>(${esc(l.label)})</small></span><b>${money(l.total)}</b></div>`).join("")}
           <div id="totals" style="margin-top:12px;display:grid;gap:6px"></div>
           <button class="btn btn--wa btn--block" style="margin-top:16px">Enviar pedido por WhatsApp</button>
-          <p style="font-size:.8rem;color:var(--muted);text-align:center">Confirmamos stock y coordinamos la entrega por WhatsApp.</p>
+          <p style="font-size:.8rem;color:var(--muted);text-align:center">Pedido sujeto a disponibilidad. Te confirmamos todo por WhatsApp.</p>
         </div>
       </form>
     </div></div>`;
@@ -1127,7 +1127,9 @@
         `*Cliente:* ${data.name} · ${data.phone}`,
         t.delivery === "envio" ? `*Envío a:* ${data.address}${data.ref ? " (" + data.ref + ")" : ""}` : "*Retiro en el local*",
         `*Pago:* ${data.pay}`,
-        data.notes ? `*Notas:* ${data.notes}` : null
+        data.notes ? `*Notas:* ${data.notes}` : null,
+        "",
+        "_Pedido sujeto a disponibilidad._"
       ].filter((x) => x !== null).join("\n");
 
       // El pedido queda registrado para el panel de administración
@@ -1146,7 +1148,7 @@
         <h1>¡Gracias, ${esc(data.name.split(" ")[0])}!</h1>
         <p class="success__code">Tu código de pedido<b>${orderId}</b><span>${money(t.total)}</span></p>
         <div class="success__warn"><b>Último paso: enviá el mensaje de WhatsApp.</b>
-          <span>Tu pedido queda tomado cuando nos llega ese mensaje con el código. Si WhatsApp no se abrió, tocá el botón.${Number(STORE.autoCancelHours) ? ` Los pedidos sin confirmar se cancelan a las ${Number(STORE.autoCancelHours)} h.` : ""}</span></div>
+          <span>Con ese mensaje lo empezamos a preparar. Está sujeto a disponibilidad: si algo se agotó, te avisamos. Si WhatsApp no se abrió, tocá el botón.${Number(STORE.autoCancelHours) ? ` Los pedidos sin confirmar se cancelan a las ${Number(STORE.autoCancelHours)} h.` : ""}</span></div>
         <p><a class="btn btn--wa" href="${waLink(msg)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></p>
         <a class="btn btn--ghost" href="#/">Volver al inicio</a>
       </div></div></div>`;

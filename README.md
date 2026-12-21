@@ -10,7 +10,8 @@ La demo de abajo sigue igual. La arquitectura, las fases y el Núcleo SQL están
 - [`SPEC.md`](SPEC.md): plan por fases y criterios de aceptación
 - [`STATUS.md`](STATUS.md): estado vivo y prompts para arrancar la Fase 1
 - [`CLAUDE.md`](CLAUDE.md): manual operativo para Claude Code y Grok Build
-- [`supabase/migrations/0001_core_domain.sql`](supabase/migrations/0001_core_domain.sql): migración inicial del Núcleo
+- [`supabase/migrations/`](supabase/migrations/): Núcleo SQL y migraciones del adaptador, en orden
+- [`supabase/seed.sql`](supabase/seed.sql): comercio piloto con el catálogo de la demo
 
 ## Cómo correrlo
 
@@ -68,13 +69,14 @@ Con `source: "google"` se muestra "Reseña de Google" debajo de cada una.
 Disponible en `/admin` (en local: `admin.html`).
 
 - **Demo:** ingreso con `demo@sinter.com` / `demo1234` (se muestran en la pantalla de ingreso).
-- Los datos pasan siempre por la **capa de datos** `js/db.js` (`window.DB`). Hoy usa el
-  adaptador **demo**: parte de `js/data.js` y guarda los cambios en el navegador (localStorage).
-  "Restablecer demo" vuelve todo al estado original.
+- Los datos pasan siempre por la **capa de datos** `js/db.js` (`window.DB`), con dos adaptadores
+  que se eligen en `js/config.js`:
+  - `mode: "demo"` (por defecto): parte de `js/data.js` y guarda los cambios en el navegador
+    (localStorage). "Restablecer demo" vuelve todo al estado original.
+  - `mode: "supabase"`: catálogo, stock, pedidos, fotos y login reales en Supabase (ver
+    `js/config.example.js` y los pasos en `STATUS.md`). Si faltan credenciales, vuelve solo a demo.
+    En `js/config.js` va solo la clave pública `anon`, nunca la `service_role`.
 - Los pedidos hechos en la tienda quedan registrados y aparecen en el panel.
-- **Para hacerlo real**, se reemplaza el adaptador de `js/db.js` por uno conectado a una base de
-  datos (recomendado: Supabase, con login real y fotos en su almacenamiento). La tienda y el panel
-  no cambian.
 - Si se modifican los datos iniciales de `js/data.js`, subir `VERSION` en `js/db.js` para que la
   demo los vuelva a cargar.
 

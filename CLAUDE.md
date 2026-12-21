@@ -32,7 +32,9 @@ La demo no es un prototipo descartable. Es la UI que hay que conservar.
 | `css/styles.css` | Estilos de la tienda |
 | `css/admin.css` | Estilos del panel |
 | `js/data.js` | Semilla: `STORE`, `CATEGORIES`, `TAGS`, `PRODUCTS`, `REVIEWS` |
-| `js/db.js` | Capa `window.DB` + helpers `window.Bulk` |
+| `js/config.js` | Switch `mode: "demo" \| "supabase"` + URL y anon key (por defecto `demo`) |
+| `js/config.example.js` | Plantilla documentada de `js/config.js` para producción |
+| `js/db.js` | Capa `window.DB` (adaptadores Demo y Supabase) + `window.Bulk` + `window.NucleoMap` |
 | `js/app.js` | Lógica de la tienda |
 | `js/admin.js` | Lógica del panel |
 | `js/calc.js` | Calculadora del panel |
@@ -50,7 +52,7 @@ No modifiques `index.html`, `admin.html`, `css/` ni `js/` salvo que la fase en c
 - Carrito en `localStorage`.
 - Checkout con envío o retiro, medio de pago y mensaje a WhatsApp.
 - Pedido guardado con `DB.createOrder` en estado `sin_confirmar`.
-- Panel: ingreso, resumen, productos, aumento masivo, ofertas, pedidos, clientes, categorías, etiquetas, portada, banners, reseñas, configuración white-label.
+- Panel: ingreso, resumen, productos, aumento masivo, ofertas, pedidos, caja de mostrador con ticket, clientes, categorías, etiquetas, portada, banners, reseñas, configuración white-label.
 - Calculadora flotante en el panel.
 - Stock por producto, log de movimientos, descuento al confirmar pedido, devolución al cancelar.
 - Pedidos sin confirmar se cancelan solos según `autoCancelHours`.
@@ -60,13 +62,15 @@ No modifiques `index.html`, `admin.html`, `css/` ni `js/` salvo que la fase en c
 
 La tienda y el panel **nunca** leen ni escriben datos por su cuenta. Todo pasa por `window.DB`.
 
-Adaptador actual: Demo.
+Adaptadores: Demo (por defecto) y Supabase (Fase 2). Se elige en `js/config.js`.
+
+Demo:
 
 - Arranca con `js/data.js`.
 - Guarda cambios en `localStorage` (`sinter_demo_db`, `VERSION = 6`).
 - Cada navegador tiene su copia. Sirve para mostrar el producto en la calle.
 - "Restablecer demo" vuelve al estado original.
-- Ingreso demo: `demo@sinter.com` / `demo1234`.
+- Ingreso demo: dueño `demo@sinter.com` / `demo1234`; cajero `cajero@sinter.com` / `demo1234`.
 
 Métodos actuales (todos devuelven promesas):
 
@@ -82,11 +86,14 @@ listOrders() / createOrder(o) / updateOrder(id, patch)
 adjustStock(id, delta, reason, ref) / listStockLog(id?)
 getCustomerMeta() / saveCustomerMeta(clave, cambios)
 login(email, pass) / logout() / currentUser()
+getModules() / registerSale(venta) / voidSale(id, motivo)
+getCashSummary() / closeCash({ counted, note }) / listCashCloses()
 reset()
 ```
 
-El plan es enchufar Supabase **detrás** de esta misma interfaz, con un switch `demo` | `supabase`.
-Mientras el switch esté en `demo`, el comportamiento actual no cambia.
+Supabase está enchufado **detrás** de esta misma interfaz (`crearSupabaseAdapter` en `js/db.js`).
+Mientras el switch esté en `demo`, el comportamiento es el de siempre y no hay ninguna llamada a Supabase.
+El mapeo producto demo <-> productos + variantes vive en `window.NucleoMap` y lo usan el adaptador y el generador del seed.
 
 `window.Bulk` (también en `js/db.js`) calcula gramos, precio por kg y precio de venta suelta. La tienda y el panel lo usan. No lo dupliques en otro archivo.
 
