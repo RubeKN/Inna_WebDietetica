@@ -219,7 +219,20 @@ test("la tienda ignora claves desconocidas y valida links", async () => {
   assert.equal((await adm(s, "PATCH", "/api/admin/store", { transferDiscount: 5 })).statusCode, 400);
 });
 
+test("novedades plus: se guardan en la tienda, solo con tipos válidos, y llegan al catálogo público", async () => {
+  const s = await login();
+  const r = json(await adm(s, "PATCH", "/api/admin/store", { heroPlus: { 22: "destacada", 38: "oferta", 9: "otra-cosa" } }));
+  assert.deepEqual(r.heroPlus, { 22: "destacada", 38: "oferta" });
+  assert.equal((await adm(s, "PATCH", "/api/admin/store", { heroPlus: ["x"] })).statusCode, 400);
+  const c = json(await inject({ method: "GET", url: "/api/catalog" }));
+  assert.equal(c.STORE.heroPlus["22"], "destacada");
+});
+
 /* ---------- Archivos ---------- */
+test("se sirven las tipografías de la marca", async () => {
+  const r = await inject({ method: "GET", url: "/fonts/poppins-latin-400-normal.woff2" });
+  assert.equal(r.statusCode, 200); assert.equal(r.headers["content-type"], "font/woff2");
+});
 test("no se sirven archivos internos", async () => {
   for (const url of ["/backend/package.json", "/backend/src/config.js", "/.git/config", "/js/..%2f..%2fbackend%2fsrc%2fconfig.js", "/uploads/../package.json"]) {
     assert.equal((await inject({ method: "GET", url })).statusCode, 404, url);

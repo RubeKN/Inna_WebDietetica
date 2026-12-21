@@ -1,212 +1,127 @@
-# Manual operativo para Claude Code y Grok Build
+# Manual operativo: rama `dietetica-raices` (Dietética Raíces, Tandil)
 
-Este archivo es la guía de trabajo en el repo molde de INNA (`Inna_WebDietetica`).
-Leelo entero antes de tocar código. Después leé `STATUS.md` y `SPEC.md`.
+Guía para trabajar en esta rama con Claude Code u otro agente. Leela entera antes de tocar código.
+Después leé `STATUS.md` (estado actual y pendientes).
 
 Idioma de trabajo: español rioplatense, claro y técnico.
 No uses guiones largos. Usá dos puntos o guiones simples.
 
 ---
 
-## 1. Qué es este repo
+## 1. Qué es esta rama
 
-Es el **molde oficial** del producto de software de INNA para dietéticas y comercios similares.
+La tienda online de **Dietética Raíces** (Alem 575, Tandil), publicada en `https://raices.inna.com.ar`.
 
-Hoy hay dos capas que conviven:
+Junta dos cosas:
 
-1. **Demo estática que ya funciona** (Fase 0, completada).
-2. **Capa de arquitectura y Núcleo SQL** para evolucionar sin reescribir la demo.
+1. **Archivos, backend y configuración de la rama `raices`**: servidor propio (Node + Fastify + PostgreSQL) en `backend/`,
+   Docker, `Makefile`, sección del local con fotos, datos reales de la marca.
+2. **La estética de Raíces** (crema manteca, salvia y verde raíz, títulos en Lilita One con borde "sellado",
+   ilustraciones de olivo y semillas, encabezado oscuro) y las **novedades plus** de la portada.
 
-La demo no es un prototipo descartable. Es la UI que hay que conservar.
+Otras ramas de Raíces (no se trabajan, quedan de referencia):
 
----
-
-## 2. Qué ya existe hoy
-
-### 2.1 Archivos reales
-
-| Archivo | Qué hace |
+| Rama | Qué es |
 | --- | --- |
-| `index.html` | Tienda online |
-| `admin.html` | Panel de administración (`/admin` en Vercel por `cleanUrls`) |
-| `css/styles.css` | Estilos de la tienda |
-| `css/admin.css` | Estilos del panel |
-| `js/data.js` | Semilla: `STORE`, `CATEGORIES`, `TAGS`, `PRODUCTS`, `REVIEWS` |
-| `js/db.js` | Capa `window.DB` + helpers `window.Bulk` |
-| `js/app.js` | Lógica de la tienda |
-| `js/admin.js` | Lógica del panel |
-| `js/calc.js` | Calculadora del panel |
-| `js/scale.js` | Escala de interfaz |
-| `vercel.json` | Sitio estático, `cleanUrls`, headers |
-| `README.md` | Cómo correr y desplegar la demo |
+| `raices` | Versión anterior: mismo backend, estética vieja (Cinzel, verde fachada). |
+| `raices-nahue` | Versión anterior de esta rama: estética nueva, sin backend. Respaldo. |
 
-No modifiques `index.html`, `admin.html`, `css/` ni `js/` salvo que la fase en curso lo pida de forma explícita. Este molde de arquitectura **no** cambia el comportamiento de la demo.
-
-### 2.2 Funcionalidades ya implementadas (modo Demo)
-
-- Tienda: marquesina, buscador, categorías, ofertas, fichas, filtros.
-- Presentaciones 250 g / 500 g / 1 kg (y otras por producto).
-- Venta suelta por peso (`bulk`, `perKg`, `kgPrice`, mínimo y paso en gramos).
-- Carrito en `localStorage`.
-- Checkout con envío o retiro, medio de pago y mensaje a WhatsApp.
-- Pedido guardado con `DB.createOrder` en estado `sin_confirmar`.
-- Panel: ingreso, resumen, productos, aumento masivo, ofertas, pedidos, clientes, categorías, etiquetas, portada, banners, reseñas, configuración white-label.
-- Calculadora flotante en el panel.
-- Stock por producto, log de movimientos, descuento al confirmar pedido, devolución al cancelar.
-- Pedidos sin confirmar se cancelan solos según `autoCancelHours`.
-- White-label: nombre, logo, colores, WhatsApp, dirección, horarios, envíos.
-
-### 2.3 La capa adaptadora `js/db.js`
-
-La tienda y el panel **nunca** leen ni escriben datos por su cuenta. Todo pasa por `window.DB`.
-
-Adaptador actual: Demo.
-
-- Arranca con `js/data.js`.
-- Guarda cambios en `localStorage` (`sinter_demo_db`, `VERSION = 6`).
-- Cada navegador tiene su copia. Sirve para mostrar el producto en la calle.
-- "Restablecer demo" vuelve al estado original.
-- Ingreso demo: `demo@sinter.com` / `demo1234`.
-
-Métodos actuales (todos devuelven promesas):
-
-```
-loadCatalog()
-getProducts() / saveProduct(p) / saveProducts(list) / deleteProduct(id)
-listPriceHistory() / addPriceHistory(e) / removePriceHistory(id)
-getStore() / saveStore(patch)
-getCategories() / saveCategories(list)
-getTags() / saveTags(tags)
-getReviews() / saveReviews(list)
-listOrders() / createOrder(o) / updateOrder(id, patch)
-adjustStock(id, delta, reason, ref) / listStockLog(id?)
-getCustomerMeta() / saveCustomerMeta(clave, cambios)
-login(email, pass) / logout() / currentUser()
-reset()
-```
-
-El plan es enchufar Supabase **detrás** de esta misma interfaz, con un switch `demo` | `supabase`.
-Mientras el switch esté en `demo`, el comportamiento actual no cambia.
-
-`window.Bulk` (también en `js/db.js`) calcula gramos, precio por kg y precio de venta suelta. La tienda y el panel lo usan. No lo dupliques en otro archivo.
-
-### 2.4 Diferencias que vas a encontrar al pasar a backend
-
-- Hoy el stock es un número por producto. En el Núcleo el stock vive en `variantes`.
-- Hoy los estados del pedido son `sin_confirmar`, `nuevo`, `preparando`, `listo`, `entregado`, `cancelado`. En el Núcleo: `pendiente`, `pagada`, `preparando`, `entregada`, `cancelada`.
-- Hoy confirmar el pedido descuenta stock. En el Núcleo eso es `registrar_venta` / `confirmar_pago_venta` / `cancelar_venta`.
-- El adaptador traduce. La UI de la demo no se reescribe para parecerse al SQL.
-
-Detalle del modelo: `ARQUITECTURA.md`.
-Plan por fases: `SPEC.md`.
-Estado vivo: `STATUS.md`.
-Migración inicial: `supabase/migrations/0001_core_domain.sql`.
+`ARQUITECTURA.md`, `SPEC.md` y `supabase/` vienen del molde general de INNA (plan con Supabase).
+**En esta rama el backend real es `backend/`**, no Supabase. No mezcles los dos sin aprobación de Nahuel.
 
 ---
 
-## 3. Stack oficial para evolucionar el molde
+## 2. Cómo está armada
 
-- **Frontend:** el actual. HTML + CSS + JS vanilla. Sin framework. Deploy estático gratis en Vercel, sin build complejo.
-- **Backend:** Supabase detrás de `js/db.js`: PostgreSQL + RLS + RPC atómicas + Auth + Storage + Realtime + Edge Functions.
-- **Modo Demo:** siempre disponible (`localStorage`) para demostraciones sin backend.
-- **Switch:** configuración (`demo` vs `supabase`). Por defecto, `demo`, para no romper a quien abre el repo.
+| Parte | Archivos | Qué hace |
+| --- | --- | --- |
+| Tienda | `index.html`, `js/app.js` | Catálogo, ficha, carrito, checkout por WhatsApp, páginas informativas |
+| Panel | `admin.html`, `js/admin.js`, `js/calc.js` | Productos, precios, ofertas, pedidos, clientes, portada, banners, reseñas, configuración |
+| Datos | `js/data.js` | Semilla: tienda, categorías, etiquetas, productos, reseñas |
+| Capa de datos (demo) | `js/db.js` | `window.DB` sobre `localStorage` (clave `raices_demo_db`, `VERSION = 7`) |
+| Capa de datos (real) | `js/db-api.js` + `js/config.js` | `window.DB` contra la API del servidor. Se activa si `config.js` define `SINTER_BACKEND` (el servidor lo hace solo) |
+| Precios | `js/pricing.js` | Reglas compartidas por tienda, panel y servidor (venta suelta, precio por kg) |
+| Estética | `css/styles.css` (base) + `css/raices.css` (marca) + `css/admin-raices.css` (panel) | La marca va siempre en `raices.css`, no en `styles.css` |
+| Recursos | `fonts/`, `img/raices/`, `img/productos/` | Tipografías locales, logo, ilustraciones, fotos del local y de productos |
+| Servidor | `backend/` | API, base de datos, sesiones, CSRF, stock, pedidos. Ver `backend/README.md` |
+| Publicación | `Makefile`, `deploy/nginx.conf`, `backend/docker-compose.yml` | Ver sección 4 |
 
-No introduzcas React, Vue, Next, bundlers ni un servidor Node propio salvo aprobación explícita de Nahuel.
+Regla de oro: la tienda y el panel **nunca** leen ni escriben datos por su cuenta. Todo pasa por `window.DB`,
+y los dos adaptadores (demo y real) tienen los mismos métodos. Si agregás un dato nuevo, tiene que funcionar en los dos.
 
----
-
-## 4. Documentos que mandan
-
-Orden de lectura al empezar una sesión:
-
-1. `STATUS.md`: qué fase está abierta y qué ya funciona.
-2. `SPEC.md`: entregable y criterios de aceptación de esa fase.
-3. `ARQUITECTURA.md`: contrato del Núcleo y de los módulos.
-4. Este archivo: reglas de trabajo.
-5. El código real de la fase (`js/db.js` si vas a tocar datos).
-
-Si un chat o un comentario contradice estos archivos, ganan estos archivos. Si el código de la demo contradice un resumen, gana el código.
+Ejemplo: las **novedades plus** se guardan en la configuración de la tienda (`store.heroPlus = { idProducto: "destacada" | "oferta" }`).
+En demo viven en `localStorage`; en el servidor, en la tabla `settings` (regla en `backend/src/services/catalog.js`).
 
 ---
 
-## 5. Reglas prohibidas
+## 3. Correrlo en una compu
 
-1. **No reescribir** el frontend actual a un framework sin aprobación explícita.
-2. **No mutar** `stock_actual` (ni el `stock` de la demo en un backend real) fuera de las RPC del Núcleo: `registrar_venta`, `confirmar_pago_venta`, `cancelar_venta`, `ajustar_stock`.
-3. **No acoplar** módulos entre sí. Un módulo habla solo con el Núcleo.
-4. **No guardar** datos de tarjetas (PAN, CVV, vencimiento, track, token de tarjeta).
-5. **No omitir** la leyenda **"Documento no válido como factura"** en tickets o comprobantes mientras ARCA no esté activo.
-6. **No agregar** al Núcleo columnas de Mercado Pago, WhatsApp o ARCA (Zero-Core-Migration).
-7. **No romper** la demo: `index.html` y `admin.html` tienen que seguir andando en modo Demo.
-8. **No ejecutar** dos fases a la vez. Una fase, un entregable, una verificación.
-9. **No commitear** secretos, service role keys ni archivos `.env` con credenciales.
-10. **No inventar** entidades o flujos que contradigan `ARQUITECTURA.md`.
-
----
-
-## 6. Flujo obligatorio por sesión
-
-1. Leer `STATUS.md` y `SPEC.md` antes de codear.
-2. Confirmar la fase pedida. Si no te dijeron fase, preguntá o tomá la próxima abierta en `STATUS.md`. No adelantes fases.
-3. Ejecutar **una sola fase**.
-4. Verificar en el navegador local:
+Solo la tienda (modo demo, sin base de datos):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Abrir `http://localhost:8000` (tienda) y `http://localhost:8000/admin.html` (panel).
-En modo Demo, recorrer el flujo que la fase toque: catálogo, carrito, checkout, panel.
+- Tienda: http://localhost:8000
+- Panel: http://localhost:8000/admin.html (`demo@dieteticaraices.com` / `demo1234`)
 
-5. Si la fase toca SQL, validar la migración (sintaxis, RLS, RPC) antes de darla por lista.
-6. Actualizar `STATUS.md` con lo hecho, lo que falta y cómo se verificó.
-7. Al cerrar: proponer commit y push. No dejes la fase a medias sin decir qué falta.
+Con el servidor real (necesita PostgreSQL local, ver `backend/README.md`):
 
-Mensaje de commit: claro, en español o inglés técnico, describiendo el porqué.
-
----
-
-## 7. Cómo trabajar cada fase (resumen)
-
-- **Fase 0:** ya está. No la reimplementes.
-- **Fase 1:** aplicar `0001_core_domain.sql`, proyecto Supabase, Auth, RLS, Storage, seed. La UI puede seguir en Demo.
-- **Fase 2:** adaptador Supabase detrás de `window.DB`, switch `demo` | `supabase`, Realtime en `/admin`. La UI no se rediseña.
-- **Fase 3:** POS `VentasMostrador` en el panel, `canal = mostrador`, ticket con la leyenda legal de Etapa 1.
-- **Fase 4:** pedidos WhatsApp persistidos con `registrar_venta`, confirmar cobro o cancelar desde el panel.
-- **Fase 5:** `PagosOnline` con tabla propia, Edge Function, webhook idempotente, sandbox primero.
-- **Fase 6:** `FacturacionARCA` con `comprobantes_legales`, `wsfev1`, PDF en Storage.
-
-Criterios de aceptación detallados: `SPEC.md`.
+```bash
+cd backend && npm install
+npm run seed -- --demo
+DEMO=1 npm start          # http://127.0.0.1:3000
+npm test                  # pruebas del servidor (base sinter_test)
+```
 
 ---
 
-## 8. Mapa mental del Núcleo (para no desviarte)
+## 4. Publicarlo (la VM con Cloudflare Tunnel)
 
-- Todo producto tiene al menos una variante.
-- Precio, SKU, IVA y stock viven en la variante.
-- Venta suelta = variante `es_suelto` + `cantidad` en gramos (u otra unidad base).
-- El ledger `movimientos_stock` no se edita.
-- Una venta tiene `canal` y `estado`. El canal no agrega columnas al Núcleo.
-- Los módulos se prenden con `modulos_activos`.
+En la VM el repo está en `~/raices`, en esta rama. Cloudflare Tunnel publica `127.0.0.1:3002` como `raices.inna.com.ar`.
+Hay dos formas de servir la tienda en ese puerto, y **solo una puede estar prendida**:
 
----
+| Modo | Comando | Qué es |
+| --- | --- | --- |
+| Estático (hoy) | `make web` | nginx sirve la carpeta (`deploy/nginx.conf`). Modo demo: cada visitante guarda en su navegador. Ideal para mostrar. |
+| Real | `make up` | Backend + PostgreSQL en Docker. Pedidos, stock y panel compartidos de verdad. |
 
-## 9. Verificación mínima de la demo (siempre)
+Actualizar después de un `git push`:
 
-Aunque la fase sea de backend, antes de cerrar:
+- Modo estático: `make web-update` (hace `git pull`; nginx muestra los cambios al instante).
+- Modo real: `make update` (hace `git pull` y reconstruye).
 
-1. `http://localhost:8000` carga el catálogo.
-2. Se puede abrir una ficha, elegir presentación o gramos, y agregar al carrito.
-3. El checkout arma el pedido y el botón de WhatsApp sigue presente.
-4. `http://localhost:8000/admin.html` permite entrar con las credenciales demo.
-5. El panel lista productos y pedidos.
-6. "Restablecer demo" sigue existiendo.
+Pasar de un modo al otro: `make web-down && make up`, o `make down && make web`.
+Antes de cambios grandes en modo real: `make backup`. Lista completa: `make help`.
 
-Si algo de esto se rompió, la fase no está terminada.
+`deploy/nginx.conf` esconde todo lo interno (`.git`, `.env`, `backend/`, documentos). No lo saques.
 
 ---
 
-## 10. Contacto de producto
+## 5. Reglas
 
-Dueño del producto y de las aprobaciones de stack: **Nahuel**.
-Si una decisión cambia el frontend, el modelo del Núcleo o una regla prohibida, no la tomes solo: dejala escrita en `STATUS.md` y pedí aprobación.
+1. **No** reescribir el frontend a un framework (HTML + CSS + JS vanilla, sin build).
+2. **No** romper el modo demo: `index.html` y `admin.html` tienen que andar con `python3 -m http.server`.
+3. **No** tocar stock fuera de las reglas del servidor (`backend/src/services/orders.js`) ni del adaptador demo.
+4. **No** guardar datos de tarjetas. **No** commitear secretos: `backend/.env` está ignorado y nunca se sube.
+5. Estética: cambios visuales en `css/raices.css` / `css/admin-raices.css`. Tipografías e imágenes, locales (sin CDNs).
+6. Todo cambio que toque datos: probar en demo **y** correr `cd backend && npm test`.
+7. Cambios de modelo de datos, de stack o de cómo se publica: dejarlos escritos en `STATUS.md` y pedir aprobación a Nahuel.
+
+---
+
+## 6. Antes de cerrar un cambio
+
+1. `python3 -m http.server 8000` y recorrer: inicio (portada y novedades plus), catálogo, ficha, carrito, checkout (botón de WhatsApp), Nosotros.
+2. Panel: ingreso demo, productos, pedidos, Portada (selector de novedades plus), Configuración. "Restablecer demo" sigue existiendo.
+3. Si tocaste datos o el servidor: `cd backend && npm test` en verde.
+4. Revisar en celular (ancho 390 px) además de compu.
+5. Actualizar `STATUS.md` (qué se hizo, cómo se verificó, qué falta) y proponer commit y push.
+
+Mensaje de commit: claro, en español, describiendo el porqué.
+
+---
+
+## 7. Contacto de producto
+
+Dueño del producto y de las aprobaciones: **Nahuel**.
