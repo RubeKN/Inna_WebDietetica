@@ -1,7 +1,9 @@
-# Sinter Natural · Dietética online
+# Dietética Raíces · Tienda online
 
-Tienda online para una dietética: catálogo de productos naturales, carrito y pedido por WhatsApp.
-Sitio estático (HTML + CSS + JavaScript, sin dependencias ni build).
+Tienda online de Dietética Raíces (Alem 575, Tandil): catálogo, carrito y pedido por WhatsApp, con panel de administración.
+Funciona como sitio estático (modo demo) o con el servidor propio de `backend/`.
+
+**Para trabajar en esta rama, empezar por `CLAUDE.md` y `STATUS.md`.** Publicación en la VM: `make help`.
 
 ## Cómo correrlo
 

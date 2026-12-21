@@ -12,19 +12,15 @@ en PostgreSQL. En Vercel la tienda sigue funcionando como demo, sin cambios.
 
 | Rama | Para qué |
 |---|---|
-| `raices-dev` | **Trabajo.** Todos los cambios van acá primero. |
-| `raices` | **Producción.** Es lo que corre en `https://raices.inna.com.ar`. Solo recibe merges de `raices-dev`. |
+| `dietetica-raices` | **La que se usa.** Backend + estética nueva. Es la que corre en la VM (`~/raices`) y en `https://raices.inna.com.ar`. |
+| `raices` | Versión anterior (estética vieja). Referencia. |
+| `raices-nahue` | Estética nueva sin backend. Respaldo. |
 
-```
-raices-dev  ──(probado)──►  merge  ──►  raices  ──►  en la VM: make update
-```
+1. Hacer los cambios y probarlos (`cd backend && npm test`, y mirar la tienda en compu y celular).
+2. Subirlos a `dietetica-raices` (`git push`).
+3. En la VM: `cd ~/raices && make web-update` (modo estático) o `make update` (modo real; antes `make backup` si el cambio es grande).
 
-1. Hacer los cambios en `raices-dev` y subirlos (`git push`).
-2. Probarlos (`cd backend && npm test`, y mirar la tienda en una compu).
-3. En GitHub: **Pull requests → New pull request**, base `raices` ← compare `raices-dev` → **Merge**.
-4. En la VM: `cd ~/raices && make update` (antes: `make backup` si el cambio es grande).
-
-Nunca se commitea directo en `raices` ni se editan archivos dentro de la VM.
+Nunca se editan archivos dentro de la VM: todo pasa por el repo.
 
 ## Levantarlo en una compu (desarrollo)
 
@@ -49,8 +45,8 @@ Dos contenedores (`backend/docker-compose.yml`): **app** (Node) y **db** (Postgr
 La app escucha solo en la propia máquina (`127.0.0.1:3002`) y Cloudflare Tunnel la publica con HTTPS.
 
 ```bash
-git clone https://github.com/RubeKN/Sinter-Repo-WebDietetica.git raices && cd raices/backend
-git checkout raices
+git clone https://github.com/RubeKN/Inna_WebDietetica.git raices && cd raices/backend
+git checkout dietetica-raices
 cp .env.docker.example .env
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
 docker compose up -d --build                                   # levanta (y actualiza, después de git pull)
