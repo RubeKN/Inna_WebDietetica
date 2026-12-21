@@ -5,6 +5,7 @@ window.STORE = {
   name: "Dietética Vital",
   whatsapp: "5492494371168", // WhatsApp de la tienda: 249 437-1168 (fijo, ver WHATSAPP en js/app.js)
   city: "Tandil",
+  heroPlus: { 22: "destacada", 38: "oferta" }, // novedades plus de la portada: { idProducto: "destacada" | "oferta" }
   freeShippingFrom: 25000,
   shippingCost: 2500,
   transferDiscount: 0.05, // 5% off pagando por transferencia
@@ -62,7 +63,7 @@ window.PRODUCTS = [
     desc: "Ciruelas tiernas descarozadas, ideales para snack o compotas." },
   { id: 37, image: "img/productos/banana-chips.webp", name: "Banana Chips", cat: "frutas-deshidratadas", price: 2600, oldPrice: 2950, tags: ["vegano"], variants: W, stock: 50,
     desc: "Rodajas de banana crocantes, apenas endulzadas." },
-  { id: 38, image: "img/productos/arandanos-deshidratados.webp", isNew: true, name: "Arándanos Deshidratados", cat: "frutas-deshidratadas", price: 5900, tags: ["sin-tacc", "vegano"], variants: W, stock: 22,
+  { id: 38, image: "img/productos/arandanos-deshidratados.webp", isNew: true, name: "Arándanos Deshidratados", cat: "frutas-deshidratadas", price: 5900, oldPrice: 6900, tags: ["sin-tacc", "vegano"], variants: W, stock: 22,
     desc: "Arándanos rojos tiernos, perfectos para granolas y ensaladas." },
   { id: 6, image: "img/productos/semillas-chia.webp", name: "Semillas de Chía", cat: "semillas", price: 2600, oldPrice: 3100, tags: ["sin-tacc", "vegano", "organico", "keto"], variants: W, featured: true, stock: 100,
     desc: "Chía negra seleccionada. Rica en fibra y omega 3. Ideal para puddings y panificados." },

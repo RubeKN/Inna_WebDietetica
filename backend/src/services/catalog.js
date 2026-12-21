@@ -163,6 +163,15 @@ const STORE_RULES = {
     image: image(b?.image, "La imagen del banner"), imageMobile: image(b?.imageMobile, "La imagen del banner"),
   })),
   shippingZones: (x) => v.arr(x, "Las zonas", { max: 50 }),
+  heroPlus: (x) => {
+    if (!x || typeof x !== "object" || Array.isArray(x)) throw bad("Las novedades plus no son válidas");
+    const out = {};
+    for (const [id, kind] of Object.entries(x).slice(0, 200)) {
+      if (!["destacada", "oferta"].includes(kind)) continue;
+      out[v.int(Number(id), "El producto", { min: 1 })] = kind;
+    }
+    return out;
+  },
 };
 async function saveStore(patch) {
   if (!patch || typeof patch !== "object") throw bad("Datos no válidos");

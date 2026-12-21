@@ -235,3 +235,17 @@ test("límite de pedidos por IP (evita abusos)", async () => {
   for (let i = 0; i < 12; i++) codes.push((await inject({ method: "POST", url: "/api/orders", headers: { "x-forwarded-for": "9.9.9.9" }, payload: {} })).statusCode);
   assert.ok(codes.includes(429), codes.join(","));
 });
+
+test("novedades plus: se guardan en la tienda, solo con tipos válidos, y llegan al catálogo público", async () => {
+  const s = await login();
+  const r = json(await adm(s, "PATCH", "/api/admin/store", { heroPlus: { 22: "destacada", 38: "oferta", 9: "otra-cosa" } }));
+  assert.deepEqual(r.heroPlus, { 22: "destacada", 38: "oferta" });
+  assert.equal((await adm(s, "PATCH", "/api/admin/store", { heroPlus: ["x"] })).statusCode, 400);
+  const c = json(await inject({ method: "GET", url: "/api/catalog" }));
+  assert.equal(c.STORE.heroPlus["22"], "destacada");
+});
+
+test("se sirven las tipografías de la marca", async () => {
+  const r = await inject({ method: "GET", url: "/fonts/league-spartan-latin-wght-normal.woff2" });
+  assert.equal(r.statusCode, 200); assert.equal(r.headers["content-type"], "font/woff2");
+});

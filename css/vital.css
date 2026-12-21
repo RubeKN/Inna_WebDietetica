@@ -1,131 +1,445 @@
-/* =========================================================================
-   Tema "Dietética Vital" (Tandil)
-   Misma estructura que la tienda base; cambia la estética:
-   - Verde hoja del logo, negro de las letras y madera del frente del local
-   - Verde salvia y crema de sus destacadas de Instagram
-   - Títulos en Montserrat (como el logo) y bajadas espaciadas como "V I T A L"
-   ========================================================================= */
+/* =========================================================
+   Dietética Vital: capa visual de la marca
+   Se carga después de styles.css. Solo cambia la estética.
+   Idea: una huerta fresca. Negro del logo, verde de sus hojas,
+   lima de sol, notas escritas a mano y hojas planas como las del logo.
+   ========================================================= */
+
+/* ---------- Tipografías (servidas desde el sitio) ---------- */
+@font-face { font-family: "League Spartan"; src: url("../fonts/league-spartan-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* ---------- Paleta ---------- */
 :root {
-  --catbar-line: rgba(43, 42, 39, .14);
-  --leaf: #6cbe46;
-  --leaf-dark: #3f7d2b;
-  --wood: #8e5130;
-  --sage: #e7ebdc;
-  --ink: #2b2a27;
-  --green: #3f7d2b;
-  --green-dark: #2b2a27;
-  --green-deep: #2b2a27;
-  --green-soft: #eef5e7;
-  --cream: #f7f6f1;
-  --paper: #ffffff;
-  --text: #2d2c29;
-  --muted: #74736c;
-  --border: #e5e6dc;
-  --serif: "Montserrat", "Manrope", system-ui, sans-serif;
+  --aire: #f6faf1;        /* fondo: blanco con un soplo de verde */
+  --blanco: #ffffff;
+  --tinta: #141414;       /* negro del logo */
+  --hoja: #7ccf55;        /* verde de las hojas del logo */
+  --hoja-c: #a6e07f;
+  --hoja-o: #2e7d32;      /* verde profundo para textos chicos */
+  --brote: #e6f6d7;       /* bandas suaves */
+  --lima: #d7ee7a;        /* sol */
+  --pomelo: #ff7a45;      /* ofertas */
+  --pomelo-o: #d9531d;
+
+  --ink: var(--tinta); --text: #1d241c; --muted: #5f6b5c;
+  --green: var(--hoja-o); --green-dark: var(--tinta); --green-deep: var(--tinta); --green-soft: var(--brote);
+  --cream: var(--aire); --paper: var(--blanco); --red: var(--pomelo-o);
+  --border: #dfe9d6; --catbar-line: #e3ecdb;
+  --forest: var(--tinta); --nv-bg: var(--aire); --kraft: var(--brote);
+  --serif: "League Spartan", system-ui, sans-serif;
+  --sans: "League Spartan", system-ui, sans-serif;
+  --mano: "Caveat", "Comic Sans MS", cursive;
+  --r-sm: .6rem; --r-md: 1.1rem; --r-lg: 1.75rem; --pill: 999px;
 }
-html, body { background: var(--cream); }
 
-/* Títulos como el logo */
-h1, h2, h3 { font-family: "Montserrat", "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -.01em; }
-.eyebrow, .info__eyebrow { letter-spacing: .3em; font-weight: 700; color: var(--leaf-dark); }
+/* ---------- Base ---------- */
+html { background: var(--tinta); }
+body { font-family: var(--sans); background: var(--aire); color: var(--text); }
+.main { overflow-x: clip; }
+::selection { background: var(--hoja); color: var(--tinta); }
+:focus-visible { outline: 2.5px solid var(--hoja-o); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--sans); }
 
-/* Encabezado: logo de Vital */
-.logo__img--vital { width: auto; height: 3rem; }
-.header .logo__name, .header .logo__tag { display: none; }
-.footer .logo__img--vital { width: auto; height: 3.75rem; }
-.footer .logo--footer .logo__name { display: none; }
-@media (max-width: 640px) { .logo__img--vital { height: 2.375rem; } }
-
-/* Marquesina negra con el verde de la hoja */
-.marquee { background: var(--ink); color: #f1f0ea; }
-.marquee b { color: #9bd97c; }
-
-/* Novedades: frente de madera (listones) */
-.carousel--bold, .carousel--bold .slide, .carousel--bold .slide--alt {
-  background-color: #7d4527;
-  background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .12) 55%, rgba(0, 0, 0, .3)),
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 2px, rgba(0, 0, 0, .12) 2px 4px, transparent 4px 14px);
+/* Títulos: negro bien plantado y un subrayado verde hecho a mano */
+.prow__head h2, .reviews__title, .page__title, .pdp h1, .success h1, .info h1, .atajos__head h2 {
+  font-family: var(--sans); font-weight: 800; text-transform: uppercase; letter-spacing: .005em; color: var(--tinta); line-height: .95;
 }
-.carousel--bold .slide { position: relative; overflow: hidden; }
-.carousel--bold .slide::after { content: ""; position: absolute; right: 3%; top: 8%; width: min(14rem, 18vw); aspect-ratio: 164 / 101; background: url("../img/vital/hojas.png") center / contain no-repeat; opacity: .12; pointer-events: none; }
-.nv__title em { color: #b5e59a; }
-.nv__brand { letter-spacing: .3em; }
-.nv__brand span { color: #b5e59a; }
-.nv__btn { border-radius: 62rem; }
-.nv__btn:hover { background: #b5e59a; }
-.nv__tag { background: var(--leaf); color: #fff; border-color: rgba(255, 255, 255, .6); }
-.nv__price b { color: #b5e59a; }
+.prow__head h2, .reviews__title, .atajos__head h2, .page__title {
+  padding-bottom: .32em; background: url("../img/vital/subrayado.svg") left bottom / 6.5em .45em no-repeat;
+}
+/* Notas a mano: la voz cercana de la marca */
+.eyebrow, .atajos__nota, .nv__nota, .info__eyebrow {
+  font-family: var(--mano); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--hoja-o);
+}
+.eyebrow { font-size: 1.55rem; line-height: 1; display: inline-block; transform: rotate(-2deg); margin-bottom: .25rem; }
+.eyebrow--red { color: var(--pomelo-o); }
 
-/* Beneficios */
-.benefit span { color: var(--leaf-dark); }
+/* ---------- Marquesina ---------- */
+.marquee { background: var(--tinta); color: #f1f7ec; font-size: .82rem; font-weight: 500; }
+.marquee__track b { color: var(--hoja); font-weight: 700; }
 
-/* Banner promocional: salvia y crema (como sus destacadas) */
-.promo__slide--text { background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f6f7f0 55%, #e9ecde 100%); border-color: var(--border); }
-.promo__slide--text::before { background: linear-gradient(100deg, #dfe6cf, rgba(223, 230, 207, 0)); }
-.promo__slide--text::after { background: linear-gradient(260deg, #e3efd8, rgba(227, 239, 216, 0)); }
-.promo__hl span { background: var(--ink); }
-.promo__tags i { border-color: var(--leaf-dark); color: var(--leaf-dark); }
-.promo__cta { color: var(--ink); border-color: var(--leaf); }
+/* ---------- Encabezado ---------- */
+.header { background: var(--blanco); box-shadow: none; border-bottom: 1px solid var(--catbar-line); }
+.logo__lockup { display: block; height: 3rem; width: auto; }
+.header .header__row .icon-btn { color: var(--tinta); }
+.header .header__row .icon-btn:hover { background: var(--brote); }
+.cart-btn__count { background: var(--hoja); color: var(--tinta); font-weight: 800; box-shadow: 0 0 0 2px var(--blanco); }
+.header .header__row .menu-btn { background: var(--hoja); color: var(--tinta); border-radius: var(--pill); }
+.header .header__row .menu-btn:hover { background: var(--hoja-c); }
+.header .header__row .menu-btn svg { stroke-width: 2.4; }
+.header .header__contact { color: var(--tinta); border: 1.5px solid var(--tinta); border-radius: var(--pill); font-weight: 600; }
+.header .header__contact:hover { background: var(--tinta); color: var(--blanco); }
 
-/* Reseñas en salvia */
-.reviews { --rv-bg: var(--sage) !important; }
+.search { background: var(--aire); border: 1.5px solid var(--border); border-radius: var(--pill); }
+.search:focus-within { background: var(--blanco); border-color: var(--hoja); box-shadow: 0 0 0 .25rem rgba(124, 207, 85, .25); }
+.search svg { color: var(--hoja-o); }
+.search__suggest { background: var(--blanco); border-radius: var(--r-md); border-color: var(--border); }
+.search__suggest a:hover, .search__suggest a.hl { background: var(--brote); }
+.search__suggest small { color: var(--pomelo-o); }
 
-/* =========================================================================
-   "Te esperamos en el local"
-   ========================================================================= */
-.visit { display: grid; grid-template-columns: 1fr 1.15fr 0.85fr; align-items: stretch; margin: 1rem clamp(1rem, 4vw, 4rem) 4rem; background: var(--paper); border: 1px solid var(--border); border-radius: 0.5rem; overflow: hidden; }
-.visit__photo { min-height: 24rem; }
-.visit__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.visit__card { position: relative; padding: clamp(1.75rem, 3vw, 3rem); display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; }
-.visit__art { width: 3.75rem; height: auto; margin-bottom: 0.25rem; }
-.visit__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; color: var(--leaf-dark); }
-.visit h2 { margin: 0; font-size: clamp(1.7rem, 2.4vw, 2.4rem); line-height: 1.08; color: var(--ink); }
-.visit p { margin: 0; color: var(--muted); line-height: 1.55; }
-.visit__data { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.625rem; }
-.visit__data li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding-top: 0.625rem; border-top: 1px solid var(--border); font-size: .95rem; }
-.visit__data b { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--leaf-dark); padding-top: 0.1875rem; }
-.visit__ctas { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.75rem; }
-.visit__btn { background: var(--leaf); color: #fff; border-radius: 62rem; padding: 0.875rem 1.75rem; font-weight: 700; }
-.visit__btn:hover { background: var(--leaf-dark); }
-.visit__link { font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--leaf); padding-bottom: 2px; }
+.catbar { background: var(--blanco); box-shadow: inset 0 -1px 0 var(--catbar-line); }
+.chip { color: var(--tinta); font-weight: 500; }
+.chip::after { left: 1.25rem; right: 1.25rem; height: .25rem; border-radius: var(--pill); background: var(--hoja); }
+.chip.active { font-weight: 700; }
+.chip--offer, .chip--offer.active { color: var(--pomelo-o); font-weight: 700; }
+.chip--offer::after { background: var(--pomelo); }
+.catbar__arrow { background: var(--blanco); color: var(--tinta); }
+@media (hover: hover) { .catbar__arrow:hover { background: var(--hoja); } }
+.search--bar, .header.is-scrolled .search--bar { background: var(--aire); border-color: var(--border); border-radius: var(--pill); }
+@media (max-width: 640px) {
+  .catbar, .catbar__main, .catbar__toggle { background: var(--blanco); }
+  .catbar__toggle { font-weight: 700; color: var(--tinta); }
+  .catbar__current { color: var(--hoja-o); }
+  .catbar__menu { background: var(--blanco); }
+  .catmenu__item.active { background: var(--brote); box-shadow: inset .25rem 0 0 var(--hoja); }
+  .logo__lockup { height: 2.4rem; }
+}
+
+/* ---------- Botones ---------- */
+.btn, .btn--gold { background: var(--tinta); color: var(--blanco); border-radius: var(--pill); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.btn:hover, .btn--gold:hover { background: var(--hoja-o); }
+.btn--ghost { background: transparent; color: var(--tinta); border: 1.5px solid var(--tinta); }
+.btn--ghost:hover { background: var(--brote); }
+.btn--wa { background: #1f8f4c; color: #fff; }
+.btn--wa:hover { background: #17733c; }
+.btn[disabled] { background: #cdd5c6; color: #6a7166; }
+
+/* =========================================================
+   Portada: el producto en un plato redondo con un disco verde corrido detrás,
+   un sol lima detrás y una nota escrita a mano.
+   ========================================================= */
+.carousel--bold { background: var(--brote); color: var(--tinta); position: relative; isolation: isolate; }
+.carousel--bold::before {   /* sol lima y semillas sueltas */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 74% 46%, var(--lima) 0 15.5rem, transparent 15.6rem);
+}
+.carousel--bold::after {    /* rama que entra desde abajo a la izquierda */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat;
+  opacity: .9;
+}
+.carousel--bold .slide, .carousel--bold .slide--alt { background: transparent; }
+.nv__left { border-right: 0; }
+.nv__brand { color: var(--hoja-o); font-family: var(--mano); font-size: 1.7rem; font-weight: 600; letter-spacing: 0; text-transform: none; align-items: center; gap: .5rem; }
+.nv__brand span { color: var(--hoja-o); letter-spacing: 0; font-weight: 600; }
+.nv__brand img { width: 2.4rem; height: auto; }
+.nv__title { font-family: var(--sans); font-weight: 800; text-transform: uppercase; color: var(--tinta); line-height: .88; letter-spacing: -.01em;
+  font-size: min(5.6rem, calc(100cqi / (var(--len, 8) * .74))); }
+.nv__title span { display: block; color: var(--tinta); -webkit-text-stroke: 0; text-shadow: none; }
+.nv__title em { display: block; font-style: normal; font-weight: 500; color: var(--hoja-o); font-size: .4em; letter-spacing: .32em; line-height: 1.25; margin-top: .45em; }
+.nv__desc { color: var(--text); font-size: 1.1rem; font-weight: 400; max-width: 30rem; }
+.nv__btn { background: var(--tinta); color: var(--blanco); border-radius: var(--pill); font-weight: 700; font-size: 1rem; padding-inline: 1.7rem; }
+.nv__btn:hover { background: var(--hoja-o); }
+.nv__link { color: var(--tinta); font-weight: 600; border-bottom: 2px solid var(--hoja); }
+.carousel--bold .carousel__arrow { color: var(--tinta); opacity: .7; }
+.carousel--bold .carousel__arrow:hover { opacity: 1; }
+.carousel--bold .carousel__dots button { background: rgba(20, 20, 20, .14); border-radius: var(--pill); }
+.carousel--bold .carousel__dots button span { background: var(--tinta); }
+
+/* Celular: la foto en un plato redondo con aro verde */
+.nv__photo { background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .3rem var(--hoja); overflow: hidden; }
+.nv__photo img { object-fit: cover; padding: 0; }
+.nv__price small { color: var(--hoja-o); font-family: var(--mano); font-size: 1.2rem; letter-spacing: 0; text-transform: none; }
+.nv__price b { color: var(--tinta); font-weight: 800; letter-spacing: 0; }
+.nv__price span { color: var(--text); }
+
+.nv__nota { display: none; }
+@media (min-width: 1024px) {
+  /* disco verde corrido detrás del plato */
+  .nv__glow { inset: 9%; border-radius: 50%; background: var(--hoja); transform: translate(5%, 4%); opacity: 1; filter: none; z-index: -2; }
+  /* el plato blanco redondo */
+  .nv__disc { inset: 11%; border-radius: 50%; background: var(--blanco);
+    box-shadow: 0 0 0 .45rem var(--blanco), 0 1.75rem 3rem -1rem rgba(20, 20, 20, .35); }
+  .nv__prod { inset: calc(11% + .35rem); border-radius: 50%; overflow: hidden; clip-path: none; mix-blend-mode: normal; }
+  .nv__prod img { object-fit: cover; filter: none; }
+  .nv__floor { display: none; }
+  .nv__tag { background: var(--tinta); color: var(--blanco); border: 0; right: 0; top: 2%; width: 8.5rem;
+    box-shadow: 0 0 0 .3rem var(--brote), 0 .75rem 1.5rem rgba(20, 20, 20, .25); }
+  .nv__tag small { font-family: var(--mano); font-size: 1.3rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--hoja); }
+  .nv__tag b { font-weight: 800; letter-spacing: -.01em; }
+  .nv__tag em { font-weight: 500; opacity: .8; }
+  /* nota a mano con flecha hacia el producto */
+  .nv__nota { display: block; position: absolute; left: -16%; bottom: 6%; z-index: 3; font-size: 2.1rem; line-height: 1; transform: rotate(-7deg); white-space: nowrap; }
+  .nv__nota::after { content: ""; position: absolute; left: 62%; bottom: 80%; width: 4.2rem; height: 3.8rem; transform: rotate(-80deg) scaleX(-1);
+    background: url("../img/vital/flecha.svg") center / contain no-repeat; }
+}
+@media (max-width: 640px) {
+  .carousel--bold::before { background: radial-gradient(circle at 78% 40%, var(--lima) 0 7rem, transparent 7.1rem); }
+  .carousel--bold::after { background-size: 10rem; background-position: left -3.5rem bottom -3rem; opacity: .7; }
+  .nv__title { font-size: min(2.3rem, calc(100cqi / (var(--len, 8) * .72))); }
+  .nv__brand { font-size: 1.35rem; }
+  .nv__brand img { width: 1.8rem; }
+}
+
+/* ---------- Beneficios ---------- */
+.benefits { background: var(--blanco); border: 0; border-radius: var(--r-lg); margin-top: 1.75rem; box-shadow: 0 .5rem 1.5rem -1rem rgba(20, 20, 20, .25); }
+.benefit { color: var(--tinta); font-weight: 600; }
+.benefit + .benefit { border-left: 1px solid var(--border); }
+.benefit span { color: var(--tinta); background: var(--hoja); border-radius: 0 70% 0 70%; width: 2.1rem; height: 2.1rem; display: inline-grid; place-items: center; }
+.benefit span svg { width: 1.05rem; height: 1.05rem; }
+@media (max-width: 640px) { .benefit:nth-child(n+3) { border-top: 1px solid var(--border); } }
+
+/* ---------- Encontrá lo tuyo (sus historias destacadas, rehechas) ---------- */
+.atajos { margin-top: 3.25rem; }
+.atajos__head { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.atajos__head h2 { margin: 0; font-size: clamp(1.9rem, 3vw, 2.8rem); order: 1; }
+.atajos__nota { order: 2; margin: 0 0 .6rem; font-size: 1.5rem; transform: rotate(-3deg); }
+.atajos__list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 1fr); gap: 1rem; overflow-x: auto; scrollbar-width: none; padding: .5rem .25rem 1rem; }
+.atajos__list::-webkit-scrollbar { display: none; }
+.atajo { display: grid; justify-items: center; gap: .75rem; text-align: center; color: var(--tinta); }
+.atajo__ico { width: 7.25rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--blanco);
+  box-shadow: 0 0 0 .3rem var(--aire), 0 0 0 .5rem var(--hoja); transition: transform .2s ease, box-shadow .2s ease; }
+.atajo__ico img { width: 3.6rem; height: 3.6rem; }
+.atajo__txt { font-weight: 600; font-size: .95rem; line-height: 1.15; max-width: 8rem; }
+.atajo:hover .atajo__ico { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 0 0 .3rem var(--aire), 0 0 0 .5rem var(--tinta); }
+@media (max-width: 640px) { .atajos__list { grid-auto-columns: 6.25rem; } .atajo__ico { width: 5.6rem; } .atajo__ico img { width: 2.8rem; height: 2.8rem; } .atajo__txt { font-size: .82rem; } }
+@media (prefers-reduced-motion: reduce) { .atajo__ico { transition: none; } }
+
+/* ---------- Filas de productos ---------- */
+.prow__head h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); }
+.prow__link, .section__head a { color: var(--tinta); font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--hoja); padding-bottom: .1rem; }
+.prow__link:hover { color: var(--hoja-o); }
+.prow__arrow { color: var(--tinta); }
+.pcard__img { background: var(--blanco); border-radius: var(--r-lg); box-shadow: 0 .4rem 1.2rem -.9rem rgba(20, 20, 20, .35); }
+.pcard__img .out { background: rgba(246, 250, 241, .82); color: var(--tinta); }
+.pcard__badge { background: var(--pomelo); color: var(--tinta); font-weight: 800; font-family: var(--sans); }
+.pcard__badge--new { background: var(--hoja); color: var(--tinta); }
+.pcard__name, .card__name, .line__name { font-family: var(--sans); letter-spacing: 0; }
+.pcard__name { font-weight: 600; color: var(--tinta); font-size: 1.02rem; }
+.pcard__variant, .pcard__other, .pcard__old { color: var(--muted); }
+.pcard__now b { font-weight: 800; color: var(--tinta); }
+.pcard__now span { color: var(--hoja-o); font-weight: 600; }
+.pcard__add, .card .btn { background: var(--tinta); color: var(--blanco); border-radius: var(--pill); text-transform: none; letter-spacing: 0; font-weight: 700; font-size: .95rem; }
+.pcard__add:hover, .card .btn:hover { background: var(--hoja-o); }
+@media (max-width: 640px) { .pcard__add { font-size: .85rem; } }
+.countdown--inline { background: var(--blanco); border: 1.5px solid var(--pomelo); border-radius: var(--pill); padding: .375rem 1rem; }
+.countdown__title { color: var(--pomelo-o); font-family: var(--mano); font-size: 1.35rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.countdown__nums b { color: var(--tinta); font-weight: 800; }
+.countdown__nums i { color: var(--pomelo); }
+
+/* ---------- Banner: lima con ramas ---------- */
+.promo__slide { border-radius: var(--r-lg); }
+.promo__slide--text { background: var(--lima) url("../img/vital/rama.svg") right -3rem bottom -5rem / 17rem no-repeat; border: 0; color: var(--tinta); }
+.promo__slide--text::before { background: url("../img/vital/hoja-par.svg") left 1.5rem top 1.25rem / 4.5rem no-repeat; width: 30%; opacity: 1; transform: none; }
+.promo__slide--text::after { background: none; }
+.promo__pic { mix-blend-mode: multiply; }
+.promo__title { font-family: var(--sans); font-weight: 800; text-transform: uppercase; color: var(--tinta); letter-spacing: 0; }
+.promo__hl span { background: var(--tinta); color: var(--lima); font-family: var(--mano); font-weight: 700; text-transform: none; letter-spacing: 0; border-radius: var(--pill); padding: 0 1.1rem .1rem; font-size: 1.25em; }
+.promo__sub { text-transform: none; letter-spacing: 0; color: var(--tinta); font-weight: 600; }
+.promo__tags i { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--tinta); border-color: var(--tinta); background: rgba(255, 255, 255, .55); }
+.promo__cta { color: var(--tinta); border-bottom-color: var(--tinta); font-weight: 700; }
+.promo__dots button.on { background: var(--tinta); }
+
+/* ---------- Comentarios ---------- */
+.reviews { --rv-bg: var(--brote); position: relative; }
+.reviews::before { content: ""; position: absolute; left: calc(50% - 50vw - 3rem); top: -2rem; width: 18rem; height: 18rem; pointer-events: none;
+  background: url("../img/vital/rama.svg") center / contain no-repeat; transform: rotate(90deg); opacity: .9; }
+.reviews > * { position: relative; z-index: 1; }
+.reviews__title { font-size: clamp(1.9rem, 3vw, 2.8rem); text-wrap: balance; background-position: center bottom; }
+.reviews .rv, .rv { background: var(--blanco); border: 0; border-radius: var(--r-lg); box-shadow: none; }
+.rv__head b, .rv__title { color: var(--tinta); font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.rv__star.on { color: var(--hoja); }
+.rv__star { color: #dbe5d3; }
+.reviews__dots button { border-color: var(--tinta); }
+.reviews__dots button.active { background: var(--tinta); }
+.reviews__arrow { color: var(--tinta); }
+@media (max-width: 640px) { .reviews::before { width: 9rem; height: 9rem; left: -3rem; } }
+
+/* ---------- Pie: negro como el logo, con una hilera de brotes ---------- */
+.footer { background: var(--tinta); color: #cfd6cb; padding-top: 0; margin-top: 0; }
+.footer__brotes { height: 6.5rem; background: var(--aire) url("../img/vital/brotes.svg") left bottom / auto 100% repeat-x; box-shadow: inset 0 -.6rem 0 var(--tinta); }
+.footer .footer__grid { padding-top: 2.5rem; }
+.footer__logo { width: 11rem; height: auto; display: block; }
+.footer p { color: #b9c2b5; }
+.footer h4 { color: var(--hoja); font-family: var(--sans); font-weight: 700; text-transform: uppercase; letter-spacing: .22em; font-size: .82rem; }
+.footer a { color: #f1f7ec; }
+.footer a:hover { color: var(--hoja); }
+.footer__bottom { color: #8f998b; border-top-color: rgba(255, 255, 255, .12); }
+.footer .social { color: #f1f7ec; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
+.footer .social:hover { background: var(--hoja); color: var(--tinta); box-shadow: none; }
+@media (max-width: 640px) { .footer__brotes { height: 3.5rem; } .footer__logo { width: 8.5rem; } }
+
+/* ---------- Pedido, avisos, menú y carrito ---------- */
+.orderbar { background: var(--tinta); border-left: 0; border-radius: var(--pill); }
+.orderbar__info small { color: var(--hoja-c); }
+.orderbar__cta { background: var(--hoja); color: var(--tinta); border-radius: var(--pill); font-weight: 800; }
+.orderbar__main:hover .orderbar__cta { background: var(--hoja-c); }
+.orderpill { background: var(--tinta); }
+.orderpill__count { background: var(--hoja); color: var(--tinta); }
+.toast { background: var(--tinta); border-left: 0; border-radius: var(--r-md); color: #fff; max-width: calc(100% - 2rem); text-align: center; }
+.overlay { background: rgba(20, 20, 20, .45); }
+.drawer { background: var(--aire); }
+.drawer__head { background: var(--blanco); border-bottom: 1px solid var(--border); }
+.drawer__head h3, .menu-view__title { font-family: var(--sans); font-weight: 800; text-transform: uppercase; color: var(--tinta); letter-spacing: 0; }
+.drawer__foot { background: var(--blanco); border-top-color: var(--border); }
+.menu-list a { font-weight: 600; }
+.menu-list h5 { letter-spacing: 0; text-transform: none; font-family: var(--mano); font-weight: 600; color: var(--hoja-o); font-size: 1.25rem; }
+.line .ph { border-radius: var(--r-sm); background: var(--blanco) !important; }
+.free-ship { background: var(--brote); border-radius: var(--r-md); }
+.free-ship__bar { background: var(--blanco); border-radius: var(--pill); }
+.free-ship__bar div { background: var(--hoja); border-radius: var(--pill); }
+.row--total { font-weight: 800; color: var(--tinta); }
+.row--green { color: var(--hoja-o); }
+.qty { border: 1.5px solid var(--border); border-radius: var(--pill); background: var(--blanco); }
+
+/* ---------- Catálogo, ficha y checkout ---------- */
+.page { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.page__title { font-size: clamp(2rem, 3.6vw, 3.1rem); }
+.breadcrumb { color: var(--muted); }
+.filters { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.filters h4 { letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--tinta); font-size: .75rem; }
+.filters input[type=checkbox], .option input { accent-color: var(--hoja-o); }
+.toolbar select { border-radius: var(--pill); border-color: var(--border); background-color: var(--blanco); }
+.card { background: transparent; border: 0; padding: 0; }
+.card:hover { transform: none; box-shadow: none; }
+.card__img { border-radius: var(--r-lg); }
+.card__img.has-img { background: var(--blanco) !important; box-shadow: 0 .4rem 1.2rem -.9rem rgba(20, 20, 20, .35); }
+.card__body { padding: .75rem .25rem .25rem; }
+.card__kicker { letter-spacing: 0; text-transform: none; font-family: var(--mano); font-size: 1.15rem; font-weight: 600; opacity: 1; }
+.card__kicker--tag { color: var(--hoja-o); }
+.card__name { font-weight: 600; color: var(--tinta); }
+.now { font-weight: 800; }
+.now--plain { color: var(--tinta); }
+.off { background: var(--pomelo); color: var(--tinta); border-radius: var(--pill); font-weight: 800; }
+.badge-new { background: var(--hoja); color: var(--tinta); letter-spacing: 0; text-transform: none; font-weight: 700; border-radius: var(--pill); padding: .2rem .6rem; }
+.pdp__img { border-radius: var(--r-lg); }
+.pdp__img.has-img { background: var(--blanco) !important; border: 0; }
+.pdp__transfer { color: var(--hoja-o); font-weight: 700; }
+.label { letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--tinta); font-size: .75rem; }
+.tag { background: var(--brote); color: var(--tinta); font-weight: 600; border-radius: var(--pill); }
+.variant { border: 1.5px solid var(--border); background: var(--blanco); border-radius: var(--pill); font-weight: 600; }
+.variant.active { border-color: var(--tinta); background: var(--tinta); color: var(--blanco); }
+.bulkbox__quick button { border-radius: var(--pill); background: var(--blanco); }
+.bulkbox__quick button.on { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.pdp__info div { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.pdp__info .ico { color: var(--hoja-o); }
+.panel { background: var(--blanco); border: 0; border-radius: var(--r-lg); }
+.panel h3 { font-family: var(--sans); font-weight: 800; text-transform: uppercase; color: var(--tinta); letter-spacing: 0; }
+.field input, .field textarea { border-radius: var(--r-sm); border-color: var(--border); background: var(--blanco); }
+.option { border: 1.5px solid var(--border); border-radius: var(--r-md); background: var(--blanco); }
+.option:has(input:checked) { border-color: var(--hoja-o); background: var(--brote); }
+.success__icon { color: var(--hoja-o); }
+
+/* ---------- Páginas informativas: negro con ramas ---------- */
+body.no-catbar { background: var(--tinta); }
+body.no-catbar .main { background: url("../img/vital/rama.svg") right -5rem bottom -5rem / 24rem no-repeat; }
+body.no-catbar .page { border: 0; }
+body.no-catbar .info h1 { color: #fff; }
+.info__eyebrow { font-size: 1.6rem; color: var(--hoja); }
+body.no-catbar .info-list span { letter-spacing: .14em; text-transform: uppercase; font-weight: 700; font-size: .75rem; color: var(--hoja); }
+body.no-catbar .steps li::before { background: var(--hoja); color: var(--tinta); border-radius: 0 70% 0 70%; font-weight: 800; }
+.info-cards li { border-radius: var(--r-md); border-top-color: var(--hoja); }
+body.no-catbar .info summary::after { color: var(--hoja); }
+.info__cta { background: var(--hoja); color: var(--tinta); border-radius: var(--pill); font-weight: 800; }
+.info__cta:hover { background: var(--hoja-c); }
+body.no-catbar .back-btn { border-radius: var(--pill); }
+@media (max-width: 640px) { body.no-catbar .main { background-size: 13rem; background-position: right -3rem bottom -3rem; } }
+
+/* =========================================================
+   Novedades plus (se eligen en el panel, en Portada)
+   Destacada: de noche, la hoja brilla sobre negro.
+   Oferta: lima con una estrella pomelo y el descuento.
+   ========================================================= */
+.carousel--bold .slide--plus { position: relative; isolation: isolate; }
+.carousel--bold .slide--destacada { background: var(--tinta); color: #fff; }
+.carousel--bold .slide--destacada::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 74% 46%, rgba(124, 207, 85, .35) 0, rgba(124, 207, 85, 0) 20rem),
+              url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat; }
+.slide--destacada .nv__brand, .slide--destacada .nv__brand span, .slide--destacada .nv__nota { color: var(--lima); }
+.slide--destacada .nv__title span { color: #fff; }
+.slide--destacada .nv__title em { color: var(--hoja); }
+.slide--destacada .nv__desc { color: #d6ddd2; }
+.slide--destacada .nv__btn { background: var(--hoja); color: var(--tinta); }
+.slide--destacada .nv__btn:hover { background: var(--hoja-c); }
+.slide--destacada .nv__link { color: #fff; }
+.slide--destacada .nv__price small { color: var(--lima); }
+.slide--destacada .nv__price b, .slide--destacada .nv__price span { color: #fff; }
+.slide--destacada .nv__photo { box-shadow: 0 0 0 .3rem var(--lima); }
+@media (min-width: 1024px) {
+  .slide--destacada .nv__tag { background: var(--lima); color: var(--tinta); box-shadow: 0 0 0 .3rem var(--tinta), 0 0 2.5rem rgba(215, 238, 122, .45); }
+  .slide--destacada .nv__tag small { color: var(--hoja-o); }
+  .slide--destacada .nv__disc { box-shadow: 0 0 0 .45rem var(--blanco), 0 0 3.5rem rgba(124, 207, 85, .55); }
+  .slide--destacada .nv__nota::after { filter: brightness(2.4) saturate(.6); }
+}
+.carousel--bold[data-kind="destacada"] .carousel__arrow { color: #fff; }
+.carousel--bold[data-kind="destacada"] .carousel__dots button { background: rgba(255, 255, 255, .22); }
+.carousel--bold[data-kind="destacada"] .carousel__dots button span { background: var(--hoja); }
+
+.carousel--bold .slide--oferta { background: var(--lima); }
+.carousel--bold .slide--oferta::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 74% 46%, #fff6 0 15.5rem, transparent 15.6rem), url("../img/vital/rama.svg") left -7rem bottom -8.5rem / 21rem no-repeat; }
+.slide--oferta .nv__brand, .slide--oferta .nv__brand span, .slide--oferta .nv__nota { color: var(--pomelo-o); }
+.slide--oferta .nv__title em { color: var(--tinta); }
+.slide--oferta .nv__btn { background: var(--pomelo-o); }
+.slide--oferta .nv__btn:hover { background: var(--tinta); }
+.slide--oferta .nv__link { border-bottom-color: var(--pomelo); }
+.slide--oferta .nv__price b { color: var(--pomelo-o); }
+.nv__off { position: absolute; right: -.5rem; top: -.5rem; z-index: 2; width: 3rem; aspect-ratio: 1; display: grid; place-items: center;
+  background: var(--pomelo); color: var(--tinta); font-weight: 800; font-size: .85rem; clip-path: polygon(50.0% 0.0%, 58.0% 9.8%, 69.1% 3.8%, 72.8% 15.9%, 85.4% 14.6%, 84.1% 27.2%, 96.2% 30.9%, 90.2% 42.0%, 100.0% 50.0%, 90.2% 58.0%, 96.2% 69.1%, 84.1% 72.8%, 85.4% 85.4%, 72.8% 84.1%, 69.1% 96.2%, 58.0% 90.2%, 50.0% 100.0%, 42.0% 90.2%, 30.9% 96.2%, 27.2% 84.1%, 14.6% 85.4%, 15.9% 72.8%, 3.8% 69.1%, 9.8% 58.0%, 0.0% 50.0%, 9.8% 42.0%, 3.8% 30.9%, 15.9% 27.2%, 14.6% 14.6%, 27.2% 15.9%, 30.9% 3.8%, 42.0% 9.8%); }
+.slide--oferta .nv__photo { overflow: visible; }
+.slide--oferta .nv__photo img { border-radius: 50%; }
+@media (min-width: 1024px) {
+  .slide--oferta .nv__glow { background: var(--pomelo); }
+  .nv__tag--off { background: var(--pomelo); color: var(--tinta); width: 10rem; right: -3%; top: -2%; border-radius: 0; clip-path: polygon(50.0% 0.0%, 58.0% 9.8%, 69.1% 3.8%, 72.8% 15.9%, 85.4% 14.6%, 84.1% 27.2%, 96.2% 30.9%, 90.2% 42.0%, 100.0% 50.0%, 90.2% 58.0%, 96.2% 69.1%, 84.1% 72.8%, 85.4% 85.4%, 72.8% 84.1%, 69.1% 96.2%, 58.0% 90.2%, 50.0% 100.0%, 42.0% 90.2%, 30.9% 96.2%, 27.2% 84.1%, 14.6% 85.4%, 15.9% 72.8%, 3.8% 69.1%, 9.8% 58.0%, 0.0% 50.0%, 9.8% 42.0%, 3.8% 30.9%, 15.9% 27.2%, 14.6% 14.6%, 27.2% 15.9%, 30.9% 3.8%, 42.0% 9.8%); box-shadow: none; gap: 0; }
+  .nv__tag--off b { font-size: 2.7rem; line-height: .95; font-weight: 800; }
+  .nv__tag--off s { font-size: .85rem; opacity: .7; }
+  .nv__tag--off em { font-size: 1.1rem; font-weight: 800; opacity: 1; }
+}
+.carousel--bold[data-kind="oferta"] .carousel__dots button span { background: var(--pomelo-o); }
+@media (max-width: 640px) {
+  .carousel--bold .slide--destacada::before { background: radial-gradient(circle at 78% 40%, rgba(124, 207, 85, .4) 0, rgba(124, 207, 85, 0) 9rem); }
+  .carousel--bold .slide--oferta::before { background: radial-gradient(circle at 78% 40%, #fff6 0 7rem, transparent 7.1rem); }
+}
+@media (max-width: 640px) { .promo__slide--text { background-size: 9rem; background-position: right -2.5rem bottom -3.5rem; } }
+
+/* Celular y tablet: el plato siempre es un círculo perfecto, aunque la oferta deje salir la estrella del borde */
+@media (max-width: 1023px) {
+  .nv__photo { height: auto; aspect-ratio: 1; min-height: 0; flex: none; }
+  .slide--oferta .nv__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+
+/* =========================================================
+   El local: "Visitanos" (fotos reales) y la foto de Nosotros
+   ========================================================= */
+.visit {
+  display: grid; grid-template-columns: 1fr 1.3fr .85fr; gap: .75rem; align-items: stretch;
+  width: calc(100% - 2 * clamp(1rem, 4vw, 4rem)); max-width: 72rem; margin: .5rem auto 3.5rem;
+  position: relative; isolation: isolate;
+}
+.visit::before {   /* sol lima detrás de la tarjeta */
+  content: ""; position: absolute; z-index: -1; width: 16rem; height: 16rem; border-radius: 50%;
+  background: var(--lima); left: 30%; top: -3rem; opacity: .75;
+}
+.visit__photo { position: relative; min-height: 20rem; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 0 0 .3rem var(--blanco), 0 1rem 2rem -1.2rem rgba(20, 20, 20, .35); }
+.visit__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.visit__card {
+  position: relative; padding: clamp(1.4rem, 2.4vw, 2.4rem); display: flex; flex-direction: column; justify-content: center; gap: .55rem;
+  background: var(--blanco); border-radius: 1.5rem; box-shadow: 0 1rem 2rem -1.2rem rgba(20, 20, 20, .25);
+}
+.visit__art { width: 3rem; height: auto; }
+.visit__kicker { font-family: var(--mano); font-size: 1.6rem; font-weight: 600; color: var(--hoja-o); line-height: 1; }
+.visit h2 { margin: 0; font-family: var(--sans); font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; line-height: .95; font-size: clamp(1.6rem, 2.4vw, 2.3rem); color: var(--tinta); }
+.visit p { margin: 0; color: var(--text); line-height: 1.5; font-size: .95rem; }
+.visit__data { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.visit__data li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; padding-top: .55rem; border-top: 2px dotted rgba(46, 125, 50, .3); font-size: .92rem; }
+.visit__data b { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--hoja-o); padding-top: .15rem; }
+.visit__ctas { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: .6rem; }
+.visit__btn { background: var(--tinta); color: var(--blanco); border-radius: var(--pill); padding: .75rem 1.5rem; font-weight: 700; font-size: .95rem; }
+.visit__btn:hover { background: var(--hoja-o); }
+.visit__link { font-weight: 700; font-size: .95rem; color: var(--tinta); border-bottom: 2px solid var(--hoja); padding-bottom: 2px; }
+.visit__link:hover { color: var(--hoja-o); }
 @media (max-width: 1100px) {
   .visit { grid-template-columns: 1fr 1.2fr; }
   .visit__photo--sm { display: none; }
 }
 @media (max-width: 760px) {
-  .visit { grid-template-columns: 1fr; margin: 0.5rem 1rem 2.75rem; }
-  .visit__photo { min-height: 15rem; aspect-ratio: 4 / 3; }
+  .visit { grid-template-columns: 1fr; width: auto; margin: .5rem 1rem 2.75rem; }
+  .visit::before { width: 10rem; height: 10rem; left: auto; right: -2rem; top: 12rem; }
+  .visit__photo { min-height: 0; aspect-ratio: 4 / 3; }
   .visit__photo img { object-position: center 35%; }
 }
 
-/* Nosotros: foto de las estanterías */
-.vital-photo { margin: 0 0 1.5rem; border-radius: 0.5rem; overflow: hidden; max-width: 26rem; aspect-ratio: 4 / 3; }
+.vital-photo { margin: 0 0 1.5rem; max-width: 26rem; aspect-ratio: 4 / 3; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 0 0 .3rem var(--blanco), 0 0 0 .55rem var(--hoja); }
 .vital-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-.footer__brand img { width: 1.5rem; height: auto; }
-.nv__brand img { display: none; }
-
-/* "Te esperamos en el local": un poco más chica */
-.visit { max-width: 72rem; margin-inline: auto; margin-top: 0.5rem; margin-bottom: 3.5rem; width: calc(100% - 2 * clamp(1rem, 4vw, 4rem)); }
-.visit__photo { min-height: 0; height: 22rem; }
-.visit__card { padding: clamp(1.25rem, 2.2vw, 2.25rem); gap: 0.5rem; }
-.visit__art { width: 2.75rem; }
-.visit h2 { font-size: clamp(1.4rem, 1.9vw, 1.9rem); }
-.visit p { font-size: .92rem; }
-.visit__data li { font-size: .88rem; padding-top: 0.5rem; }
-.visit__ctas { margin-top: 0.5rem; }
-.visit__btn { padding: 0.6875rem 1.375rem; font-size: .92rem; }
-.visit__link { font-size: .92rem; }
-@media (max-width: 760px) {
-  .visit { width: auto; margin: 0.5rem 1rem 2.5rem; }
-  .visit__photo { height: auto; }
-}
-@media (min-width: 1101px) { .visit { grid-template-columns: 1fr 1.3fr 0.85fr; } }
-.visit__photo { position: relative; height: auto; min-height: 20rem; }
-.visit__photo img { position: absolute; inset: 0; }
-.visit__data li { grid-template-columns: 5.5rem 1fr; }
-@media (max-width: 760px) { .visit__photo { position: relative; min-height: 0; aspect-ratio: 4 / 3; } }
-
-/* Encabezado: logo más grande */
-@media (min-width: 761px) { .header .logo__img--vital { width: auto; height: 4rem; } }

@@ -10,7 +10,7 @@ const { publicRoutes, adminRoutes } = require("./routes/api");
 const orders = require("./services/orders");
 
 // Archivos de la tienda que se pueden servir (nunca backend/, .git, etc.)
-const PUBLIC_FILE = /^\/(index\.html|admin\.html|(css|js|img)\/[A-Za-z0-9/_.-]+)$/;
+const PUBLIC_FILE = /^\/(index\.html|admin\.html|(css|js|img|fonts)\/[A-Za-z0-9/_.-]+)$/;
 
 function securityHeaders(reply) {
   reply.header("X-Content-Type-Options", "nosniff");
@@ -66,7 +66,7 @@ async function build({ logger = !config.isProd ? false : true } = {}) {
 
   // Tienda y panel: solo archivos de una lista cerrada (nunca backend/, .git, .env...)
   const TYPES = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "application/javascript; charset=utf-8",
-    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", ico: "image/x-icon" };
+    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", ico: "image/x-icon", woff2: "font/woff2" };
   const root = fs.realpathSync(config.siteRoot);
   const serveFile = (rel, reply) => {
     const ext = rel.split(".").pop().toLowerCase();
@@ -75,7 +75,7 @@ async function build({ logger = !config.isProd ? false : true } = {}) {
     if (!TYPES[ext] || !real.startsWith(root + path.sep) || real.includes(`${path.sep}backend${path.sep}`) || !fs.statSync(real).isFile()) {
       return reply.code(404).send({ error: "No encontrado" });
     }
-    reply.header("Cache-Control", /\.(css|js|html)$/.test(rel) ? "public, max-age=0, must-revalidate" : "public, max-age=86400");
+    reply.header("Cache-Control", /\.(css|js|html)$/.test(rel) ? "public, max-age=0, must-revalidate" : /\.woff2$/.test(rel) ? "public, max-age=31536000, immutable" : "public, max-age=86400");
     return reply.type(TYPES[ext]).send(fs.createReadStream(real));
   };
   app.get("/", (req, reply) => serveFile("index.html", reply));

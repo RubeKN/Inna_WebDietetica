@@ -95,8 +95,8 @@
   // Logo y nombre de la tienda también en el panel
   async function paintBrand() {
     const st = await DB.getStore(); const brand = $(".side__brand");
-    $("span", brand).textContent = st.shortName || "SINTER";
-    $("img", brand).src = st.logo || "img/vital/logo-white.png";
+    $("span", brand).textContent = st.shortName || "VITAL";
+    $("img", brand).src = st.logo || "img/vital/hojas.png";
   }
 
   async function start() {
@@ -1305,16 +1305,25 @@
     const pos = (p) => { const i = order.indexOf(p.id); return i < 0 ? 999 + p.id : i; };
     const slides = products.filter((p) => p.isNew).sort((a, b) => pos(a) - pos(b));
     const others = products.filter((p) => !p.isNew && !p.paused);
+    // Novedades plus: se guardan en la configuración de la tienda (store.heroPlus), no en el producto
+    const plusMap = { ...(store.heroPlus || {}) };
+    const plusOf = (p) => plusMap[p.id] || "";
     view.innerHTML = `
       <div class="page-head"><div><h2>Portada</h2><p class="muted">Productos del carrusel "Nuevo ingreso" del inicio, en el orden en que aparecen.</p></div>
         <a class="btn btn--ghost" href="./" target="_blank" rel="noopener">${icon("store", 18)} Ver en la tienda</a></div>
       <section class="card">
+        <p class="muted plus-help"><b>Novedades plus:</b> "destacada" se muestra con otro diseño y el sello "Elegido por Vital"; "oferta" muestra el descuento en grande (usa el precio anterior del producto). Las dos quedan más tiempo en pantalla y vuelven a aparecer entre las demás novedades.</p>
         <div class="add-row">${pickProduct(others, "Agregar un producto al carrusel…")}<button class="btn btn--primary" type="button" id="addSlide">${icon("plus", 18)} Agregar</button></div>
         ${slides.length ? `<ol class="slides">${slides.map((p, i) => `<li data-id="${p.id}">
           <span class="slides__n">${i + 1}</span>
           <span class="slides__img">${thumb(p)}</span>
-          <div class="slides__info"><b>${esc(p.name)}</b><span class="muted">${money(p.price)}${p.paused ? " · <em class='warn'>pausado: no se muestra</em>" : ""}</span></div>
+          <div class="slides__info"><b>${esc(p.name)}</b><span class="muted">${money(p.price)}${p.paused ? " · <em class='warn'>pausado: no se muestra</em>" : ""}${plusOf(p) === "oferta" && !(p.oldPrice > p.price) ? " · <em class='warn'>sin precio anterior: se muestra como destacada</em>" : ""}</span></div>
           <div class="slides__act">
+            <select class="select select--plus${plusOf(p) ? " is-on" : ""}" data-plus aria-label="Cómo se muestra ${esc(p.name)}">
+              <option value="" ${!plusOf(p) ? "selected" : ""}>Común</option>
+              <option value="destacada" ${plusOf(p) === "destacada" ? "selected" : ""}>Plus: destacada</option>
+              <option value="oferta" ${plusOf(p) === "oferta" ? "selected" : ""}>Plus: oferta</option>
+            </select>
             <button class="icon-btn" type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">${icon("up", 18)}</button>
             <button class="icon-btn" type="button" data-mv="1" ${i === slides.length - 1 ? "disabled" : ""} aria-label="Bajar">${icon("down", 18)}</button>
             <button class="icon-btn icon-btn--danger" type="button" data-rm aria-label="Quitar del carrusel">${icon("x", 18)}</button>
@@ -1332,9 +1341,19 @@
     });
     $$(".slides li").forEach((li, i) => {
       li.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", async () => { await DB.saveStore({ heroOrder: moveItem(ids, i, Number(b.dataset.mv)) }); renderHero(); }));
+      li.querySelector("[data-plus]").addEventListener("change", async (e) => {
+        const p = products.find((x) => x.id === Number(li.dataset.id));
+        const v = e.target.value;
+        const next = { ...plusMap }; if (v) next[p.id] = v; else delete next[p.id];
+        await DB.saveStore({ heroPlus: next });
+        if (v === "oferta" && !(p.oldPrice > p.price)) toast("Para mostrar el descuento, cargale un precio anterior al producto (Ofertas o Editar producto)");
+        else toast(v ? `${p.name} ahora es novedad plus` : `${p.name} vuelve a ser una novedad común`);
+        renderHero();
+      });
       li.querySelector("[data-rm]").addEventListener("click", async () => {
         const p = products.find((x) => x.id === Number(li.dataset.id));
-        await DB.saveProduct({ ...p, isNew: false }); await DB.saveStore({ heroOrder: ids.filter((x) => x !== p.id) });
+        const next = { ...plusMap }; delete next[p.id];
+        await DB.saveProduct({ ...p, isNew: false }); await DB.saveStore({ heroOrder: ids.filter((x) => x !== p.id), heroPlus: next });
         toast(`${p.name} quitado del carrusel`); renderHero();
       });
     });
@@ -1717,7 +1736,7 @@
   /* =======================================================================
      Configuración de la tienda
      ======================================================================= */
-  const PRESETS = [["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
+  const PRESETS = [["Vital", "#7ccf55", "#141414"], ["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
 
   // Acepta "@usuario", "usuario" o el link completo
   const fixUrl = (v, host) => {
@@ -1739,7 +1758,7 @@
               <label class="f">Nombre corto <small>(en el encabezado)</small><input name="shortName" value="${esc(d.shortName)}" maxlength="16"></label></div>
             <label class="f">Frase <small>(al lado del logo)</small><input name="tagline" value="${esc(d.tagline)}" placeholder="Ej: Almacén natural"></label>
             <div class="photo">
-              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/logo-192.png")}" alt=""></div>
+              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/vital/logo-vital.png")}" alt=""></div>
               <div class="photo__side">
                 <label class="drop">${icon("upload", 22)}<b>Subir logo</b><span>PNG o JPG cuadrado. Se optimiza solo.</span><input type="file" accept="image/*" id="logoIn" hidden></label>
                 <button type="button" class="btn btn--ghost btn--sm" id="logoReset" ${d.logo ? "" : "hidden"}>Usar el logo de ejemplo</button>
@@ -1791,7 +1810,7 @@
     const f = $("#cfg");
     const drawMini = () => {
       $("#mini").innerHTML = `
-        <div class="mini__head"><img src="${esc(d.logo || "img/logo-96.png")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
+        <div class="mini__head"><img src="${esc(d.logo || "img/vital/hojas.png")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
         <div class="mini__bar" style="background:${esc(d.colorBrand)}"><span>Todo</span><span>Novedades</span><span>Frutos secos</span></div>
         <div class="mini__body"><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div></div>
         <div class="mini__foot" style="background:${esc(d.colorDark)}"><b>${esc(d.name)}</b><span>${esc(d.address)} · ${esc(d.hours)}</span></div>`;
