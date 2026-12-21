@@ -60,23 +60,20 @@
   /* =======================================================================
      Ingreso
      ======================================================================= */
-  // Botón "Autocompletar" del ingreso: cuenta del equipo INNA (pedido de Nahuel, 21/12/2026).
-  // Ojo: queda a la vista en el código público, así que solo va en una tienda de demostración sin datos reales.
-  // En modo demo (sin servidor) completa la cuenta de prueba, porque esta no existe ahí.
-  const AUTOFILL = { email: "rubeking04@gmail.com", pass: "nahuel nico inna" };
-
+  // Botón "Autocompletar": solo con la cuenta de demostración (en esta rama no van credenciales reales).
   async function showLogin() {
     $("#shell").hidden = true; $("#login").hidden = false;
     const c = DB.demoCredentials;
-    $(".login__demo b").textContent = c ? "Acceso de demostración" : "Acceso rápido";
+    $(".login__demo b").textContent = "Acceso de demostración";
     $("#demoCreds").innerHTML = c ? `Email: <code>${esc(c.email)}</code> · Contraseña: <code>${esc(c.pass)}</code>` : "";
     $("#demoCreds").hidden = !c;
-    $("#fillDemo").hidden = false;
+    $(".login__demo").hidden = !c;
+    $("#fillDemo").hidden = !c;
     $("#loginForm").email.focus();
   }
 
   $("#fillDemo").addEventListener("click", () => {
-    const k = DB.demoCredentials || AUTOFILL;
+    const k = DB.demoCredentials; if (!k) return;
     const f = $("#loginForm"); f.email.value = k.email; f.pass.value = k.pass;
     f.querySelector("button[type=submit]").focus();
   });
@@ -95,8 +92,8 @@
   // Logo y nombre de la tienda también en el panel
   async function paintBrand() {
     const st = await DB.getStore(); const brand = $(".side__brand");
-    $("span", brand).textContent = st.shortName || "VITAL";
-    $("img", brand).src = st.logo || "img/vital/hojas.png";
+    $("span", brand).textContent = st.shortName || "TANDIET";
+    $("img", brand).src = st.logo || "img/tandiet/sello-t.svg";
   }
 
   async function start() {
@@ -1213,7 +1210,7 @@
     if (sec[0] === "pedidos" && !sec[1]) renderOrders();
     if (!sec[0] || sec[0] === "inicio") renderDashboard();
   }
-  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (sinter_, oui_, vital_...)
+  // Demo: otra pestaña (la tienda) guardó un pedido. Vale para cualquier marca (sinter_, oui_, vital_, tandiet_...)
   window.addEventListener("storage", (e) => { if (/_demo_db$/.test(e.key || "") && !$("#shell").hidden) checkNewOrders(); });
   // Con servidor: se revisa cada 30 segundos mientras el panel está abierto y a la vista
   if (DB.mode === "api") setInterval(() => { if (!$("#shell").hidden && document.visibilityState === "visible") checkNewOrders().catch(() => {}); }, 30000);
@@ -1312,7 +1309,7 @@
       <div class="page-head"><div><h2>Portada</h2><p class="muted">Productos del carrusel "Nuevo ingreso" del inicio, en el orden en que aparecen.</p></div>
         <a class="btn btn--ghost" href="./" target="_blank" rel="noopener">${icon("store", 18)} Ver en la tienda</a></div>
       <section class="card">
-        <p class="muted plus-help"><b>Novedades plus:</b> "destacada" se muestra con otro diseño y el sello "Elegido por Vital"; "oferta" muestra el descuento en grande (usa el precio anterior del producto). Las dos quedan más tiempo en pantalla y vuelven a aparecer entre las demás novedades.</p>
+        <p class="muted plus-help"><b>Novedades plus:</b> "destacada" se muestra con otro diseño y el sello "Elegido por Tandiet"; "oferta" muestra el descuento en grande (usa el precio anterior del producto). Las dos quedan más tiempo en pantalla y vuelven a aparecer entre las demás novedades.</p>
         <div class="add-row">${pickProduct(others, "Agregar un producto al carrusel…")}<button class="btn btn--primary" type="button" id="addSlide">${icon("plus", 18)} Agregar</button></div>
         ${slides.length ? `<ol class="slides">${slides.map((p, i) => `<li data-id="${p.id}">
           <span class="slides__n">${i + 1}</span>
@@ -1736,7 +1733,7 @@
   /* =======================================================================
      Configuración de la tienda
      ======================================================================= */
-  const PRESETS = [["Vital", "#7ccf55", "#141414"], ["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
+  const PRESETS = [["Tandiet", "#ef8a1f", "#262523"], ["Pistacho", "#c9d58b", "#213f2f"], ["Oliva", "#b8c46a", "#2f3b1c"], ["Terracota", "#e7b48f", "#5a2e1c"], ["Lavanda", "#c9c3e6", "#2e2a4f"], ["Miel", "#f0cf7a", "#3d2f12"], ["Menta", "#a9dcc4", "#173c33"]];
 
   // Acepta "@usuario", "usuario" o el link completo
   const fixUrl = (v, host) => {
@@ -1758,7 +1755,7 @@
               <label class="f">Nombre corto <small>(en el encabezado)</small><input name="shortName" value="${esc(d.shortName)}" maxlength="16"></label></div>
             <label class="f">Frase <small>(al lado del logo)</small><input name="tagline" value="${esc(d.tagline)}" placeholder="Ej: Almacén natural"></label>
             <div class="photo">
-              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/vital/logo-vital.png")}" alt=""></div>
+              <div class="photo__preview" id="logoPrev"><img class="photo__img" src="${esc(d.logo || "img/tandiet/sello.svg")}" alt=""></div>
               <div class="photo__side">
                 <label class="drop">${icon("upload", 22)}<b>Subir logo</b><span>PNG o JPG cuadrado. Se optimiza solo.</span><input type="file" accept="image/*" id="logoIn" hidden></label>
                 <button type="button" class="btn btn--ghost btn--sm" id="logoReset" ${d.logo ? "" : "hidden"}>Usar el logo de ejemplo</button>
@@ -1810,7 +1807,7 @@
     const f = $("#cfg");
     const drawMini = () => {
       $("#mini").innerHTML = `
-        <div class="mini__head"><img src="${esc(d.logo || "img/vital/hojas.png")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
+        <div class="mini__head"><img src="${esc(d.logo || "img/tandiet/sello-t.svg")}" alt=""><b>${esc(d.shortName)}</b><span style="color:${esc(d.colorDark)}">${esc(d.tagline)}</span></div>
         <div class="mini__bar" style="background:${esc(d.colorBrand)}"><span>Todo</span><span>Novedades</span><span>Frutos secos</span></div>
         <div class="mini__body"><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div><div class="mini__card"><i></i><b>Producto</b><span class="mini__btn" style="background:${esc(d.colorDark)}">VER Y PEDIR ›</span></div></div>
         <div class="mini__foot" style="background:${esc(d.colorDark)}"><b>${esc(d.name)}</b><span>${esc(d.address)} · ${esc(d.hours)}</span></div>`;

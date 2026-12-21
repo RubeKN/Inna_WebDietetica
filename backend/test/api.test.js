@@ -246,6 +246,6 @@ test("novedades plus: se guardan en la tienda, solo con tipos válidos, y llegan
 });
 
 test("se sirven las tipografías de la marca", async () => {
-  const r = await inject({ method: "GET", url: "/fonts/league-spartan-latin-wght-normal.woff2" });
+  const r = await inject({ method: "GET", url: "/fonts/barlow-latin-400-normal.woff2" });
   assert.equal(r.statusCode, 200); assert.equal(r.headers["content-type"], "font/woff2");
 });

@@ -32,26 +32,28 @@
 (() => {
   "use strict";
 
-  const KEY = "vital_demo_db";   // rama Dietética Vital: datos de demo propios
+  const KEY = "tandiet_demo_db";   // rama Tandiet Dietéticas: datos de demo propios
   const VERSION = 7;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
-  const DEMO_USER = { email: "demo@dieteticavital.com", pass: "demo1234", name: "Administrador" };
+  const DEMO_USER = { email: "demo@tandiet.com", pass: "demo1234", name: "Administrador" };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
-    name: "Dietética Vital", shortName: "VITAL", tagline: "Productos saludables en Tandil",
-    logo: "", colorBrand: "#7ccf55", colorDark: "#141414",
-    address: "Av. España 687, Tandil", hours: "Lunes a sábado de 9 a 13 y de 16 a 20:30 hs",
-    instagram: "https://www.instagram.com/dieteticavital.tandil/", facebook: "https://www.facebook.com/",   // Facebook: revisar el link real
+    name: "Tandiet Dietéticas", shortName: "TANDIET", tagline: "En la variedad está el gusto",
+    logo: "", colorBrand: "#ef8a1f", colorDark: "#262523",
+    // Dos locales: se separan con "|" y el nombre del local va entre paréntesis (lo usa la sección "Dos locales" del inicio)
+    address: "Sarmiento 615 (Centro) | Panamá 351, local 10 (Galería Carrefour)",
+    hours: "Consultá los horarios por WhatsApp",   // completar con los horarios reales
+    instagram: "https://www.instagram.com/tandiet1/", facebook: "https://www.facebook.com/p/Tandiet-100089160520685/",
     heroPlus: {},   // novedades plus de la portada: { idProducto: "destacada" | "oferta" }
     showCountdown: true, heroOrder: [],
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
-    banners: [{ id: "b1", visible: true, link: "cat:sin-tacc", title: "Productos", highlight: "sin TACC y sin azúcar",
-      subtitle: "Todo lo que buscás para comer sano, en un solo lugar", tags: "Sin TACC, Sin azúcar, Veganos", image: "", imageMobile: "" }],
+    banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Fraccionados y", highlight: "por kilo",
+      subtitle: "Llevate la cantidad justa, al alcance de todos", tags: "Frutos secos, Semillas, Cereales", image: "", imageMobile: "" }],
     autoCancelHours: 24   // pedidos sin confirmar se cancelan solos después de X horas (0 = nunca)
   };
   const withDefaults = (store) => ({ ...STORE_DEFAULTS, ...store });

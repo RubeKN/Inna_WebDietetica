@@ -1,0 +1,452 @@
+/* =========================================================
+   Tandiet Dietéticas: capa visual de la marca
+   Se carga después de styles.css. Solo cambia la estética.
+   Idea: el mostrador de Tandiet. Madera oscura, el sello naranja
+   de su logo (la tapita ondulada), letras gruesas e inclinadas como
+   las de su portada y frutos secos dibujados a línea.
+   ========================================================= */
+
+/* ---------- Tipografías (servidas desde el sitio) ---------- */
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); font-weight: 500 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-latin-700-normal.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+
+/* ---------- Paleta ---------- */
+:root {
+  --carbon: #262523;      /* centro del sello */
+  --madera: #3d2a1e;      /* mostrador */
+  --nogal: #5a3d28;
+  --naranja: #ef8a1f;     /* aro del sello */
+  --naranja-c: #f6a54c;
+  --naranja-o: #b85d0c;   /* naranja para textos chicos sobre claro */
+  --harina: #faf6f0;      /* fondo de la página */
+  --papel: #f3ebe0;       /* bandas suaves */
+  --blanco: #ffffff;
+  --pistacho: #a2b84c;    /* "nuevo" */
+
+  --ink: var(--carbon); --text: #2e2a26; --muted: #6d655c;
+  --green: var(--naranja-o); --green-dark: var(--carbon); --green-deep: var(--carbon); --green-soft: var(--papel);
+  --cream: var(--harina); --paper: var(--blanco); --red: #c4410f;
+  --border: #e8dfd3; --catbar-line: #3a3835;
+  --forest: var(--carbon); --nv-bg: var(--madera); --kraft: var(--papel);
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --serif: "Barlow", system-ui, sans-serif;
+  --sans: "Barlow", system-ui, sans-serif;
+  --r-sm: .5rem; --r-md: .9rem; --r-lg: 1.25rem; --pill: 999px;
+  --sello: polygon(100.0% 50.0%, 99.1% 52.4%, 97.0% 54.6%, 94.7% 56.6%, 93.5% 58.7%, 93.9% 61.0%, 95.2% 63.7%, 96.3% 66.6%, 96.2% 69.1%, 94.5% 71.0%, 91.6% 72.2%, 88.8% 73.2%, 86.9% 74.7%, 86.3% 76.9%, 86.5% 79.9%, 86.4% 83.0%, 85.4% 85.4%, 83.0% 86.4%, 79.9% 86.5%, 76.9% 86.3%, 74.7% 86.9%, 73.2% 88.8%, 72.2% 91.6%, 71.0% 94.5%, 69.1% 96.2%, 66.6% 96.3%, 63.7% 95.2%, 61.0% 93.9%, 58.7% 93.5%, 56.6% 94.7%, 54.6% 97.0%, 52.4% 99.1%, 50.0% 100.0%, 47.6% 99.1%, 45.4% 97.0%, 43.4% 94.7%, 41.3% 93.5%, 39.0% 93.9%, 36.3% 95.2%, 33.4% 96.3%, 30.9% 96.2%, 29.0% 94.5%, 27.8% 91.6%, 26.8% 88.8%, 25.3% 86.9%, 23.1% 86.3%, 20.1% 86.5%, 17.0% 86.4%, 14.6% 85.4%, 13.6% 83.0%, 13.5% 79.9%, 13.7% 76.9%, 13.1% 74.7%, 11.2% 73.2%, 8.4% 72.2%, 5.5% 71.0%, 3.8% 69.1%, 3.7% 66.6%, 4.8% 63.7%, 6.1% 61.0%, 6.5% 58.7%, 5.3% 56.6%, 3.0% 54.6%, 0.9% 52.4%, 0.0% 50.0%, 0.9% 47.6%, 3.0% 45.4%, 5.3% 43.4%, 6.5% 41.3%, 6.1% 39.0%, 4.8% 36.3%, 3.7% 33.4%, 3.8% 30.9%, 5.5% 29.0%, 8.4% 27.8%, 11.2% 26.8%, 13.1% 25.3%, 13.7% 23.1%, 13.5% 20.1%, 13.6% 17.0%, 14.6% 14.6%, 17.0% 13.6%, 20.1% 13.5%, 23.1% 13.7%, 25.3% 13.1%, 26.8% 11.2%, 27.8% 8.4%, 29.0% 5.5%, 30.9% 3.8%, 33.4% 3.7%, 36.3% 4.8%, 39.0% 6.1%, 41.3% 6.5%, 43.4% 5.3%, 45.4% 3.0%, 47.6% 0.9%, 50.0% 0.0%, 52.4% 0.9%, 54.6% 3.0%, 56.6% 5.3%, 58.7% 6.5%, 61.0% 6.1%, 63.7% 4.8%, 66.6% 3.7%, 69.1% 3.8%, 71.0% 5.5%, 72.2% 8.4%, 73.2% 11.2%, 74.7% 13.1%, 76.9% 13.7%, 79.9% 13.5%, 83.0% 13.6%, 85.4% 14.6%, 86.4% 17.0%, 86.5% 20.1%, 86.3% 23.1%, 86.9% 25.3%, 88.8% 26.8%, 91.6% 27.8%, 94.5% 29.0%, 96.2% 30.9%, 96.3% 33.4%, 95.2% 36.3%, 93.9% 39.0%, 93.5% 41.3%, 94.7% 43.4%, 97.0% 45.4%, 99.1% 47.6%);
+  /* madera: vetas finas y luz de mostrador */
+  --veta: repeating-linear-gradient(93deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 11px),
+          repeating-linear-gradient(87deg, rgba(0, 0, 0, .09) 0 1px, transparent 1px 27px),
+          linear-gradient(180deg, #45301f 0%, #3a281c 60%, #33231a 100%);
+}
+
+/* ---------- Base ---------- */
+html { background: var(--carbon); }
+body { font-family: var(--sans); background: var(--harina); color: var(--text); }
+.main { overflow-x: clip; }
+::selection { background: var(--naranja); color: var(--carbon); }
+:focus-visible { outline: 2.5px solid var(--naranja-o); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--sans); }
+
+/* Títulos: letras gruesas e inclinadas, como el cartel de su portada */
+.prow__head h2, .reviews__title, .page__title, .pdp h1, .success h1, .info h1, .atajos__head h2 {
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .005em; color: var(--carbon); line-height: .92;
+}
+.eyebrow, .atajos__nota, .info__eyebrow {
+  font-family: var(--sans); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--naranja-o); font-size: 1rem;
+}
+.eyebrow { display: inline-block; margin-bottom: .3rem; }
+.eyebrow--red { color: var(--red); }
+
+/* ---------- Marquesina: naranja del sello ---------- */
+.marquee { background: var(--naranja); color: var(--carbon); font-size: .84rem; font-weight: 600; }
+.marquee__track b { color: var(--carbon); font-weight: 800; }
+
+/* ---------- Encabezado ---------- */
+.header { background: var(--blanco); box-shadow: none; border-bottom: 0; }
+.logo__lockup { display: block; height: 3.1rem; width: auto; }
+.header .header__row .icon-btn { color: var(--carbon); }
+.header .header__row .icon-btn:hover { background: var(--papel); }
+.cart-btn__count { background: var(--naranja); color: var(--carbon); font-weight: 800; box-shadow: 0 0 0 2px var(--blanco); }
+.header .header__row .menu-btn { background: var(--naranja); color: var(--carbon); border-radius: var(--pill); }
+.header .header__row .menu-btn:hover { background: var(--naranja-c); }
+.header .header__row .menu-btn svg { stroke-width: 2.4; }
+.header .header__contact { color: var(--carbon); border: 1.5px solid var(--carbon); border-radius: var(--pill); font-weight: 600; }
+.header .header__contact:hover { background: var(--carbon); color: var(--blanco); }
+
+.search { background: var(--harina); border: 1.5px solid var(--border); border-radius: var(--pill); }
+.search:focus-within { background: var(--blanco); border-color: var(--naranja); box-shadow: 0 0 0 .25rem rgba(239, 138, 31, .22); }
+.search svg { color: var(--naranja-o); }
+.search__suggest { background: var(--blanco); border-radius: var(--r-md); border-color: var(--border); color: var(--text); }
+.search__suggest a:hover, .search__suggest a.hl { background: var(--papel); }
+.search__suggest small { color: var(--red); }
+
+/* Barra de categorías: carbón, con la línea naranja debajo de la activa */
+.catbar { background: var(--carbon); box-shadow: none; }
+.chip { color: #efe7dc; font-weight: 500; }
+.chip:hover { color: var(--blanco); }
+.chip::after { left: 1.25rem; right: 1.25rem; height: .22rem; border-radius: var(--pill); background: var(--naranja); }
+.chip.active { color: var(--blanco); font-weight: 700; }
+.chip--offer, .chip--offer.active { color: var(--naranja-c); font-weight: 700; }
+.chip--offer::after { background: var(--naranja-c); }
+.catbar__arrow { background: var(--carbon); color: var(--blanco); }
+@media (hover: hover) { .catbar__arrow:hover { background: var(--naranja); color: var(--carbon); } }
+.search--bar, .header.is-scrolled .search--bar { background: #34322f; border-color: #4a4743; border-radius: var(--pill); color: var(--blanco); }
+.search--bar input { color: var(--blanco); }
+.search--bar input::placeholder { color: #b9b1a6; }
+.search--bar svg { color: var(--naranja-c); }
+@media (max-width: 640px) {
+  .catbar, .catbar__main, .catbar__toggle { background: var(--carbon); }
+  .catbar__toggle { font-weight: 700; color: var(--blanco); }
+  .catbar__current { color: var(--naranja-c); }
+  .catbar__menu { background: var(--carbon); }
+  .catmenu__item { color: #efe7dc; }
+  .catmenu__item.active { background: #34322f; color: var(--blanco); box-shadow: inset .25rem 0 0 var(--naranja); }
+  .logo__lockup { height: 2.5rem; }
+}
+
+/* ---------- Botones ---------- */
+.btn, .btn--gold { background: var(--carbon); color: var(--blanco); border-radius: var(--pill); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.btn:hover, .btn--gold:hover { background: var(--naranja-o); }
+.btn--ghost { background: transparent; color: var(--carbon); border: 1.5px solid var(--carbon); }
+.btn--ghost:hover { background: var(--papel); }
+.btn--wa { background: #1f8f4c; color: #fff; }
+.btn--wa:hover { background: #17733c; }
+.btn[disabled] { background: #d6cec3; color: #6f675e; }
+
+/* =========================================================
+   Portada: el mostrador de madera con frutos dibujados,
+   el producto dentro del sello ondulado y el precio en la mancha naranja.
+   ========================================================= */
+.carousel--bold { background: var(--madera); background-image: var(--veta); color: var(--blanco); position: relative; isolation: isolate; }
+.carousel--bold::before {   /* frutos secos dibujados a línea, como en su portada */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/tandiet/frutos-blanco.svg") 0 0 / 30rem auto repeat; opacity: .1;
+}
+.carousel--bold::after {    /* luz cálida detrás del sello */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 73% 48%, rgba(239, 138, 31, .28) 0, rgba(239, 138, 31, 0) 24rem);
+}
+.carousel--bold .slide, .carousel--bold .slide--alt { background: transparent; }
+.nv__left { border-right: 0; }
+.nv__brand { color: var(--naranja-c); font-family: var(--sans); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; text-transform: none; align-items: center; gap: .55rem; }
+.nv__brand span { color: var(--naranja-c); letter-spacing: 0; font-weight: 600; }
+.nv__brand img { width: 1.6rem; height: auto; }
+.nv__title { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--blanco); line-height: .86; letter-spacing: 0;
+  font-size: min(7rem, calc(100cqi / (var(--len, 8) * .5))); }
+.nv__title span { display: block; color: var(--blanco); -webkit-text-stroke: 0; text-shadow: 0 .06em 0 rgba(0, 0, 0, .25); }
+.nv__title em { display: block; font-style: italic; font-weight: 800; color: var(--naranja); font-size: .5em; letter-spacing: .01em; line-height: 1; margin-top: .12em; }
+.nv__desc { color: #eadfd0; font-size: 1.1rem; font-weight: 400; max-width: 30rem; }
+.nv__btn { background: var(--naranja); color: var(--carbon); border-radius: var(--pill); font-weight: 700; font-size: 1rem; padding-inline: 1.7rem; }
+.nv__btn:hover { background: var(--naranja-c); }
+.nv__link { color: var(--blanco); font-weight: 600; border-bottom: 2px solid var(--naranja); }
+.carousel--bold .carousel__arrow { color: var(--blanco); opacity: .75; }
+.carousel--bold .carousel__arrow:hover { opacity: 1; }
+.carousel--bold .carousel__dots button { background: rgba(255, 255, 255, .2); border-radius: var(--pill); }
+.carousel--bold .carousel__dots button span { background: var(--naranja); }
+
+/* Celular: la foto en un plato blanco con el aro del sello */
+.nv__photo { background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .25rem var(--carbon), 0 0 0 .55rem var(--naranja); overflow: hidden; }
+.nv__photo img { object-fit: cover; padding: 0; }
+.nv__price small { color: var(--naranja-c); font-family: var(--sans); font-size: .9rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.nv__price b { color: var(--blanco); font-family: var(--display); font-style: italic; font-weight: 800; letter-spacing: 0; }
+.nv__price span { color: #eadfd0; }
+
+.nv__nota { display: none; }
+@media (min-width: 1024px) {
+  /* el sello: aro ondulado naranja con borde carbón */
+  .nv__glow { inset: 4%; border-radius: 0; background: var(--carbon); clip-path: var(--sello); transform: rotate(-6deg); opacity: 1; filter: none; z-index: -2; }
+  .nv__glow::after { content: ""; position: absolute; inset: 3.2%; background: var(--naranja); clip-path: var(--sello); }
+  /* centro carbón y el plato blanco con el producto */
+  .nv__disc { inset: 14%; border-radius: 50%; background: var(--carbon); box-shadow: 0 1.75rem 3rem -1rem rgba(0, 0, 0, .55); }
+  .nv__prod { inset: 17.5%; border-radius: 50%; overflow: hidden; clip-path: none; mix-blend-mode: normal; background: var(--blanco); }
+  .nv__prod img { object-fit: cover; filter: none; }
+  .nv__floor { display: none; }
+  /* las tres hojas del logo asomando arriba */
+  .nv__stage::after { content: ""; position: absolute; right: 13%; top: -1%; width: 23%; aspect-ratio: 106 / 102; z-index: 2; pointer-events: none;
+    background: url("../img/tandiet/hojas.svg") center / contain no-repeat; transform: rotate(8deg); }
+  /* el precio, en la mancha naranja de su cartel */
+  .nv__tag { background: url("../img/tandiet/mancha.svg") center / 100% 100% no-repeat; color: var(--carbon); border: 0; border-radius: 0; box-shadow: none;
+    right: -6%; top: auto; bottom: 9%; width: 11rem; padding: 1.3rem 1rem 1.2rem; transform: rotate(-5deg); filter: drop-shadow(0 .6rem .9rem rgba(0, 0, 0, .35)); }
+  .nv__tag small { font-family: var(--sans); font-size: .85rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--carbon); }
+  .nv__tag s { color: rgba(38, 37, 35, .7); }
+  .nv__tag b { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 2.3rem; letter-spacing: 0; line-height: .95; }
+  .nv__tag em { font-weight: 600; opacity: .85; }
+  /* nota con flecha hacia el producto */
+  .nv__nota { display: block; position: absolute; left: -14%; top: 8%; z-index: 3; font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase;
+    font-size: 1.6rem; line-height: 1; color: var(--naranja); transform: rotate(-8deg); white-space: nowrap; }
+  .nv__nota::after { content: ""; position: absolute; left: 55%; top: 115%; width: 3.6rem; height: 3.2rem; transform: rotate(10deg);
+    background: url("../img/tandiet/flecha.svg") center / contain no-repeat; opacity: .85; }
+}
+@media (max-width: 640px) {
+  .carousel--bold::before { background-size: 18rem auto; }
+  .carousel--bold::after { background: radial-gradient(circle at 78% 40%, rgba(239, 138, 31, .3) 0, rgba(239, 138, 31, 0) 10rem); }
+  .nv__title { font-size: min(3rem, calc(100cqi / (var(--len, 8) * .5))); }
+  .nv__brand { font-size: .95rem; }
+  .nv__brand img { width: 1.3rem; }
+}
+
+/* ---------- Beneficios ---------- */
+.benefits { background: var(--blanco); border: 0; border-radius: var(--r-lg); margin-top: 1.75rem; box-shadow: 0 .5rem 1.5rem -1rem rgba(38, 37, 35, .3); }
+.benefit { color: var(--carbon); font-weight: 600; }
+.benefit + .benefit { border-left: 1px solid var(--border); }
+.benefit span { color: var(--carbon); background: var(--naranja); clip-path: var(--sello); border-radius: 0; width: 2.4rem; height: 2.4rem; display: inline-grid; place-items: center; }
+.benefit span svg { width: 1.05rem; height: 1.05rem; }
+@media (max-width: 640px) { .benefit:nth-child(n+3) { border-top: 1px solid var(--border); } }
+
+/* ---------- Encontrá lo tuyo: cada atajo es un sellito ---------- */
+.atajos { margin-top: 3.25rem; }
+.atajos__head { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.atajos__head h2 { margin: 0; font-size: clamp(2.2rem, 3.6vw, 3.3rem); order: 1; }
+.atajos__nota { order: 2; margin: 0 0 .45rem; }
+.atajos__list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 1fr); gap: 1rem; overflow-x: auto; scrollbar-width: none; padding: .5rem .25rem 1rem; }
+.atajos__list::-webkit-scrollbar { display: none; }
+.atajo { display: grid; justify-items: center; gap: .7rem; text-align: center; color: var(--carbon); }
+.atajo__ico { width: 7.25rem; aspect-ratio: 1; display: grid; place-items: center; clip-path: var(--sello);
+  background: radial-gradient(circle, var(--blanco) 0 58%, var(--carbon) 58.6% 64%, var(--naranja) 64.6%); transition: transform .2s ease; }
+.atajo__ico img { width: 3.4rem; height: 3.4rem; }
+.atajo__txt { font-weight: 600; font-size: .95rem; line-height: 1.15; max-width: 8rem; }
+.atajo:hover .atajo__ico { transform: rotate(-12deg); }
+@media (max-width: 640px) { .atajos__list { grid-auto-columns: 6.25rem; } .atajo__ico { width: 5.6rem; } .atajo__ico img { width: 2.6rem; height: 2.6rem; } .atajo__txt { font-size: .82rem; } }
+@media (prefers-reduced-motion: reduce) { .atajo__ico { transition: none; } }
+
+/* ---------- Filas de productos ---------- */
+.prow__head h2 { font-size: clamp(2.2rem, 3.6vw, 3.3rem); }
+.prow__link, .section__head a { color: var(--carbon); font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--naranja); padding-bottom: .1rem; }
+.prow__link:hover { color: var(--naranja-o); }
+.prow__arrow { color: var(--carbon); }
+.pcard__img { background: var(--blanco); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--border); }
+.pcard__img .out { background: rgba(250, 246, 240, .85); color: var(--carbon); }
+.pcard__badge { background: var(--naranja); color: var(--carbon); font-weight: 800; font-family: var(--display); font-style: italic; font-size: 1.05rem; border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%; padding: .3rem .7rem; }
+.pcard__badge--new { background: var(--pistacho); color: var(--carbon); }
+.pcard__name, .card__name, .line__name { font-family: var(--sans); letter-spacing: 0; }
+.pcard__name { font-weight: 600; color: var(--carbon); font-size: 1.02rem; }
+.pcard__variant, .pcard__other, .pcard__old { color: var(--muted); }
+.pcard__now b { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.45rem; color: var(--carbon); letter-spacing: 0; }
+.pcard__now span { color: var(--naranja-o); font-weight: 600; }
+.pcard__add, .card .btn { background: var(--carbon); color: var(--blanco); border-radius: var(--pill); text-transform: none; letter-spacing: 0; font-weight: 700; font-size: .95rem; }
+.pcard__add:hover, .card .btn:hover { background: var(--naranja); color: var(--carbon); }
+@media (max-width: 640px) { .pcard__add { font-size: .85rem; } }
+.countdown--inline { background: var(--carbon); border: 0; border-radius: var(--pill); padding: .375rem 1rem; color: var(--blanco); }
+.countdown__title { color: var(--naranja-c); font-family: var(--sans); font-size: .9rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.countdown__nums b { color: var(--blanco); font-family: var(--display); font-style: italic; font-weight: 800; }
+.countdown__nums small { color: #c9bfb2; }
+.countdown__nums i { color: var(--naranja); }
+
+/* ---------- Banner: carbón con frutos naranja y la mancha ---------- */
+.promo__slide { border-radius: var(--r-lg); }
+.promo__slide--text { background: var(--carbon) url("../img/tandiet/frutos-naranja.svg") 0 0 / 26rem auto repeat; border: 0; color: var(--blanco); position: relative; isolation: isolate; }
+.promo__slide--text::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(38, 37, 35, .86); width: auto; opacity: 1; transform: none; }
+.promo__slide--text::after { background: none; }
+.promo__pic { mix-blend-mode: normal; background: var(--blanco); border-radius: 50%; box-shadow: 0 0 0 .25rem var(--naranja); overflow: hidden; }
+.promo__slide--text .promo__side .promo__pic { height: auto; aspect-ratio: 1; }
+.promo__pic img { padding: 12%; }
+.promo__title { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--blanco); letter-spacing: 0; }
+.promo__hl span { background: url("../img/tandiet/mancha.svg") center / 100% 100% no-repeat; color: var(--carbon); font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0; border-radius: 0; padding: .2rem 1.6rem .3rem; }
+.promo__sub { text-transform: none; letter-spacing: 0; color: #eadfd0; font-weight: 500; }
+.promo__tags i { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--blanco); border-color: rgba(255, 255, 255, .5); background: transparent; }
+.promo__cta { color: var(--naranja-c); border-bottom-color: var(--naranja); font-weight: 700; }
+.promo__dots button.on { background: var(--carbon); }
+
+/* ---------- Comentarios ---------- */
+.reviews { --rv-bg: var(--papel); position: relative; }
+.reviews > * { position: relative; z-index: 1; }
+.reviews__title { font-size: clamp(2.2rem, 3.6vw, 3.3rem); text-wrap: balance; }
+.reviews .rv, .rv { background: var(--blanco); border: 0; border-radius: var(--r-lg); box-shadow: none; }
+.rv__head b, .rv__title { color: var(--carbon); font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.rv__star.on { color: var(--naranja); }
+.rv__star { color: #e6dccf; }
+.reviews__dots button { border-color: var(--carbon); }
+.reviews__dots button.active { background: var(--carbon); }
+.reviews__arrow { color: var(--carbon); }
+
+/* ---------- Pie: carbón, con el borde ondulado del sello arriba ---------- */
+.footer { background: var(--carbon); color: #d8cfc3; padding-top: 0; margin-top: 0; }
+.footer__brotes { position: relative; z-index: 2; height: .8rem; margin-top: -.8rem; background: radial-gradient(circle at 50% 100%, var(--carbon) 0 .78rem, transparent .82rem) center bottom / 1.6rem .8rem repeat-x; }
+.footer .footer__grid { padding-top: 2.5rem; }
+.footer__logo { width: 9.5rem; height: auto; display: block; }
+.footer p { color: #c3b9ac; }
+.footer h4 { color: var(--naranja); font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; font-size: 1.2rem; }
+.footer a { color: #f5eee5; }
+.footer a:hover { color: var(--naranja-c); }
+.footer__bottom { color: #9b9186; border-top-color: rgba(255, 255, 255, .12); }
+.footer .social { color: #f5eee5; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
+.footer .social:hover { background: var(--naranja); color: var(--carbon); box-shadow: none; }
+@media (max-width: 640px) { .footer__logo { width: 7.5rem; } }
+
+/* ---------- Pedido, avisos, menú y carrito ---------- */
+.orderbar { background: var(--carbon); border-left: 0; border-radius: var(--pill); }
+.orderbar__info small { color: var(--naranja-c); }
+.orderbar__cta { background: var(--naranja); color: var(--carbon); border-radius: var(--pill); font-weight: 800; }
+.orderbar__main:hover .orderbar__cta { background: var(--naranja-c); }
+.orderpill { background: var(--carbon); }
+.orderpill__count { background: var(--naranja); color: var(--carbon); }
+.toast { background: var(--carbon); border-left: 0; border-radius: var(--r-md); color: #fff; max-width: calc(100% - 2rem); text-align: center; }
+.overlay { background: rgba(38, 37, 35, .5); }
+.drawer { background: var(--harina); }
+.drawer__head { background: var(--blanco); border-bottom: 1px solid var(--border); }
+.drawer__head h3, .menu-view__title { font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; color: var(--carbon); letter-spacing: 0; font-size: 1.5rem; }
+.drawer__foot { background: var(--blanco); border-top-color: var(--border); }
+.menu-list a { font-weight: 600; }
+.menu-list h5 { letter-spacing: 0; text-transform: none; font-family: var(--sans); font-weight: 600; color: var(--naranja-o); font-size: .95rem; }
+.line .ph { border-radius: var(--r-sm); background: var(--blanco) !important; }
+.free-ship { background: var(--papel); border-radius: var(--r-md); }
+.free-ship__bar { background: var(--blanco); border-radius: var(--pill); }
+.free-ship__bar div { background: var(--naranja); border-radius: var(--pill); }
+.row--total { font-weight: 800; color: var(--carbon); }
+.row--green { color: var(--naranja-o); }
+.qty { border: 1.5px solid var(--border); border-radius: var(--pill); background: var(--blanco); }
+
+/* ---------- Catálogo, ficha y checkout ---------- */
+.page { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.page__title { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+.breadcrumb { color: var(--muted); }
+.filters { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.filters h4 { letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--carbon); font-size: .95rem; }
+.filters input[type=checkbox], .option input { accent-color: var(--naranja-o); }
+.toolbar select { border-radius: var(--pill); border-color: var(--border); background-color: var(--blanco); }
+.card { background: transparent; border: 0; padding: 0; }
+.card:hover { transform: none; box-shadow: none; }
+.card__img { border-radius: var(--r-lg); }
+.card__img.has-img { background: var(--blanco) !important; box-shadow: inset 0 0 0 1px var(--border); }
+.card__body { padding: .75rem .25rem .25rem; }
+.card__kicker { letter-spacing: 0; text-transform: none; font-family: var(--sans); font-size: .85rem; font-weight: 600; opacity: 1; }
+.card__kicker--tag { color: var(--naranja-o); }
+.card__name { font-weight: 600; color: var(--carbon); }
+.now { font-family: var(--display); font-style: italic; font-weight: 800; }
+.now--plain { color: var(--carbon); }
+.off { background: var(--naranja); color: var(--carbon); border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%; font-weight: 800; }
+.badge-new { background: var(--pistacho); color: var(--carbon); letter-spacing: 0; text-transform: none; font-weight: 700; border-radius: var(--pill); padding: .2rem .6rem; }
+.pdp__img { border-radius: var(--r-lg); }
+.pdp__img.has-img { background: var(--blanco) !important; border: 0; }
+.pdp__transfer { color: var(--naranja-o); font-weight: 700; }
+.label { letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--carbon); font-size: .95rem; }
+.tag { background: var(--papel); color: var(--carbon); font-weight: 600; border-radius: var(--pill); }
+.variant { border: 1.5px solid var(--border); background: var(--blanco); border-radius: var(--pill); font-weight: 600; }
+.variant.active { border-color: var(--carbon); background: var(--carbon); color: var(--blanco); }
+.bulkbox__quick button { border-radius: var(--pill); background: var(--blanco); }
+.bulkbox__quick button.on { background: var(--carbon); border-color: var(--carbon); color: var(--blanco); }
+.pdp__info div { background: var(--blanco); border: 0; border-radius: var(--r-md); }
+.pdp__info .ico { color: var(--naranja-o); }
+.panel { background: var(--blanco); border: 0; border-radius: var(--r-lg); }
+.panel h3 { font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; color: var(--carbon); letter-spacing: 0; font-size: 1.5rem; }
+.field input, .field textarea { border-radius: var(--r-sm); border-color: var(--border); background: var(--blanco); }
+.option { border: 1.5px solid var(--border); border-radius: var(--r-md); background: var(--blanco); }
+.option:has(input:checked) { border-color: var(--naranja-o); background: #fdf1e3; }
+.success__icon { color: var(--naranja-o); }
+
+/* ---------- Páginas informativas: el mostrador de madera ---------- */
+body.no-catbar { background: var(--madera); background-image: var(--veta); }
+body.no-catbar .main { background: url("../img/tandiet/frutos-tenue.svg") 0 0 / 30rem auto repeat; }
+body.no-catbar .page { border: 0; }
+body.no-catbar .info h1 { color: #fff; font-size: clamp(2.8rem, 6vw, 4.6rem); }
+.info__eyebrow { color: var(--naranja-c); }
+body.no-catbar .info-list span { letter-spacing: 0; text-transform: none; font-weight: 700; font-size: .9rem; color: var(--naranja-c); }
+body.no-catbar .steps li::before { background: var(--naranja); color: var(--carbon); clip-path: var(--sello); border-radius: 0; font-family: var(--display); font-style: italic; font-weight: 800; }
+.info-cards li { border-radius: var(--r-md); border-top-color: var(--naranja); }
+body.no-catbar .info summary::after { color: var(--naranja); }
+.info__cta { background: var(--naranja); color: var(--carbon); border-radius: var(--pill); font-weight: 800; }
+.info__cta:hover { background: var(--naranja-c); }
+body.no-catbar .back-btn { border-radius: var(--pill); }
+body.no-catbar .footer { background: var(--carbon); }
+@media (max-width: 640px) { body.no-catbar .main { background-size: 18rem auto; } }
+
+/* =========================================================
+   Novedades plus (se eligen en el panel, en Portada)
+   Destacada: carbón, con frutos naranja, "Elegido por Tandiet".
+   Oferta: naranja del sello, el descuento en un sello carbón.
+   ========================================================= */
+.carousel--bold .slide--plus { position: relative; isolation: isolate; }
+.carousel--bold .slide--destacada { background: var(--carbon); }
+.carousel--bold .slide--destacada::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 73% 48%, rgba(239, 138, 31, .35) 0, rgba(239, 138, 31, 0) 22rem); }
+.carousel--bold .slide--destacada::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/tandiet/frutos-naranja.svg") 0 0 / 30rem auto repeat; opacity: .14; }
+.slide--destacada .nv__nota { color: var(--naranja); }
+@media (min-width: 1024px) {
+  .slide--destacada .nv__glow { transform: rotate(6deg); }
+  .slide--destacada .nv__disc { box-shadow: 0 0 0 .2rem var(--naranja), 0 1.75rem 3rem -1rem rgba(0, 0, 0, .6); }
+}
+
+.carousel--bold .slide--oferta { background: var(--naranja); color: var(--carbon); }
+.carousel--bold .slide--oferta::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/tandiet/frutos-carbon.svg") 0 0 / 30rem auto repeat; opacity: .12; }
+.slide--oferta .nv__brand, .slide--oferta .nv__brand span { color: var(--carbon); }
+.slide--oferta .nv__brand img { filter: brightness(0) saturate(0); opacity: .85; }
+.slide--oferta .nv__title span { color: var(--carbon); text-shadow: none; }
+.slide--oferta .nv__title em { color: var(--blanco); text-shadow: 0 .05em 0 rgba(38, 37, 35, .35); }
+.slide--oferta .nv__desc { color: #3a2a1d; }
+.slide--oferta .nv__btn { background: var(--carbon); color: var(--blanco); }
+.slide--oferta .nv__btn:hover { background: var(--madera); }
+.slide--oferta .nv__link { color: var(--carbon); border-bottom-color: var(--carbon); }
+.slide--oferta .nv__nota { color: var(--carbon); }
+.slide--oferta .nv__nota::after { filter: brightness(0); }
+.slide--oferta .nv__price small { color: var(--carbon); }
+.slide--oferta .nv__price b, .slide--oferta .nv__price span { color: var(--carbon); }
+.slide--oferta .nv__photo { box-shadow: 0 0 0 .25rem var(--blanco), 0 0 0 .55rem var(--carbon); }
+.nv__off { position: absolute; right: -.6rem; top: -.6rem; z-index: 2; width: 3.2rem; aspect-ratio: 1; display: grid; place-items: center;
+  background: var(--carbon); color: var(--blanco); font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.05rem; clip-path: var(--sello); }
+.slide--oferta .nv__photo { overflow: visible; }
+.slide--oferta .nv__photo img { border-radius: 50%; }
+@media (min-width: 1024px) {
+  .slide--oferta .nv__glow { background: var(--carbon); }
+  .slide--oferta .nv__glow::after { background: var(--blanco); }
+  .nv__tag--off { background: var(--carbon); color: var(--blanco); width: 10.5rem; right: -4%; top: 0; bottom: auto; padding: 0; aspect-ratio: 1; border-radius: 0;
+    clip-path: var(--sello); filter: none; transform: rotate(-8deg); gap: 0; justify-content: center; }
+  .nv__tag--off b { font-size: 3rem; line-height: .9; color: var(--naranja); }
+  .nv__tag--off s { font-size: .85rem; opacity: .7; color: var(--blanco); }
+  .nv__tag--off em { font-family: var(--display); font-style: italic; font-size: 1.4rem; font-weight: 800; opacity: 1; }
+}
+.carousel--bold[data-kind="oferta"] .carousel__arrow { color: var(--carbon); }
+.carousel--bold[data-kind="oferta"] .carousel__dots button { background: rgba(38, 37, 35, .2); }
+.carousel--bold[data-kind="oferta"] .carousel__dots button span { background: var(--carbon); }
+
+/* Celular y tablet: el plato siempre es un círculo perfecto, aunque la oferta deje salir el sello del borde */
+@media (max-width: 1023px) {
+  .nv__photo { height: auto; aspect-ratio: 1; min-height: 0; flex: none; }
+  .slide--oferta .nv__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+
+/* =========================================================
+   Nuestros locales: los dos mostradores de Tandiet
+   ========================================================= */
+.locales { position: relative; isolation: isolate; margin: 3.5rem 0 0; padding: clamp(2.5rem, 5vw, 4.5rem) 0; background: var(--madera); background-image: var(--veta); color: var(--blanco); }
+.locales::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("../img/tandiet/frutos-blanco.svg") 0 0 / 30rem auto repeat; opacity: .08; }
+.locales__in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.locales__intro { display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding-right: 1rem; }
+.locales__sello { width: 7.5rem; height: auto; transform: rotate(-6deg); }
+.locales h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; line-height: .88; font-size: clamp(2.6rem, 4.4vw, 4rem); color: var(--blanco); }
+.locales h2 span { display: block; color: var(--naranja); }
+.locales__intro p { margin: 0; color: #eadfd0; line-height: 1.5; max-width: 26rem; }
+.locales__wa { align-self: flex-start; color: var(--blanco); font-weight: 700; border-bottom: 2px solid var(--naranja); padding-bottom: 2px; }
+.locales__wa:hover { color: var(--naranja-c); }
+.local { position: relative; display: flex; flex-direction: column; gap: .6rem; padding: 1.6rem 1.5rem 1.5rem; background: var(--harina); color: var(--text); border-radius: var(--r-lg);
+  box-shadow: 0 1.25rem 2.25rem -1.5rem rgba(0, 0, 0, .6); }
+.local__pin { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; background: var(--naranja); color: var(--carbon); clip-path: var(--sello); }
+.local h3 { margin: .25rem 0 0; font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 2rem; line-height: .95; color: var(--carbon); }
+.local__dir { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--carbon); }
+.local__hrs { margin: 0; font-size: .92rem; color: var(--muted); line-height: 1.45; }
+.local::after { content: ""; position: absolute; right: 1.1rem; bottom: 1rem; width: 4.5rem; height: 4.5rem; pointer-events: none;
+  background: url("../img/tandiet/almendra-naranja.svg") center / contain no-repeat; transform: rotate(24deg); opacity: .9; }
+.local + .local::after { background-image: url("../img/tandiet/nuez-naranja.svg"); transform: rotate(-12deg); }
+.local__btn { margin-top: .6rem; align-self: flex-start; background: var(--carbon); color: var(--blanco); border-radius: var(--pill); padding: .7rem 1.4rem; font-weight: 700; font-size: .95rem; }
+.local__btn:hover { background: var(--naranja); color: var(--carbon); }
+@media (max-width: 1000px) {
+  .locales__in { grid-template-columns: 1fr 1fr; }
+  .locales__intro { grid-column: 1 / -1; padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .locales__in { grid-template-columns: 1fr; }
+  .locales__sello { width: 5.5rem; }
+  .local { padding: 1.3rem 1.25rem; }
+}
+
+/* Nosotros: el sello grande */
+.tandiet-sello { margin: 0 0 1.5rem; width: min(15rem, 60%); }
+.tandiet-sello img { display: block; width: 100%; height: auto; transform: rotate(-4deg); }
+.locales + .container > .reviews { margin-top: 0; }
+.reviews__dots { margin-bottom: .9rem; }
+@media (min-width: 1024px) { .slide--oferta .nv__stage::after { display: none; } }

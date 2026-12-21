@@ -1,0 +1,31 @@
+/* =========================================================
+   Panel de administración: paleta de Tandiet Dietéticas
+   Solo colores y logo. Tipografías y diseño del molde intactos.
+   ========================================================= */
+:root {
+  --forest: #262523;        /* carbón del sello: barra lateral y botón principal */
+  --forest-2: #5a3d28;      /* madera */
+  --pistachio: #ef8a1f;     /* naranja del sello: menú activo y acentos */
+  --pistachio-soft: #fbeedd;
+  --ink: #262523;
+  --text: #2e2a26;
+  --muted: #6d655c;
+  --bg: #f7f3ec;
+  --card: #ffffff;
+  --border: #e8dfd3;
+  --red: #c4410f;
+  --bar: #f2a24f;
+  --bar-hi: #262523;
+}
+.tbl td, .pitem, .oitem, .citem, .toggle, .hist li, .stock-list li, .rv-item__foot { border-bottom-color: #efe7dc; }
+.pitem:hover, .oitem:hover, .row-link:hover td, .olist-foot { background: #fbf8f3; }
+.st--done, .pb, .otabs button span { background: #efe7dc; color: #625a51; }
+.drop { border-color: #e3d3bf; }
+.top { background: rgba(247, 243, 236, .94); }
+.login__brand img { height: 4rem; width: auto; }
+.side__brand small { color: var(--pistachio); }
+/* Portada: novedades plus */
+.plus-help { margin: 0 0 1rem; font-size: .86rem; line-height: 1.45; }
+.slides__act { align-items: center; }
+.select--plus { width: auto; min-width: 9.5rem; padding-block: .375rem; font-size: .84rem; margin-right: .375rem; }
+.select--plus.is-on { border-color: var(--forest); background-color: var(--pistachio-soft); font-weight: 700; color: var(--ink); }

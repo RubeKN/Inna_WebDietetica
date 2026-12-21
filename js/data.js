@@ -2,7 +2,7 @@
 // Precios en pesos argentinos. `image` (opcional): foto del producto en img/productos/; si no hay, se muestra el ícono. `variants` define presentaciones con multiplicador de precio.
 
 window.STORE = {
-  name: "Dietética Vital",
+  name: "Tandiet Dietéticas",
   whatsapp: "5492494371168", // WhatsApp de la tienda: 249 437-1168 (fijo, ver WHATSAPP en js/app.js)
   city: "Tandil",
   heroPlus: { 22: "destacada", 38: "oferta" }, // novedades plus de la portada: { idProducto: "destacada" | "oferta" }

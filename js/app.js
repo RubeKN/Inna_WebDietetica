@@ -540,7 +540,7 @@
 
   // Novedades plus ("destacada" u "oferta"): tienen otro diseño, quedan más tiempo
   // en pantalla y vuelven a aparecer entre las novedades comunes.
-  const PLUS_LABEL = { destacada: "Elegido por Vital", oferta: "Novedad en oferta" };
+  const PLUS_LABEL = { destacada: "Elegido por Tandiet", oferta: "Novedad en oferta" };
   // Se guardan en la configuración de la tienda (STORE.heroPlus = { idProducto: "destacada" | "oferta" })
   const plusKind = (p) => {
     const k = (STORE.heroPlus && STORE.heroPlus[p.id]) || "";
@@ -573,7 +573,7 @@
       return `<article class="slide${kind ? ` slide--plus slide--${kind}` : ""}" data-i="${i}" data-kind="${kind}" data-delay="${kind ? 8000 : 5500}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
         <div class="container nv">
           <div class="nv__left">
-            <div class="nv__brand"><img src="img/vital/hoja-par.svg" width="34" height="26" alt=""> <span>${kind ? PLUS_LABEL[kind] : "Recién llegado"}</span></div>
+            <div class="nv__brand"><img src="img/tandiet/almendra.svg" width="26" height="26" alt=""> <span>${kind ? PLUS_LABEL[kind] : "Recién llegado"}</span></div>
             <h2 class="nv__title" style="--len:${Math.max(7, ...p.name.split(" ").map((w) => w.length))}"><span>${esc(first)}</span>${rest.length ? `<em>${esc(rest.join(" "))}</em>` : ""}</h2>
             <p class="nv__desc">${esc(p.desc)}</p>
             <div class="nv__ctas">
@@ -811,26 +811,35 @@
     if (!reduceMotion) promoTimer = setInterval(() => { if (!document.querySelector(".promo")) return clearInterval(promoTimer); go(cur + 1); }, 6500);
   }
 
-  // Dietética Vital: el local (foto, dirección, horarios y cómo llegar)
-  function visitHTML() {
-    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((STORE.name || "") + " " + (STORE.address || ""))}`;
-    return `<section class="visit">
-      <div class="visit__photo"><img src="img/vital/frente.webp" alt="Frente del local de ${esc(STORE.name)}" loading="lazy"></div>
-      <div class="visit__card">
-        <img class="visit__art" src="img/vital/hojas.png" alt="" aria-hidden="true">
-        <span class="visit__kicker">Visitanos</span>
-        <h2>Te esperamos en el local</h2>
-        <p>Encontrá legumbres y semillas a granel, productos sin TACC y sin azúcar, y suplementos. Te asesoramos en lo que necesites.</p>
-        <ul class="visit__data">
-          <li><b>Dirección</b><span>${esc(STORE.address)}</span></li>
-          <li><b>Horarios</b><span>${esc(STORE.hours)}</span></li>
-        </ul>
-        <div class="visit__ctas">
-          <a class="btn visit__btn" href="${maps}" target="_blank" rel="noopener">Cómo llegar</a>
-          <a class="visit__link" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+  // Tandiet: sus dos locales. Salen de la dirección de la tienda, separados con "|";
+  // lo que va entre paréntesis es el nombre del local. Ej.: "Sarmiento 615 (Centro) | Panamá 351, local 10 (Galería Carrefour)"
+  function localesList() {
+    return String(STORE.address || "").split("|").map((x) => x.trim()).filter(Boolean).map((x, i) => {
+      const m = x.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      return { name: m ? m[2] : (i ? `Local ${i + 1}` : "Local"), dir: m ? m[1] : x };
+    });
+  }
+  function localesHTML() {
+    const list = localesList();
+    if (!list.length) return "";
+    const city = STORE.city || "Tandil";
+    const pin = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+    return `<section class="locales" aria-labelledby="localesTitle">
+      <div class="container locales__in">
+        <div class="locales__intro">
+          <img class="locales__sello" src="img/tandiet/sello.svg" width="120" height="127" alt="" aria-hidden="true">
+          <h2 id="localesTitle">${list.length > 1 ? `${list.length === 2 ? "Dos" : list.length} locales` : "Nuestro local"} <span>en ${esc(city)}</span></h2>
+          <p>Vení a elegir en el mostrador: frutos secos, semillas, cereales y mucho más, fraccionado y por kilo.</p>
+          <a class="locales__wa" href="${waLink("Hola! Quería hacer una consulta")}" target="_blank" rel="noopener">Consultanos por WhatsApp</a>
         </div>
+        ${list.map((l) => `<article class="local">
+          <span class="local__pin">${pin}</span>
+          <h3>${esc(l.name)}</h3>
+          <p class="local__dir">${esc(l.dir)}</p>
+          ${STORE.hours ? `<p class="local__hrs">${esc(STORE.hours)}</p>` : ""}
+          <a class="local__btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.dir}, ${city}`)}" target="_blank" rel="noopener">Cómo llegar</a>
+        </article>`).join("")}
       </div>
-      <div class="visit__photo visit__photo--sm"><img src="img/vital/gondola.webp" alt="Góndola con productos a granel" loading="lazy"></div>
     </section>`;
   }
 
@@ -847,8 +856,8 @@
     ${carouselHTML(nuevos)}
     <div class="container">
       <div class="benefits">
-        <div class="benefit"><span>${ICON.leaf()}</span>Productos naturales</div>
-        <div class="benefit"><span>${ICON.box()}</span>Fraccionado en el día</div>
+        <div class="benefit"><span>${ICON.leaf()}</span>Mucha variedad</div>
+        <div class="benefit"><span>${ICON.box()}</span>Fraccionado y por kilo</div>
         <div class="benefit"><span>${ICON.tag()}</span>Precios justos</div>
         <div class="benefit"><span>${ICON.truck()}</span>Envíos a domicilio</div>
       </div>
@@ -856,12 +865,12 @@
     </div>
 
     <section class="atajos container" aria-label="Encontrá lo tuyo">
-      <div class="atajos__head"><p class="atajos__nota">como en nuestras historias</p><h2>Encontrá lo tuyo</h2></div>
+      <div class="atajos__head"><p class="atajos__nota">lo que más nos piden</p><h2>Encontrá lo tuyo</h2></div>
       <div class="atajos__list">
         ${[["Sin gluten", "sin-tacc", "#/productos?tags=sin-tacc"], ["Sin azúcar", "sin-azucar", "#/productos?tags=sin-azucar"],
            ["Suplementos dietarios", "suplementos", "#/categoria/suplementos"], ["Suplementos deportivos", "deportivos", "#/categoria/suplementos"],
            ["Promos de la semana", "promos", "#/ofertas"], ["Medios de pago", "pagos", "#/info/faq"], ["Horarios", "horarios", "#/info/contacto"]]
-          .map(([t, ico, href]) => `<a class="atajo" href="${href}"><span class="atajo__ico"><img src="img/vital/ico-${ico}.svg" width="64" height="64" alt=""></span><span class="atajo__txt">${t}</span></a>`).join("")}
+          .map(([t, ico, href]) => `<a class="atajo" href="${href}"><span class="atajo__ico"><img src="img/tandiet/ico-${ico}.svg" width="64" height="64" alt=""></span><span class="atajo__txt">${t}</span></a>`).join("")}
       </div>
     </section>
 
@@ -877,7 +886,7 @@
           </div>`,
       link: `<a class="prow__link" href="#/ofertas">Ver todas</a>`, list: off })}
 
-    ${visitHTML()}
+    ${localesHTML()}
 
     <div class="container">
       ${reviewsHTML()}
@@ -1206,13 +1215,13 @@
   const INFO = {
     nosotros: () => `<span class="info__eyebrow">Quiénes somos</span>
       <h1>Nosotros</h1>
-      <p class="info__lead">Tu dietética en Tandil: productos saludables, sin TACC, sin azúcar y a granel.</p><!--body-->
-      <figure class="vital-photo"><img src="img/vital/estantes.webp" alt="Estanterías de Dietética Vital con legumbres y semillas" loading="lazy"></figure>
-      <p>Tenemos legumbres, semillas, frutos secos y cereales a granel, además de suplementos dietarios y deportivos y productos para celíacos. Fraccionamos en el local para que te lleves la cantidad justa, siempre fresca.</p>
+      <p class="info__lead">En la variedad está el gusto. Dietéticas en Tandil, con productos fraccionados y por kilo al alcance de todos.</p><!--body-->
+      <figure class="tandiet-sello"><img src="img/tandiet/sello.svg" alt="Sello de Tandiet Dietéticas" width="240" height="254"></figure>
+      <p>Frutos secos, semillas, cereales, legumbres, harinas y productos sin TACC y sin azúcar. Fraccionamos en el local para que te lleves la cantidad justa, y te esperamos en ${localesList().map((l) => esc(l.dir)).join(" y en ") || "Tandil"}.</p>
       <ul class="info-cards">
-        <li><b>Naturales</b><span>Productos simples, sin vueltas.</span></li>
-        <li><b>Frescos</b><span>Fraccionamos en el día.</span></li>
-        <li><b>Precios justos</b><span>Comer rico no tiene que ser caro.</span></li>
+        <li><b>Variedad</b><span>Mucho para elegir en un solo lugar.</span></li>
+        <li><b>Por kilo</b><span>Llevate la cantidad que necesitás.</span></li>
+        <li><b>Al alcance de todos</b><span>Comer rico no tiene que ser caro.</span></li>
       </ul>`,
     "como-comprar": () => `<span class="info__eyebrow">Paso a paso</span>
       <h1>Cómo comprar</h1>
@@ -1244,7 +1253,7 @@
       <h1>Contacto</h1>
       <p class="info__lead">Escribinos o pasá por el local.</p><!--body-->
       <ul class="info-list">
-        <li><span>Dirección</span><div>${esc(STORE.address)}</div></li>
+        <li><span>${localesList().length > 1 ? "Locales" : "Dirección"}</span><div>${localesList().map((l) => `${esc(l.dir)} (${esc(l.name)})`).join("<br>") || esc(STORE.address)}</div></li>
         <li><span>Horarios</span><div>${esc(STORE.hours)}</div></li>
         <li><span>WhatsApp</span><div>Respondemos consultas y tomamos pedidos</div></li>
         ${STORE.instagram ? `<li><span>Instagram</span><div><a class="info-link" href="${esc(STORE.instagram)}" target="_blank" rel="noopener">${esc(socialHandle(STORE.instagram, "Seguinos en Instagram"))}</a></div></li>` : ""}
@@ -1259,7 +1268,7 @@
 
   // "@usuario" a partir del link de la red (si el link no tiene usuario, un texto genérico)
   function socialHandle(url, fallback) {
-    try { const seg = new URL(url).pathname.split("/").filter(Boolean)[0]; return seg ? "@" + seg.replace(/^@/, "") : fallback; }
+    try { const segs = new URL(url).pathname.split("/").filter(Boolean); const seg = ["p", "people", "pg"].includes(segs[0]) ? segs[1] : segs[0]; return seg && seg !== "profile.php" ? "@" + seg.replace(/^@/, "").replace(/-\d{6,}$/, "") : fallback; }
     catch { return fallback; }
   }
   const SOCIAL_ICON = {
@@ -1411,7 +1420,7 @@
   function applyBrand() {
     const set = (sel, v) => $$(sel).forEach((el) => { el.textContent = v; });
     set(".js-short", STORE.shortName); set(".js-tagline", STORE.tagline); set(".js-name", STORE.name);
-    set(".js-address", STORE.address); set(".js-hours", STORE.hours);
+    set(".js-address", localesList().map((l) => `${l.dir} (${l.name})`).join(" · ") || STORE.address); set(".js-hours", STORE.hours);
     if (STORE.logo) $$(".js-logo").forEach((img) => { img.removeAttribute("srcset"); img.src = STORE.logo; });
     document.title = `${STORE.name} · ${STORE.tagline || "Dietética online"}`;
     const r = document.documentElement.style;
