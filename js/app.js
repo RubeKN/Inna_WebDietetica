@@ -260,7 +260,7 @@
           <div class="price-top">${off ? `<span class="off">${off}% OFF</span><span class="old">${money(p.oldPrice)}</span>` : ""}</div>
           <div class="now ${off ? "" : "now--plain"}">${money(p.price)}</div>
         </div>
-        <a class="btn" href="#/producto/${p.id}">VER Y PEDIR ›</a>
+        <a class="btn" href="#/producto/${p.id}">Ver y pedir</a>
       </div>
     </article>`;
   }
@@ -533,17 +533,44 @@
   /* ---------------- Vistas ---------------- */
   /* ---------------- Carrusel de novedades ---------------- */
   let carouselTimer = null;
-  function stopCarousel() { clearInterval(carouselTimer); carouselTimer = null; }
+  function stopCarousel() { clearTimeout(carouselTimer); carouselTimer = null; }
+
+  // Novedades plus ("destacada" u "oferta"): tienen otro diseño, quedan más tiempo
+  // en pantalla y vuelven a aparecer entre las novedades comunes.
+  const PLUS_LABEL = { destacada: "Elegido por Raíces", oferta: "Novedad en oferta" };
+  // Se guardan en la configuración de la tienda (STORE.heroPlus = { idProducto: "destacada" | "oferta" })
+  const plusKind = (p) => {
+    const k = (STORE.heroPlus && STORE.heroPlus[p.id]) || "";
+    return k === "oferta" && !(p.oldPrice > p.price) ? "destacada" : k;
+  };
+  function heroSequence(items) {
+    const plus = items.filter(plusKind);
+    if (!plus.length || items.length < 3) return items;
+    const seq = []; let k = 0;
+    items.forEach((p, i) => {
+      seq.push(p);
+      if (i % 2 === 1 && i < items.length - 1) {
+        // la próxima plus que no se haya visto recién ni venga justo después
+        for (let t = 0; t < plus.length; t++) {
+          const q = plus[(k + t) % plus.length];
+          if (!seq.slice(-3).includes(q) && q !== items[i + 1]) { seq.push(q); k += t + 1; break; }
+        }
+      }
+    });
+    return seq;
+  }
 
   function carouselHTML(items) {
     const slides = items.map((p, i) => {
       const cat = catById(p.cat);
+      const kind = plusKind(p);
+      const off = kind === "oferta" ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
       // Primera palabra en blanco, el resto en pistacho
       const [first, ...rest] = p.name.split(" ");
-      return `<article class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
+      return `<article class="slide${kind ? ` slide--plus slide--${kind}` : ""}" data-i="${i}" data-delay="${kind ? 8000 : 5500}" aria-roledescription="slide" aria-label="${i + 1} de ${items.length}">
         <div class="container nv">
           <div class="nv__left">
-            <div class="nv__brand"><img src="${esc(STORE.logo || "img/logo-96.png")}" width="24" height="24" alt=""> ${esc(STORE.shortName || "")} <span>· Nuevo ingreso</span></div>
+            <div class="nv__brand"><img src="${esc(STORE.logo || "img/raices/arbol-96.png")}" width="24" height="24" alt=""> <span>${kind ? PLUS_LABEL[kind] : "Nuevo ingreso"}</span></div>
             <h2 class="nv__title" style="--len:${Math.max(7, ...p.name.split(" ").map((w) => w.length))}"><span>${esc(first)}</span>${rest.length ? `<em>${esc(rest.join(" "))}</em>` : ""}</h2>
             <p class="nv__desc">${esc(p.desc)}</p>
             <div class="nv__ctas">
@@ -554,10 +581,13 @@
           <div class="nv__right">
             <a class="nv__stage" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">
               <span class="nv__glow"></span><span class="nv__disc"></span>
+              ${kind === "destacada" ? `<svg class="nv__seal" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="seal-${i}" d="M100 100m-86 0a86 86 0 1 1 172 0a86 86 0 1 1-172 0"/></defs><text><textPath href="#seal-${i}" textLength="535">ELEGIDO POR RAÍCES ✦ ELEGIDO POR RAÍCES ✦ ELEGIDO POR RAÍCES ✦</textPath></text></svg>` : ""}
               <span class="nv__prod">${p.image ? visual(p) : mono(p)}</span><span class="nv__floor"></span>
-              <span class="nv__tag">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : `<small>Nuevo</small>`}<b>${money(p.price)}</b><em>${esc(p.variants[0].label)}</em></span>
+              ${kind === "oferta"
+                ? `<span class="nv__tag nv__tag--off"><b>-${off}%</b><s>${money(p.oldPrice)}</s><em>${money(p.price)}</em></span>`
+                : `<span class="nv__tag">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : `<small>${kind ? "Recomendado" : "Nuevo"}</small>`}<b>${money(p.price)}</b><em>${esc(p.variants[0].label)}</em></span>`}
             </a>
-            <a class="nv__photo" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">${p.image ? visual(p) : mono(p)}</a>
+            <a class="nv__photo" href="#/producto/${p.id}" tabindex="-1" aria-hidden="true">${p.image ? visual(p) : mono(p)}${off ? `<span class="nv__off">-${off}%</span>` : ""}</a>
             <div class="nv__price">
               <small>${esc(cat.name)}</small>
               <b>${money(p.price)}</b>
@@ -581,15 +611,16 @@
     const track = $("#carTrack");
     const slides = $$(".slide", track);
     const dots = $$("[data-dot]", root);
-    const DELAY = 5500;
+    const delayOf = (i) => Number(slides[i]?.dataset.delay) || 5500;   // las novedades plus quedan más tiempo
     let idx = 0;
     const go = (n) => {
       idx = (n + count) % count;
       track.style.transform = `translateX(-${idx * 100}%)`;
       slides.forEach((sl, i) => { sl.classList.toggle("is-active", i === idx); sl.setAttribute("aria-hidden", String(i !== idx)); });
       dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      root.classList.toggle("is-dark", slides[idx].classList.contains("slide--destacada"));
       // reinicia la barra de progreso del punto activo
-      root.style.setProperty("--car-delay", DELAY + "ms");
+      root.style.setProperty("--car-delay", delayOf(idx) + "ms");
       dots.forEach((d) => { const bar = $("span", d); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; });
     };
     // En celular no pasa solo: se avanza con las flechas o deslizando
@@ -597,7 +628,8 @@
     const play = () => {
       stopCarousel();
       root.classList.toggle("no-auto", !auto());
-      if (auto()) carouselTimer = setInterval(() => go(idx + 1), DELAY);
+      const next = () => { carouselTimer = setTimeout(() => { go(idx + 1); next(); }, delayOf(idx)); };
+      if (auto()) next();
       root.classList.remove("paused");
     };
     const pause = () => { stopCarousel(); root.classList.add("paused"); };
@@ -690,7 +722,7 @@
         <div class="pcard__now"><b>${money(transfer)}</b> <span>transferencia</span></div>
         <div class="pcard__other">${money(p.price)} otros medios</div>
       </div>
-      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir ›</a>
+      <a class="pcard__add" href="#/producto/${p.id}">Ver y pedir</a>
     </article>`;
   }
 
@@ -802,7 +834,7 @@
   function viewHome() {
     renderCatbar(null);
     const off = offers();
-    const nuevos = novedades();
+    const nuevos = heroSequence(novedades());
     const endDate = new Date(promoEnd());
     // Más vendidos: destacados sin oferta; se completa hasta 8 con otros productos con stock.
     const destacados = PRODUCTS.filter((p) => p.featured && !isOffer(p));
@@ -821,7 +853,7 @@
     </div>
 
     ${rowSection({ id: "rowBest", eyebrow: "Los favoritos de nuestros clientes", title: "Más vendidos",
-      link: `<a class="prow__link" href="#/productos">Ver catálogo →</a>`, list: masVendidos })}
+      link: `<a class="prow__link" href="#/productos">Ver catálogo</a>`, list: masVendidos })}
 
     ${promoHTML()}
 
@@ -830,7 +862,7 @@
             <span class="countdown__title">Termina en</span>
             <div class="countdown__nums" id="countdown"></div>
           </div>`,
-      link: `<a class="prow__link" href="#/ofertas">Ver todas →</a>`, list: off })}
+      link: `<a class="prow__link" href="#/ofertas">Ver todas</a>`, list: off })}
 
     ${visitHTML()}
 

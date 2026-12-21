@@ -33,7 +33,7 @@
   "use strict";
 
   const KEY = "raices_demo_db";   // datos propios de la demo de Dietética Raíces (no se mezclan con otras demos)
-  const VERSION = 6;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos
+  const VERSION = 7;   // 2: venta suelta · 3: precio por kg · 4: "suelto" por producto · 5: clientes recurrentes · 6: pagos · 7: novedades plus
   const SEED_BULK_CATS = ["frutos-secos", "semillas", "mixes", "frutas-deshidratadas", "harinas", "legumbres"];
   const SESSION = "sinter_admin_session";
   // Credenciales de la DEMO (se muestran en la pantalla de ingreso).
@@ -44,10 +44,11 @@
   // Configuración de la tienda por defecto (se completa con lo que haya guardado)
   const STORE_DEFAULTS = {
     name: "Dietética Raíces", shortName: "RAÍCES", tagline: "Comer bien para vivir mejor",
-    logo: "", colorBrand: "#cfe3c8", colorDark: "#2e6b33",
+    logo: "", colorBrand: "#e2dbb4", colorDark: "#2e4a28",
     address: "Alem 575, Tandil", hours: "Lunes a sábado de 9 a 13 y de 16 a 20 hs",
     instagram: "https://www.instagram.com/dieteticaraicestandil/", facebook: "https://www.facebook.com/",   // Facebook: revisar el link real
     showCountdown: true, heroOrder: [],
+    heroPlus: {},   // novedades plus de la portada: { idProducto: "destacada" | "oferta" }
     // Banners del inicio (después de "Más vendidos"). Si no tiene imagen, se arma solo con texto y fotos de productos.
     banners: [{ id: "b1", visible: true, link: "cat:frutos-secos", title: "Comer bien", highlight: "para vivir mejor",
       subtitle: "Frutos secos, legumbres y especias a granel", tags: "Vegetarianos, Celíacos, Veganos", image: "", imageMobile: "" }],
@@ -133,11 +134,16 @@
   }
 
   /* ---------- Estado de la demo ---------- */
+  // Novedades plus de ejemplo (solo en la demo): una destacada y una en oferta
+  const DEMO_HERO_PLUS = { 22: "destacada", 38: "oferta" };
+  const DEMO_OLD_PRICE = { 38: 6900 };   // la oferta de ejemplo necesita un precio anterior
+  const withDemoOld = (p) => (DEMO_OLD_PRICE[p.id] && !p.oldPrice ? { ...p, oldPrice: DEMO_OLD_PRICE[p.id] } : p);
+
   function seed() {
-    const products = clone(window.PRODUCTS || []).map((p) => toPerKg(p, window.CATEGORIES || []));
+    const products = clone(window.PRODUCTS || []).map((p) => toPerKg(withDemoOld(p), window.CATEGORIES || []));
     return {
       version: VERSION,
-      store: clone(window.STORE || {}),
+      store: { ...clone(window.STORE || {}), heroPlus: { ...DEMO_HERO_PLUS } },
       categories: clone(window.CATEGORIES || []),
       tags: clone(window.TAGS || {}),
       products,
@@ -174,6 +180,20 @@
     if (saved.version === 5) {   // pagos: los pedidos de demo ya entregados quedan pagados
       saved.orders = (saved.orders || []).map((o) => (o.demo && !o.paid ? { ...o, paid: demoPaid(o) } : o));
       saved.version = 6;
+    }
+    if (saved.version === 6) {   // novedades plus: se suman los ejemplos de la demo si todavía no hay ninguna
+      saved.store = saved.store || {};
+      if (!saved.store.heroPlus) {
+        saved.store.heroPlus = { ...DEMO_HERO_PLUS };
+        saved.products = (saved.products || []).map((p) => {
+          const old = DEMO_OLD_PRICE[p.id];
+          if (!old || p.oldPrice) return p;
+          const q = { ...p, oldPrice: old };
+          if (q.perKg && q.kgPrice && q.price) { q.kgOld = round10(old * q.kgPrice / q.price); return Bulk.derive(q); }
+          return q;
+        });
+      }
+      saved.version = 7;
     }
     return saved;   // lo guarda read() (si corresponde)
   }

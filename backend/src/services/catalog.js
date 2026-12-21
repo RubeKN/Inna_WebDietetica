@@ -155,6 +155,16 @@ const STORE_RULES = {
   transferDiscount: (x) => v.num(x, "El descuento por transferencia", { min: 0, max: 0.5 }),
   promoEndsAt: (x) => { const d = new Date(x); if (isNaN(d)) throw bad("La fecha no es válida"); return d.toISOString(); },
   heroOrder: (x) => v.arr(x, "El orden", { max: 200 }).map((n) => v.int(n, "El producto", { min: 1 })),
+  // Novedades plus de la portada: { idProducto: "destacada" | "oferta" }
+  heroPlus: (x) => {
+    if (!x || typeof x !== "object" || Array.isArray(x)) throw bad("Las novedades plus no son válidas");
+    const out = {};
+    for (const [id, kind] of Object.entries(x).slice(0, 200)) {
+      if (!["destacada", "oferta"].includes(kind)) continue;
+      out[v.int(Number(id), "El producto", { min: 1 })] = kind;
+    }
+    return out;
+  },
   banners: (x) => v.arr(x, "Los banners", { max: 12 }).map((b) => ({
     id: v.str(b?.id, "El banner", { min: 1, max: 40 }), visible: b?.visible !== false,
     link: (() => { const l = v.str(b?.link, "El link", { max: 80 }) || "productos"; if (!/^(productos|ofertas|novedades|cat:[a-z0-9-]+|prod:\d+)$/.test(l)) throw bad("El link del banner no es válido"); return l; })(),
