@@ -206,5 +206,6 @@ Verificado en local (1366 px y 390 px): portada, catálogo, ficha, carrito, chec
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-21 | WhatsApp fijo al 249 437-1168 (`5492494371168`) en toda la tienda; antes estaba el número de ejemplo del molde. |
 | 2026-12-20 | Rama `libre-almacen-natural`: identidad visual de Libre Almacén + Natural para la demo. |
 | 2026-12-20 | Fase 0 ya estaba completa en modo Demo. Se agregó la capa de arquitectura, los manuales para IA y la migración inicial del Núcleo. Fase 1 queda lista para arrancar. |
