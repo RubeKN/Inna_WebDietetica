@@ -581,3 +581,9 @@ body.no-catbar .back-btn { border-radius: var(--pill); }
   .carousel--bold::after { background: url("../img/raices/semillas.svg") right -4rem top -5rem / 16rem no-repeat, url("../img/raices/ramas-suelo.svg") right -13rem bottom 0 / auto 45% no-repeat; }
   .carousel--bold .slide--destacada::before { background: url("../img/raices/ramas-suelo-crema.svg") right -13rem bottom 0 / auto 45% no-repeat, url("../img/raices/rama-olivo-crema.svg") left -7rem top -3rem / 22rem no-repeat; }
 }
+@media (max-width: 1023px) {
+  /* el plato siempre es un círculo perfecto y la foto queda encerrada adentro, con el borde crema a la vista */
+  .nv__photo { height: auto; aspect-ratio: 1; min-height: 0; flex: none; }
+  .nv__photo img, .nv__photo .mono { position: absolute; inset: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem); border-radius: 50%; object-fit: cover; }
+  .nv__photo .mono { display: grid; place-items: center; }
+}
