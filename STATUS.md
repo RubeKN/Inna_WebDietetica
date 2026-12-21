@@ -52,7 +52,7 @@ Volver al modo estático: `make down && make web`.
 
 **De la estética nueva:**
 
-- `css/raices.css`: fondo crema manteca, tarjetas en blanco, fotos de producto sobre crema, encabezado casi negro, barra de categorías blanca, títulos en Lilita One con borde "sellado" (filtro SVG `#sello`), textos en Poppins, ilustraciones de olivo, semillas y trazo en bucle, pie verde con banda de marca.
+- `css/raices.css`: fondo crema manteca, tarjetas en blanco, fotos de producto sobre crema, encabezado casi negro, barra de categorías y buscador en negro, títulos en Lilita One con borde "sellado" (filtro SVG `#sello`), textos en Poppins, ilustraciones de olivo, semillas y trazo en bucle, pie verde con banda de marca.
 - `css/admin-raices.css`: solo colores y logo en el panel.
 - `fonts/` (Lilita One, Poppins) e `img/raices/` (logo en verde y crema, árbol, ilustraciones).
 - Portada: producto recortado en círculo dentro del plato.
@@ -102,6 +102,7 @@ Volver al modo estático: `make down && make web`.
 
 | Fecha | Qué pasó |
 | --- | --- |
+| 2026-12-21 | Barra de categorías y su buscador en negro (mismo tono del encabezado), también el menú de categorías del celular. Plato de las novedades siempre circular en celular y tablet. |
 | 2026-12-21 | Novedades en celular: producto más grande, botón en una línea, título de hasta 3 líneas (todas las diapositivas miden igual), precio anterior tachado en ofertas y sello giratorio en destacadas. En tablet las ramas ya no tapan el precio. Verificado en 320, 360, 390, 800 y 1366 px. |
 | 2026-12-21 | `make web` y `deploy/nginx.conf` para la tienda estática en la VM; el backend sirve `fonts/`; prueba de novedades plus en el servidor; CLAUDE.md y STATUS.md de esta rama. |
 | 2026-12-21 | `dietetica-raices` pasa a tener el backend y los archivos de `raices` con la estética nueva. Respaldo de la versión anterior: `raices-nahue`. |
